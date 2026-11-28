@@ -1,0 +1,191 @@
+# Wine cellar apps: landscape and formats
+
+Researched 2026-11-27 from web sources (links inline). No accounts were used.
+Items marked **unverified** need a real export or a real import test.
+
+## Headline findings
+
+1. **The big importers are run by people, not machines.** CellarTracker's bulk
+   import is emailed to staff, and the user then maps wine names by hand.
+   InVintory's spreadsheet import is "submitted to our team", with up to a week's
+   wait. "Accepted by the importer" therefore means *conforms to their documented
+   spreadsheet spec*. We can't run an automated round-trip test against either.
+2. **CellarTracker is now behind AWS WAF bot protection**, so live fetching via
+   `xlquery.asp` is unreliable. Design around files the user downloads in a browser.
+3. **Removed/consumed bottles live in separate exports** in every app that has
+   them:
+   - InVintory: the "Past bottles" export
+   - CellarTracker: `Table=Consumed` / `Table=Bottles`
+   - VinoCell: a "bottles gone" file
+
+   An import must accept *several files* that make up one collection.
+4. **Encodings differ a lot**:
+   - InVintory: UTF-8 with BOM, CSV.
+   - VinoCell: **UTF-16 LE tab-separated**, despite the `.csv` extension.
+   - CellarTracker browser export: Windows-1252 (one source).
+   - CellarTracker WebQuery: UTF-8 with HTML entities.
+   - Ma Cave à Vins: `;`-separated, column names localised.
+
+## Landscape
+
+| App | Status | Import | Export | Priority |
+|---|---|---|---|---|
+| CellarTracker | Alive; ~888k users claimed | Bulk spreadsheet, processed by staff | Web export dialog; `xlquery.asp` (CSV/TSV/XML/HTML) | **1** |
+| InVintory | Alive; iOS/Android/web; subscription | Spreadsheet (CSV/XLSX, matched by people); CellarTracker by login; Vivino file | CSV by bottle, CSV by label, past bottles | **1** |
+| VinoCell | Alive; iOS one-off $9.99; cloud web | "CSV and Excel" (spec undocumented) | UTF-16 TSV, 3 files | **1** |
+| Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
+| Oeni | Alive; iOS; FR | Excel with validation (spec unknown) | Unclear | 3 |
+| OENARI | New; iOS/web | Auto-detects CellarTracker/InVintory/Oeni | CSV/Excel | 3 (a competitor to *us*) |
+| Vinotag | Alive; tiny | None | Excel | 4 |
+| Ma Cave à Vins, Ploc, Oeno (Vintec) | EU niche | — | Documented by an AGPL importer | 4 |
+| CellarAged | Launched 2026-03, web | CellarTracker exports | ? | — |
+| Delectable | Dormant since 2021 | — | — | skip |
+| Vincellar (Vinfolio) | Shut down 2025-03 | — | — | skip |
+| Drync | Defunct | — | — | skip |
+
+Not established: WineOwners, Cellar Book.
+
+## CellarTracker
+
+### Export
+
+Two routes ([support/29](https://support.cellartracker.com/article/29-exporting-data)):
+
+- **Web UI**: desktop site → a view → Export. You choose the columns, and the
+  dialog remembers them, so headers vary between users. One parser reports
+  Windows-1252, a 25-row truncation trap ("only wines on this page"), and
+  drifting headers such as `MyScore` vs `MY`. **Unverified**: only one source.
+- **WebQuery**:
+  `xlquery.asp?Format=csv|tab|xml|html&Table=…`.
+  - Tables: `List, Inventory, Notes, PrivateNotes, Purchase, Pending, Consumed,
+    Availability, Tag, ProReview, Bottles, FoodTags`.
+  - `Location=1` adds Location and Bin.
+
+Real WebQuery headers, taken from fixtures in
+[Cellarion](https://github.com/jagduvi1/Cellarion/tree/HEAD/frontend/src/utils/__fixtures__/cellartracker/webquery).
+That project is AGPL, so use these facts only and copy no code.
+
+- **Bottles** (all bottles; `BottleState` -1 pending / 1 in stock / 0 consumed).
+  This is the closest match to the bulk-import columns:
+  `BottleState,iWine,Vintage,Wine,Locale,Quantity,BottleSize,Location,Bin,Store,PurchaseDate,DeliveryDate,BottleCost,BottleCostCurrency,BottleNote,PurchaseNote,ConsumptionDate,ConsumptionType,ShortType,ConsumptionNote,ConsumptionRevenue,ConsumptionRevenueCurrency`
+- **List**:
+  `iWine,WineBarcode,Quantity,Pending,Location,Bin,Size,Price,Valuation,MyValue,WBValue,CTValue,MenuPrice,Currency,Vintage,Wine,Locale,Country,Region,SubRegion,Appellation,Producer,SortProducer,Type,Varietal,MasterVarietal,Designation,Vineyard,<~30 critic-initial columns WA,WS,IWC,BH,…>,CT,MY,BeginConsume,EndConsume,UPC`
+- **Inventory** (one row per bottle): adds `Barcode,ExchangeRate,NativePrice,NativePriceCurrency,StoreName,PurchaseDate,BottleNote,Color,Category,CNotes,PNotes`
+- **Consumed**: `iConsumed,iWine,Type,Consumed,…,ShortType,…,Revenue,RevenueCurrency,ConsumptionNote,PurchaseNote,BottleNote,Location,Bin,…`
+- **Purchase/Pending**: `iWine,iPurchase,PurchaseDate,DeliveryDate,StoreName,…,Quantity,Remaining,OrderNumber,Delivered,…`
+
+Quirks (from parser comments, not official):
+
+- Vintage `1001` means NV, and `9999` means unknown.
+- `(n/a)`, `(pending)` and `(unknown)` are placeholders.
+- Characters outside Latin-1 arrive as HTML entities (`Feteasc&#259;`).
+- `CT` is the community score; `MY` is the user's own score.
+
+`iWine` is CellarTracker's wine+vintage ID. We should keep it in `ExternalIDs`.
+
+### Import (bulk, done by staff)
+
+[support/26](https://support.cellartracker.com/article/26-migrating-from-another-system):
+
+- Email Excel/CSV/TSV to support. Staff "de-stem" the file, then the user maps
+  wine names in the "fermenter", then the wines are imported. About 1–2 days.
+- Template: `https://www.cellartracker.com/bulktemplate.xlsx`. It's blocked by
+  WAF for bots, so **we need it downloaded in a browser**.
+- **Required:** Vintage, UserWine1, Quantity, BottleSize.
+- Optional: Bottle State, UserWine2–8, location and bin, current value,
+  begin/end drinking, store, purchase/delivery dates, cost and currency,
+  bottle/purchase/private notes, consumption date/type/note/revenue, public
+  tasting note and rating (50–100), review scores.
+- **One row per location/bin.** Bottle State `0` means consumed, and `-1` means
+  pending.
+- An MIT converter
+  ([Philmod/vivino-to-cellartracker](https://github.com/Philmod/vivino-to-cellartracker/blob/HEAD/convert.py))
+  writes these headers to `.xlsx`:
+  `BottleState, Vintage, UserWine1..4 (winery/name/region/country), Quantity, BottleSize, BeginDrinking, EndDrinking, Cost, Currency, ConsumptionDate, PublicTastingNote, Rating, PrivateNote`.
+  **Unverified** against the template.
+
+## InVintory
+
+The export is documented in detail in [invintory.md](invintory.md) from your
+real files. In addition:
+
+- **Past bottles** (removed) export separately from the Past bottles screen.
+  It adds removal date, reason and note, plus your latest rating and review.
+  **We need a sample.**
+- Custom fields need a paid plan.
+
+### Import
+
+[help](https://invintory.com/help/importing-exporting/how-to-import-your-collection/),
+[spec](https://invintory.com/help/importing-exporting/how-to-prepare-your-spreadsheet-for-import/):
+
+- Web only: Bottles → Import → Import spreadsheet → Submit to our team. The
+  wait is up to a week.
+- Re-importing creates duplicates, because imports never merge.
+- `.csv` or `.xlsx`.
+- **Required:** `Vintage` (4 digits / `NV` / blank), `Producer`, `Wine name`.
+- Optional:
+  - `Size`: accepts many spellings; default 750ml
+  - `Quantity`: 1–1000
+  - `Cellar or fridge name`
+  - `Wine type`: Red, White, Rosé, Red Sparkling, White Sparkling, Rosé Sparkling,
+    Fortified, Dessert, Orange, Sake, Distillate. These spellings differ from the
+    export's `rose_sparkling` etc.
+  - `Grapes`
+  - `Currency` (ISO)
+  - `Removal date`: the bottle goes to Past bottles
+  - `Custom bottle location`
+- Header matching ignores case and punctuation, then fuzzy-matches.
+- Its own export re-imports: Section/Row/Column/Depth become a custom location.
+- Dates: ISO or `Jun 12, 2024`.
+- The template needs a logged-in session. **Unverified** whether purchase
+  date/price, ratings and notes are read from a spreadsheet.
+
+## VinoCell
+
+The export schema comes from an MIT project,
+[urban-buss/cellarbrain](https://github.com/urban-buss/cellarbrain/blob/HEAD/docs/field-mapping.md).
+
+- **Tab-separated, UTF-16 LE**, three files: wines, bottles in stock, bottles gone.
+- 47 shared columns:
+  `Winery, Name, Producer, Year ("Non vintage"), Price, Currency, Grapes, Country, Region, Subregion, Classification, Category ("Red wine"), Subcategory, Specialty, Sweetness, Effervescence, Volume ("750mL", "Magnum"), Container, Hue, Capsule, Cork, Alcohol ("13.5 %"), Acidity, pH, Sugar, SO2, Ageing type, Ageing months, Winemaking infos, Viticulture, Farming type, Soil, Temperature, Opening type, Opening time, Drink from, Drink until, Optimal from, Optimal until, EAN/UPC, REF, Favorite, Wishlist, Web, Comment, Pairings, Groups`
+  - The *Optimal* window is separate from the *Drink* window, so the model
+    needs both.
+- In-stock rows add:
+  `Bottle number, Reference, Cellar, Shelf, Location, Provider, Input date/type/price/currency/comment`.
+- Gone rows add:
+  `Recipient, Output date, Output type (Drunk/Offered/Removed), Output price/currency/comment`.
+- Dates were `DD.MM.YYYY` in that user's files, probably depending on locale.
+- **Import spec: undocumented.** The manual has only a video. This is the
+  biggest gap and needs a real device test.
+
+## Vivino (import source only)
+
+- Cellar export
+  ([via InVintory help](https://invintory.com/help/importing-exporting/how-to-import-from-vivino/)):
+  `Winery, Wine name, Vintage, Country, Wine type, Link to wine, Bottle size, Cellar note, Bin number, Cellar Location, Tag, Purchase Price, Purchase Price Currency, Purchase Date, Purchase Location, Cellar Date`.
+- The account data zip contains `full_wine_list.csv`, which has ratings and
+  reviews.
+
+## Reference projects
+
+| Repo | Licence | Use |
+|---|---|---|
+| [jagduvi1/Cellarion](https://github.com/jagduvi1/Cellarion) | AGPL-3.0 | Facts only: CellarTracker fixtures and quirks; MaCave, Ploc, Oeno formats |
+| [urban-buss/cellarbrain](https://github.com/urban-buss/cellarbrain) | MIT | VinoCell export schema |
+| [Philmod/vivino-to-cellartracker](https://github.com/Philmod/vivino-to-cellartracker) | MIT | Vivino export and CellarTracker bulk headers |
+| [mathroule/cellartracker](https://github.com/mathroule/cellartracker) | MIT | xlquery client |
+
+There is no open-source InVintory parser, so ours would be the first.
+
+## Open questions (need Simon or a real test)
+
+1. CellarTracker `bulktemplate.xlsx`: exact header spellings (needs a browser
+   download).
+2. CellarTracker sample exports, ideally WebQuery `Bottles`, `List` and
+   `Notes`, plus one browser export.
+3. InVintory: the logged-in import template and a Past bottles export.
+4. VinoCell: all three export files, and whether VinoCell re-imports its own
+   export unchanged (this tells us its import format).
+5. Whether exports change their headers with UI language (VinoCell, Ma Cave à
+   Vins).

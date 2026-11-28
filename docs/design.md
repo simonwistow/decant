@@ -1,0 +1,144 @@
+# Design (draft)
+
+Status: draft for review, 2026-11-27. It is based on the research in
+`docs/research/`. Nothing is implemented yet.
+
+## Core split: Codec vs Store
+
+- **Codec** (format plugin): reads and writes a whole collection. Examples:
+  native JSON, native CSV, XML, InVintory, CellarTracker, VinoCell, Vivino
+  (decode only).
+- **Store** (persistence): handles individual operations (add, remove, update,
+  query, transactions). Examples: SQLite first, then Postgres and MySQL.
+- A file-backed store is an adapter: it loads through a *lossless* codec,
+  mutates in memory, and saves atomically. So JSON is both a codec and a store.
+
+Native formats are **lossless**: every field, ID and event round-trips. App
+codecs are **lossy**, and they must say so (see the loss report below).
+
+### Codec shape
+
+The research shows a collection often arrives as *several files*:
+
+- InVintory: by-bottle + by-label + past bottles
+- VinoCell: wines + in stock + gone
+- CellarTracker: Bottles + Notes + …
+
+```go
+type File struct {
+    Name string
+    Data []byte // raw bytes: the codec handles BOM / UTF-16 / Windows-1252
+}
+
+type Codec interface {
+    Name() string                             // "invintory"
+    Detect(files []File) []Match              // which files it recognises, and as what, with confidence
+    Decode(files []File) (*Cellar, *Report, error)
+    Encode(c *Cellar, opts EncodeOptions) ([]File, *Report, error) // may emit .xlsx
+}
+```
+
+`Report` lists warnings, unparsed values, and **fields dropped on export**, e.g.
+"InVintory import ignores tasting notes on 12 bottles". The website shows this
+before you download. Format autodetection runs `Detect` across all codecs,
+using header fingerprints plus encoding sniffing.
+
+## Data model
+
+```go
+type Cellar struct {
+    Producers []Producer
+    Wines     []Wine
+    Bottles   []Bottle
+}
+
+type Producer struct {
+    ID          string
+    Name        string
+    SortName    string            // CellarTracker SortProducer
+    Aliases     []string
+    Country     string
+    ExternalIDs map[string]string // "wikidata", "lwin-producer"
+}
+
+type Wine struct { // a specific wine *and vintage* (= LWIN-11, CellarTracker iWine)
+    ID          string
+    ProducerID  string
+    Name        string            // without the producer
+    Vintage     Vintage           // year | NV | unknown
+    Colour      Colour            // red, white, rosé, orange
+    Style       Style             // still, sparkling, fortified, dessert (+ sake, spirit)
+    Varietals   []Varietal        // {Grape, Percent?}
+    Origin      Origin            // country, region, subregion, appellation, vineyard, designation, classification
+    ABV         *float64
+    DrinkWindow *YearRange        // "drink from/until"
+    PeakWindow  *YearRange        // VinoCell "optimal"
+    MarketValue *Money
+    Ratings     []Rating          // source, score, scale, (critic initials)
+    ExternalIDs map[string]string // "lwin", "cellartracker", "vivino", "upc"
+    Extras      map[string]string // "<codec>:<column>" → raw value, for round-tripping
+}
+
+type Bottle struct {
+    ID          string
+    WineID      string
+    SizeML      int
+    Location    Location          // Path []string (e.g. ["Cool Room", "Top"]) + optional grid row/col/depth
+    PurchaseID  string            // optional
+    Acquired    *Date
+    Cost        *Money
+    Removal     *Removal          // nil = in stock; Date, Reason, Recipient, Revenue *Money, Note
+    Tastings    []Tasting         // Date, Score, Note, Public
+    Notes       string
+    Tags        []string
+    ExternalIDs map[string]string // "invintory" (Bottle Code), "barcode"
+    Extras      map[string]string
+}
+
+type Purchase struct { ID, Store string; Date *Date; OrderNumber string; Delivered bool }
+type Money    struct { Minor int64; Currency string } // never float
+```
+
+Notes on these choices:
+
+- **Wine is per vintage.** That matches CellarTracker's `iWine` and LWIN-11, and
+  it lets each vintage carry its own drinking window and price. Verticals come
+  from grouping wines by (producer, name), or by LWIN-7 when known.
+- **The Removal reason** is a closed set with an "other" escape:
+  `drunk, gifted, sold, spoiled, lost, other`. Each codec maps its own terms onto
+  it. Examples: VinoCell `Drunk/Offered/Removed`, CellarTracker `ConsumptionType`,
+  InVintory's removal reason.
+- **Colour + Style replace a single "type"**, because the apps disagree.
+  InVintory's `rose_sparkling` becomes rosé + sparkling, and CellarTracker
+  separates Type, Color and Category.
+- **Bottle-per-row is the internal truth.** Codecs that are per wine with a
+  quantity (InVintory by-label, CellarTracker List) expand on decode and group on
+  encode. CellarTracker needs one row per location/bin.
+- **Not yet:** a separate Region entity, and a bottle event log. `Removal` and
+  `Tastings` cover the history the apps actually export. Revisit if a store
+  needs "moved" events.
+
+## Packages (proposed)
+
+```
+cellar/            model, validation, add/remove
+codec/             Codec interface, detection, Report, encoding sniffing
+codec/native/      lossless JSON + CSV
+codec/invintory/   codec/cellartracker/   codec/vinocell/   codec/vivino/
+store/             Store interface; store/sqlite (modernc.org/sqlite, no cgo)
+enrich/            lwin, wikidata, drinking-window rules
+cmd/<name>/        CLI
+```
+
+XLSX output (CellarTracker template, InVintory) would use `excelize` (BSD-3,
+compatible with MIT).
+
+## Testing
+
+- Golden-file tests for each codec, using **anonymised** fixtures in `testdata/`.
+  The real exports in `data/` are git-ignored.
+- Round-trip tests: native codecs must round-trip exactly. App codecs must
+  round-trip their own fields.
+- Importer acceptance can't be automated, because CellarTracker and InVintory
+  imports are reviewed by people. Validate against their documented specs, and
+  do one manual submission each before calling a codec "done".

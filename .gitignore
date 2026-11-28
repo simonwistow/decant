@@ -1,0 +1,7 @@
+# Real personal collection exports: never commit (repo will be public).
+# Anonymised fixtures for tests go in testdata/ instead.
+/data/
+
+.DS_Store
+/bin/
+coverage.out
