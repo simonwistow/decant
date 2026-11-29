@@ -1,4 +1,10 @@
-# Naming candidates
+# Naming
+
+**Decided 2026-11-28:** the Go library is **`decant`**
+(`github.com/simonwistow/decant`), and the website is **`cellarport`**.
+The table below is kept as the record of what was considered.
+
+## Candidates
 
 Checked 2026-11-27. The domain checks look only for NS records, so "free?" means
 there is no DNS delegation. The name could still be registered, parked or

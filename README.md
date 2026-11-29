@@ -1,7 +1,10 @@
-# winetime (working name)
+# decant
 
 An open-source Go library and CLI for modelling a personal wine collection and
 converting it between wine cellar apps (InVintory, CellarTracker, VinoCell, …).
+
+Module: `github.com/simonwistow/decant`. A companion website, **cellarport**,
+will convert uploaded exports between formats without storing anything.
 
 Status: research and design. No code yet.
 

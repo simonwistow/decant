@@ -25,6 +25,30 @@ directly. Lines marked **unverified** need checking.
 - XLSX columns, from an older third-party copy:
   `LWIN, STATUS (Live/Deleted/Combined), DISPLAY_NAME, PRODUCER_TITLE, PRODUCER_NAME, WINE, COUNTRY, REGION, SUB_REGION, SITE, PARCEL, COLOUR, TYPE, SUB_TYPE, DESIGNATION, CLASSIFICATION, VINTAGE_CONFIG, FIRST_VINTAGE, FINAL_VINTAGE, DATE_ADDED, DATE_UPDATED, REFERENCE`
 
+### LWIN database (observed: Simon's download, 2026-11-28)
+
+- `lwin-database.xlsx`, 25 MB, one sheet `LWINdatabase`, **213,009 rows**. Same 22
+  columns as above.
+- Status: 206,281 Live, 6,222 Combined, 506 Deleted.
+- `LWIN` holds **only LWIN-7**, stored as a float (`1000001.0`). There's no
+  vintage dimension, so LWIN-11 has to be built from LWIN-7 plus the vintage.
+- Missing values are the string `NA`. `DATE_ADDED`/`DATE_UPDATED` are **Excel
+  date serials** (`45849.46…`).
+- `TYPE`: Wine 187,943, Spirit 20,349, Fortified Wine 3,108, Other, Cider, Beer.
+  `COLOUR`: Red, White, Rose, Mixed, NA. `SUB_TYPE`: Still, Sparkling, Port, …
+- Parsing it with a streaming XML reader took about 14 s in Python. In Go, convert
+  once to a compact index (SQLite or gob) rather than reading the XLSX at
+  lookup time.
+- **Coverage is weighted towards fine wine.** Matching the 155 producers in
+  Simon's InVintory cellar:
+  - exact normalised name: **73/155 (47%)**;
+  - token sets with title words removed (Château, Bodegas, Winery, …):
+    **105/155 (68%)**.
+
+  Most of the remaining misses are small or everyday producers that aren't in
+  LWIN at all (supermarket own labels, canned wines, small family wineries). Matching must report a
+  confidence and degrade gracefully, never guess.
+
 What LWIN means for the model:
 
 - LWIN-7 identifies a wine regardless of vintage, so wines sharing an LWIN-7

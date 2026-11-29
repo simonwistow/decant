@@ -3,6 +3,33 @@
 Researched 2026-11-27 from web sources (links inline). No accounts were used.
 Items marked **unverified** need a real export or a real import test.
 
+**2026-11-28 update:** Simon supplied real files: CellarTracker's bulk template
+and a browser export, VinoCell's three exports and its import template, and
+InVintory's import template and past-bottles export. Sections marked
+**(observed)** come from those files and override the web research. The files
+are in git-ignored `data/`.
+
+### Summary of what the real files changed
+
+- **VinoCell import is automated, strict, and per wine.** The template is a
+  fixed column order of 36 columns and must be UTF-8 CSV, with at most **500
+  wines per file**.
+  - It has quantity columns (`Bottles Stored - quantity`,
+    `Bottles Gone - quantity`) but **no location columns**. Exporting to VinoCell
+    therefore loses locations.
+  - Several columns accept only fixed values (see below).
+- **VinoCell export is comma-separated**, not tab-separated. It is UTF-16 LE with
+  a BOM, CRLF line endings, and every field quoted. There is a fourth file,
+  *ratings*, with `Date, Guide, Score, Notes`.
+- **The CellarTracker bulk template headers are confirmed**, and they match the
+  WebQuery `Bottles` names.
+- **The CellarTracker browser export is Windows-1252** with CRLF and every field
+  quoted. That's now confirmed.
+- **InVintory's import accepts purchase price/date, source and notes**, despite
+  its help page not listing them.
+- **InVintory's past-bottles export has no removal date or reason.** See
+  [invintory.md](invintory.md).
+
 ## Headline findings
 
 1. **The big importers are run by people, not machines.** CellarTracker's bulk
@@ -83,6 +110,25 @@ Quirks (from parser comments, not official):
 
 `iWine` is CellarTracker's wine+vintage ID. We should keep it in `ExternalIDs`.
 
+### Browser export (observed: `bottles.csv`, 6 rows, My Cellar view)
+
+- Encoding: Windows-1252, CRLF, every field quoted.
+- Header:
+  `iWine,Type,Color,Category,Size,Currency,Value,Price,TotalQuantity,Quantity,Pending,Vintage,Wine,Locale,Producer,Varietal,MasterVarietal,Designation,Vineyard,Country,Region,SubRegion,Appellation,BeginConsume,EndConsume,WindowSource,LikeVotes,LikePercent,LikeIt,PNotes,PScore,CNotes,CScore,WA,WAWeb,IWC,IWCWeb,WS,WSWeb,WE,WEWeb,BR,BRWeb,GV,GVWeb,LF,LFWeb,LD,LDWeb,SJ,SJWeb,GA,GAWeb,WWR,WWRWeb,TT,TTWeb,FP,FPWeb`
+- The rows are **per wine with Quantity, and have no Location/Bin**. This is a
+  different column set from the WebQuery `List`, so browser exports need their
+  own header fingerprint.
+- `Type` combines colour and style (`White - Sparkling`, `Rosé - Sparkling`),
+  while `Color` and `Category` (`Sparkling`/`Dry`) split them.
+- Confirmed:
+  - Vintage `1001` means NV.
+  - `BeginConsume`/`EndConsume` `9999` means no window.
+  - `Unknown` is a placeholder in Vineyard, SubRegion and Designation.
+  - `Region` can repeat the country (`Italy`).
+  - `Locale` is `Country, Region, [SubRegion,] Appellation`.
+  - `Value`/`Price` of `0` means unset.
+  - `CNotes` is a *count* of community notes, not text.
+
 ### Import (bulk, done by staff)
 
 [support/26](https://support.cellartracker.com/article/26-migrating-from-another-system):
@@ -98,11 +144,14 @@ Quirks (from parser comments, not official):
   tasting note and rating (50–100), review scores.
 - **One row per location/bin.** Bottle State `0` means consumed, and `-1` means
   pending.
-- An MIT converter
-  ([Philmod/vivino-to-cellartracker](https://github.com/Philmod/vivino-to-cellartracker/blob/HEAD/convert.py))
-  writes these headers to `.xlsx`:
-  `BottleState, Vintage, UserWine1..4 (winery/name/region/country), Quantity, BottleSize, BeginDrinking, EndDrinking, Cost, Currency, ConsumptionDate, PublicTastingNote, Rating, PrivateNote`.
-  **Unverified** against the template.
+- **Template headers (observed, `bulktemplate.xlsx`, one sheet named
+  `YourNameHere`, header row only):**
+  `BottleState, Vintage, UserWine1, UserWine2, UserWine3, UserWine4, UserWine5, UserWine6, UserWine7, UserWine8, Quantity, BottleSize, Location, Bin, Valuation, BeginConsume, EndConsume, Store, PurchaseDate, DeliveryDate, BottleCost, BottleCostCurrency, BottleNote, PurchaseNote, PrivateNote, ConsumptionDate, ConsumptionType, ConsumptionNote, ConsumptionRevenue, ConsumptionRevenueCurrency, TastingNotes, Rating, Defective, WA, WAText, WABegin, WAEnd, WS, WSText, WSBegin, WSEnd, WE, WEText, WEBegin, WEEnd`
+  - The Philmod converter's names (`BeginDrinking`, `Cost`, `PublicTastingNote`)
+    **don't match the template**. Use the template's names.
+  - `UserWine1..8` are free-text wine-description parts, which staff match by
+    hand. The template doesn't say what each one means. We'll use producer, wine
+    name, appellation, region, country and colour.
 
 ## InVintory
 
@@ -156,8 +205,65 @@ The export schema comes from an MIT project,
 - Gone rows add:
   `Recipient, Output date, Output type (Drunk/Offered/Removed), Output price/currency/comment`.
 - Dates were `DD.MM.YYYY` in that user's files, probably depending on locale.
-- **Import spec: undocumented.** The manual has only a video. This is the
-  biggest gap and needs a real device test.
+### Export (observed: 4 files from a test cellar)
+
+- Files: `export-wines`, `export-bottles-stored`, `export-bottles-gone`,
+  `export-ratings`.
+- Encoding: **UTF-16 LE with BOM, comma-separated, every field quoted, CRLF.**
+  The cellarbrain project said tab-separated. Perhaps that depends on version or
+  settings, so the decoder should sniff the delimiter.
+- The column names match the list above. The ratings file adds
+  `Date, Guide, Score, Notes`.
+- Values seen:
+  - Year `Non vintage`
+  - Volume `750mL` / `Magnum`
+  - Category `White wine` / `Red wine` / `Rose wine`
+  - Sweetness `Brut`
+  - Effervescence `Sparkling`
+  - Alcohol `12.0 %`
+  - `Favorite`/`Wishlist` `No`
+  - **Dates `11/28/26`** (US M/D/YY, presumably following the device locale)
+  - `Input type` `Market price`
+  - `Output type` `Drunk`
+- `Location` is `Cellar, Shelf` (`Cellar, Shelf 3`). In the wines file,
+  `Location info` lists locations separated by newlines.
+- Producer goes in `Winery`; the `Producer` column was empty. A wine *name* can
+  contain commas (`Cuvée Exemple, Annata`).
+- An untitled wine exports as Winery `New wine` with every other field empty.
+  Skip it, with a warning.
+
+### Import (observed: the template is an `.xlsx`, despite being named `.csv`)
+
+- 36 columns, **in a fixed order**: "Respect the exact sorting… Don't add
+  columns":
+  `Winery/Producer/Chateau, Wine Name, Year, Price, Country, Region, Subregion/Appellation, Classification, Category, Subcategory, Specialty, Sweetness, Effervescence, Varietals, Drink from, Drink until, Apogee from, Apogee until, Temperature, Opening time (min), alcohol, acidity, sugar, ph, Aging time (months), Winemaking, Soil, Viticulture, EAN/UPC, REF, Website, Comment, Bottles Stored - quantity, Bottles Gone - quantity, Tasting, Bottle Volume (mL)`
+- The file must be **UTF-8 CSV**, with **at most 500 wines** (rows). Encode
+  must split larger cellars into several files.
+- Closed vocabularies:
+  - **Category:** Red wine, Rose wine, White wine, Spirit, Fermented (others),
+    Beer. The template's own demo row says `Red`, which contradicts this, so
+    use the instruction's terms.
+  - **Subcategory:** Champagne, Crémant, Clairette, Blanquette, Banyuls, Maury,
+    Rivesaltes, Pineau des Charentes, Floc de Gascogne, Macvin, Rasteau, Prosecco,
+    Lambrusco, Talento, Asti spumante, Fragolino, Franciacorta, Marsala, Sekt,
+    Cava, Sherry, Port, Madeira, Vermouth.
+  - **Specialty:** Late-harvest grapes, Yellow wine, Noble rot wine,
+    Dried-grape wine, Ice wine, Fortified wine, Vin cuit, Natural sweet wine,
+    Dessert wine.
+  - **Sweetness:** Brut nature, Extra-brut, Brut, Extra-dry, Dry, Semi-dry,
+    Sweet, Very sweet.
+  - **Effervescence:** Still, Lightly-sparkling, Semi-sparkling, Sparkling.
+- Other rules:
+  - Country names must be written in full ("United States of America" works;
+    "USA" doesn't).
+  - Price has no currency, and there's **no currency column**.
+  - Volume is in mL.
+  - Grapes are comma-separated; don't write "Blend".
+  - Don't swap Region and Appellation.
+- **Lossy:** there are no locations, purchase dates or per-bottle data.
+  Quantities are only stored/gone counts per wine.
+- Quirk: the demo row's `alcohol` cell holds `42503`, Excel's date serial for
+  13 May. "13.5" was auto-converted to a date in the template itself.
 
 ## Vivino (import source only)
 
@@ -178,14 +284,14 @@ The export schema comes from an MIT project,
 
 There is no open-source InVintory parser, so ours would be the first.
 
-## Open questions (need Simon or a real test)
+## Open questions
 
-1. CellarTracker `bulktemplate.xlsx`: exact header spellings (needs a browser
-   download).
-2. CellarTracker sample exports, ideally WebQuery `Bottles`, `List` and
-   `Notes`, plus one browser export.
-3. InVintory: the logged-in import template and a Past bottles export.
-4. VinoCell: all three export files, and whether VinoCell re-imports its own
-   export unchanged (this tells us its import format).
-5. Whether exports change their headers with UI language (VinoCell, Ma Cave à
-   Vins).
+1. CellarTracker: we have the browser My Cellar export. WebQuery `Bottles`
+   (with locations and consumed rows) and `Notes` samples would let us import
+   history and locations. Browser exports of a bottle-level view would show
+   Location and Bin.
+2. InVintory: is there a past-bottles export with removal date and reason?
+3. VinoCell: which currency does an imported price assume (probably the app
+   setting)? Do exports change headers or delimiter with UI language?
+4. CellarTracker `UserWine1..8`: confirm that staff accept our chosen order
+   with the first manual submission.

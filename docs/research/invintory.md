@@ -79,9 +79,45 @@ Consequences for the importer:
 - Neither export contains consumed/removed bottles or tasting notes, so it is
   current inventory only.
 
+## Past bottles export (observed, 75 rows)
+
+The file Simon exported has **exactly the by-label header**: grouped by cellar,
+wine, vintage and size, with a Quantity column. It contains **no removal date,
+reason, rating or review**, even though the help pages say past-bottle exports
+include them. Either there is a by-bottle variant of the past export with those
+fields, or the help is wrong. **Open question.** As it stands, it tells us *what*
+was removed and from where, but not *when* or *why*.
+
+The header is identical to by-label, so header fingerprinting alone can't tell
+a past export from a current one. Detection needs a hint, such as the filename
+or the user choosing.
+
+## Import template (from the logged-in web app)
+
+```
+Vintage,Producer,Wine name,Cellar or fridge name,Size,Quantity,Wine type,Grapes,
+Removal date,Source,Purchase Price,Currency,Purchase date,Custom bottle location,
+Personal notes
+```
+
+- This has more columns than the help page lists: **Source, Purchase Price,
+  Purchase date and Personal notes** are importable.
+- The example rows use `Red` for wine type, ISO dates (`2024-12-15`), `750ml`,
+  and per-row `Currency` (USD, CAD).
+- Grid positions are written into `Custom bottle location` as
+  `Row:1 Column:1 Depth:1`.
+- One row can carry `Quantity` > 1.
+- No columns for ABV, drinking window, ratings, region or country. InVintory
+  matches the wine against its own database and fills these in itself.
+
+Encode plan:
+
+- one row per (wine, location, purchase) group with a Quantity;
+- removed bottles as rows with `Removal date`;
+- write UTF-8 CSV.
+
 ## Open questions
 
-- InVintory's **import** format and whether it accepts its own exports. See
-  [apps.md](apps.md).
-- What `Currency` applies to when purchase prices are present.
-- Whether `Barcode` is a printable InVintory label code.
+- Is there a past-bottles export that includes removal date and reason?
+- What `Currency` applies to when purchase prices are present?
+- Is `Barcode` a printable InVintory label code?

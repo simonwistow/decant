@@ -111,6 +111,15 @@ Notes on these choices:
 - **Colour + Style replace a single "type"**, because the apps disagree.
   InVintory's `rose_sparkling` becomes rosé + sparkling, and CellarTracker
   separates Type, Color and Category.
+- **Lossy targets are real.** VinoCell import is per wine: no locations or
+  purchase details, at most 500 wines per file. So `Encode` may return several
+  files, and the Report must list what was lost.
+- **Vocabulary mapping is a first-class concern.** VinoCell's import only
+  accepts closed lists (Category, Sweetness, Effervescence, …), and country
+  names must be written in full. Each codec gets a mapping table, plus a test
+  that every internal enum value maps to something legal.
+- **Detection needs hints.** InVintory's past-bottles and by-label exports have
+  identical headers, so `Detect` accepts a filename or a user override.
 - **Bottle-per-row is the internal truth.** Codecs that are per wine with a
   quantity (InVintory by-label, CellarTracker List) expand on decode and group on
   encode. CellarTracker needs one row per location/bin.
@@ -127,7 +136,7 @@ codec/native/      lossless JSON + CSV
 codec/invintory/   codec/cellartracker/   codec/vinocell/   codec/vivino/
 store/             Store interface; store/sqlite (modernc.org/sqlite, no cgo)
 enrich/            lwin, wikidata, drinking-window rules
-cmd/<name>/        CLI
+cmd/decant/        CLI
 ```
 
 XLSX output (CellarTracker template, InVintory) would use `excelize` (BSD-3,
