@@ -182,3 +182,32 @@ func TestAmbiguousPrefix(t *testing.T) {
 		t.Errorf("ambiguous: %+v", r)
 	}
 }
+
+func TestDrinkAndVerticals(t *testing.T) {
+	cellar := filepath.Join(t.TempDir(), "c.json")
+	ok(t, cli(t, cellar, "add", "-producer", "Ch. Exemple", "-name", "Grand Vin", "-vintage", "2010", "-colour", "red", "-grapes", "Cabernet Sauvignon"))
+	ok(t, cli(t, cellar, "add", "-producer", "Ch. Exemple", "-name", "Grand Vin", "-vintage", "2022", "-colour", "red", "-grapes", "Cabernet Sauvignon"))
+	ok(t, cli(t, cellar, "add", "-producer", "Maison", "-name", "Brut", "-vintage", "NV", "-style", "sparkling", "-colour", "white"))
+	ok(t, cli(t, cellar, "add", "-name", "Mystery"))
+	r := ok(t, cli(t, cellar, "drink"))
+	lines := strings.Split(strings.TrimSpace(r.out), "\n")
+	if len(lines) != 5 {
+		t.Fatalf("drink:\n%s", r.out)
+	}
+	for i, want := range []string{"STATUS", "past-prime", "ready", "ready", "unknown"} {
+		if !strings.HasPrefix(lines[i], want) {
+			t.Errorf("line %d = %q; want %s first", i, lines[i], want)
+		}
+	}
+	if !strings.Contains(r.out, "2014-2025 est. (grape: cabernet sauvignon)") || !strings.Contains(r.out, "2026-2037 est. (grape: cabernet sauvignon)") {
+		t.Errorf("estimated window missing:\n%s", r.out)
+	}
+	r = ok(t, cli(t, cellar, "drink", "-status", "hold", "-year", "2025"))
+	if strings.Count(r.out, "\n") != 3 || !strings.Contains(r.out, "2022") || !strings.Contains(r.out, "Brut NV") {
+		t.Errorf("drink -status hold:\n%s", r.out)
+	}
+	r = ok(t, cli(t, cellar, "verticals"))
+	if strings.TrimSpace(r.out) != "Ch. Exemple Grand Vin: 2010, 2022" {
+		t.Errorf("verticals: %q", r.out)
+	}
+}

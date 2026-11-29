@@ -27,7 +27,13 @@ decant import ~/Downloads/invintory-*.csv      # format is detected
 decant import -merge ~/Downloads/cellartracker.csv
 decant export -format cellartracker -out ~/Desktop
 decant convert -to vinocell export.csv         # convert without touching the cellar
+decant drink                       # past its best / drink soon / peak / ready / hold
+decant verticals                   # wines held in more than one vintage
 ```
+
+`drink` uses each wine's own drinking window. A wine without one gets a
+broad estimate from its style, grape or appellation, marked "est.", from
+package `estimate`.
 
 The cellar lives in `-cellar FILE`, or `$DECANT_CELLAR`, or `./cellar.json`.
 The extension picks the storage: `.json`, `.csv`, `.db` or `.sqlite`.

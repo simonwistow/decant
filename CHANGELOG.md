@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Readiness: `Wine.Readiness(year)` gives hold, ready, peak, drink-soon or
+  past-prime from a wine's windows. Package `estimate` supplies a broad,
+  labelled fallback window when a wine has none.
+- `Cellar.Verticals` finds wines held in several vintages (by name, or by
+  LWIN-7).
+- CLI: `decant drink` and `decant verticals`.
+
 - `decant` command-line tool: add, list, show, remove, restore, delete,
   import (with -merge or -replace), export, convert, detect and formats.
 - `Cellar.Merge` adds one cellar to another without duplicating bottles that

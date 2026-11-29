@@ -31,6 +31,7 @@ import (
 	"github.com/simonwistow/decant"
 	"github.com/simonwistow/decant/codec"
 	_ "github.com/simonwistow/decant/codec/all"
+	"github.com/simonwistow/decant/estimate"
 	"github.com/simonwistow/decant/store"
 	_ "github.com/simonwistow/decant/store/file"
 	_ "github.com/simonwistow/decant/store/sqlite"
@@ -63,6 +64,8 @@ Commands:
   remove    mark bottles as gone (drunk, gifted, sold...)
   restore   undo a removal
   delete    erase a producer, wine or bottle entered by mistake
+  drink     what to drink now, what to keep, what is past its best
+  verticals wines you hold in more than one vintage
   import    read app exports into the cellar
   export    write the cellar in an app's import format
   convert   convert app exports to another format without touching the cellar
@@ -99,7 +102,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	commands := map[string]func([]string) error{
 		"add": a.add, "list": a.list, "show": a.show, "remove": a.remove, "restore": a.restore,
 		"delete": a.delete, "import": a.importCmd, "export": a.export, "convert": a.convert,
-		"detect": a.detect, "formats": a.formats,
+		"detect": a.detect, "formats": a.formats, "drink": a.drink, "verticals": a.verticals,
 	}
 	f, ok := commands[cmd]
 	if !ok {
@@ -749,4 +752,113 @@ func (a *app) formats(args []string) error {
 	fmt.Fprintln(a.out, "Cellar storage (by extension or scheme):")
 	fmt.Fprintf(a.out, "  %s\n", strings.Join(store.Supported(), " "))
 	return nil
+}
+
+// readinessOrder is the order drink lists statuses in: most urgent first.
+var readinessOrder = []decant.Readiness{decant.PastPrime, decant.DrinkSoon, decant.Peak, decant.Ready, decant.Hold, decant.ReadinessUnknown}
+
+func (a *app) drink(args []string) error {
+	fs := a.flags("drink", "[-year YEAR] [-status LIST]")
+	year := fs.Int("year", now().Year(), "the year to judge readiness in")
+	only := fs.String("status", "", "comma-separated statuses to show: past-prime, drink-soon, peak, ready, hold, unknown")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	want := map[decant.Readiness]bool{}
+	for _, s := range strings.Split(*only, ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			want[decant.Readiness(s)] = true
+		}
+	}
+	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+		type line struct {
+			w         *decant.Wine
+			n         int
+			r         decant.Readiness
+			estimated bool
+			basis     string
+		}
+		groups := map[decant.Readiness][]line{}
+		for _, w := range c.Wines() {
+			n, bought := 0, 0
+			for _, b := range c.BottlesOf(w.ID) {
+				if !b.InCellar() {
+					continue
+				}
+				n++
+				var d *decant.Date
+				if b.Purchase != nil && b.Purchase.Date != nil {
+					d = b.Purchase.Date
+				} else if b.AddedOn != nil {
+					d = b.AddedOn
+				}
+				if d != nil && (bought == 0 || d.Year < bought) {
+					bought = d.Year
+				}
+			}
+			if n == 0 {
+				continue
+			}
+			r, est, basis := estimate.Readiness(w, bought, *year)
+			if len(want) > 0 && !want[r] {
+				continue
+			}
+			groups[r] = append(groups[r], line{w, n, r, est, basis})
+		}
+		tw := tabwriter.NewWriter(a.out, 0, 4, 2, ' ', 0)
+		defer tw.Flush()
+		fmt.Fprintln(tw, "STATUS\tQTY\tWINE\tWINDOW\tWINE ID")
+		for _, r := range readinessOrder {
+			for _, l := range groups[r] {
+				window := ""
+				switch {
+				case l.estimated:
+					est, _ := estimate.For(l.w, 0)
+					if est.From == 0 { // NV: estimate depends on purchase year; describe the rule only
+						window = "est. (" + l.basis + ")"
+					} else {
+						window = fmt.Sprintf("%d-%d est. (%s)", est.From, est.Until, l.basis)
+					}
+				case l.w.DrinkWindow != nil:
+					window = fmt.Sprintf("%s-%s", yearOrBlank(l.w.DrinkWindow.From), yearOrBlank(l.w.DrinkWindow.Until))
+				}
+				fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t%s\n", r, l.n, label(c, l.w), window, l.w.ID)
+			}
+		}
+		return false, nil
+	})
+}
+
+func yearOrBlank(y int) string {
+	if y == 0 {
+		return ""
+	}
+	return strconv.Itoa(y)
+}
+
+func (a *app) verticals(args []string) error {
+	fs := a.flags("verticals", "[-all]")
+	all := fs.Bool("all", false, "include vintages you no longer have")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+		vs := c.Verticals(!*all)
+		if len(vs) == 0 {
+			fmt.Fprintln(a.out, "No verticals: no wine is held in more than one vintage.")
+			return false, nil
+		}
+		for _, v := range vs {
+			var years []string
+			for _, w := range v.Wines {
+				years = append(years, w.Vintage.String())
+			}
+			name := v.Name
+			if p := c.Producer(v.ProducerID); p != nil {
+				name = p.Name + " " + name
+			}
+			fmt.Fprintf(a.out, "%s: %s\n", name, strings.Join(years, ", "))
+		}
+		return false, nil
+	})
 }
