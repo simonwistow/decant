@@ -29,11 +29,25 @@ decant export -format cellartracker -out ~/Desktop
 decant convert -to vinocell export.csv         # convert without touching the cellar
 decant drink                       # past its best / drink soon / peak / ready / hold
 decant verticals                   # wines held in more than one vintage
+decant enrich -lwin lwin-database.xlsx         # dry run: show LWIN matches
+decant enrich -lwin lwin-database.xlsx -apply  # record them
 ```
 
 `drink` uses each wine's own drinking window. A wine without one gets a
 broad estimate from its style, grape or appellation, marked "est.", from
 package `estimate`.
+
+`enrich` matches wines against [LWIN](https://www.liv-ex.com/lwin/), Liv-ex's
+free wine identifiers (CC BY 4.0; download the XLSX yourself). It records
+each match's LWIN and fills in any missing country, region, subregion,
+classification, colour and style. Matching is cautious:
+
+- every distinctive word in the wine's name must appear in the LWIN record;
+- the producer names and countries must agree;
+- there must be no near tie between candidates.
+
+So a single-vineyard wine won't be matched to the producer's generic
+bottling. LWIN leans to fine wine: on a real 327-wine cellar, 118 matched.
 
 The cellar lives in `-cellar FILE`, or `$DECANT_CELLAR`, or `./cellar.json`.
 The extension picks the storage: `.json`, `.csv`, `.db` or `.sqlite`.

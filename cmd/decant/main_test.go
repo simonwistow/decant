@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/simonwistow/decant/internal/xlsx/xlsxtest"
 )
 
 type result struct {
@@ -209,5 +211,33 @@ func TestDrinkAndVerticals(t *testing.T) {
 	r = ok(t, cli(t, cellar, "verticals"))
 	if strings.TrimSpace(r.out) != "Ch. Exemple Grand Vin: 2010, 2022" {
 		t.Errorf("verticals: %q", r.out)
+	}
+}
+
+func TestEnrich(t *testing.T) {
+	dir := t.TempDir()
+	db := filepath.Join(dir, "lwin.xlsx")
+	header := []string{"LWIN", "STATUS", "DISPLAY_NAME", "PRODUCER_TITLE", "PRODUCER_NAME", "WINE", "COUNTRY", "REGION",
+		"SUB_REGION", "SITE", "COLOUR", "TYPE", "SUB_TYPE", "DESIGNATION", "CLASSIFICATION", "FIRST_VINTAGE", "FINAL_VINTAGE"}
+	os.WriteFile(db, xlsxtest.Build([][]string{header,
+		{"1000001", "Live", "Domaine Exemple, Riesling", "Domaine", "Exemple", "Riesling", "France", "Alsace", "NA", "NA", "White", "Wine", "Still", "AOP", "NA", "NA", "NA"},
+	}), 0o644)
+	cellar := filepath.Join(dir, "c.json")
+	ok(t, cli(t, cellar, "add", "-producer", "Domaine Exemple", "-name", "Riesling", "-vintage", "2018"))
+	ok(t, cli(t, cellar, "add", "-producer", "Unknown Estate", "-name", "Red", "-vintage", "2018"))
+
+	r := ok(t, cli(t, cellar, "enrich", "-lwin", db))
+	if !strings.Contains(r.out, "lwin: 10000012018; country: France; region: Alsace") || !strings.Contains(r.out, "1 wines matched, 1 not") || !strings.Contains(r.out, "Nothing changed") {
+		t.Errorf("dry run:\n%s", r.out)
+	}
+	if r := ok(t, cli(t, cellar, "export", "-format", "json", "-out", "-")); strings.Contains(r.out, "10000012018") {
+		t.Error("dry run changed the cellar")
+	}
+	ok(t, cli(t, cellar, "enrich", "-lwin", db, "-apply"))
+	if r := ok(t, cli(t, cellar, "export", "-format", "json", "-out", "-")); !strings.Contains(r.out, `"lwin": "10000012018"`) {
+		t.Error("-apply didn't save")
+	}
+	if r := cli(t, cellar, "enrich"); r.code != 2 {
+		t.Errorf("missing -lwin: %+v", r)
 	}
 }

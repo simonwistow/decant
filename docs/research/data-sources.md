@@ -49,6 +49,19 @@ directly. Lines marked **unverified** need checking.
   LWIN at all (supermarket own labels, canned wines, small family wineries). Matching must report a
   confidence and degrade gracefully, never guess.
 
+**Implemented (`enrich/lwin`).** Lessons from tuning on the real cellar:
+
+- A symmetric similarity score accepted wrong matches, e.g. a
+  single-vineyard wine matched the producer's generic bottling, and *Il
+  Frizzante* matched *Il Moscato d'Asti*.
+- The working rule: every distinctive word of our name must appear in the
+  record's wine, site, subregion or region. Grape words count only when the
+  record names a grape. Producer-name agreement must be at least 0.6 (Dice).
+  Countries must agree. The vintage must be inside FIRST/FINAL_VINTAGE. The
+  best candidate must beat the runner-up by 0.1.
+- Result: 118 of 327 wines matched, and the spot-checks were all correct.
+  The wrong matches found during review are now regression tests.
+
 What LWIN means for the model:
 
 - LWIN-7 identifies a wine regardless of vintage, so wines sharing an LWIN-7

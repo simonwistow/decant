@@ -31,6 +31,7 @@ import (
 	"github.com/simonwistow/decant"
 	"github.com/simonwistow/decant/codec"
 	_ "github.com/simonwistow/decant/codec/all"
+	"github.com/simonwistow/decant/enrich/lwin"
 	"github.com/simonwistow/decant/estimate"
 	"github.com/simonwistow/decant/store"
 	_ "github.com/simonwistow/decant/store/file"
@@ -66,6 +67,7 @@ Commands:
   delete    erase a producer, wine or bottle entered by mistake
   drink     what to drink now, what to keep, what is past its best
   verticals wines you hold in more than one vintage
+  enrich    match wines to the LWIN database and fill in what it knows
   import    read app exports into the cellar
   export    write the cellar in an app's import format
   convert   convert app exports to another format without touching the cellar
@@ -102,7 +104,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	commands := map[string]func([]string) error{
 		"add": a.add, "list": a.list, "show": a.show, "remove": a.remove, "restore": a.restore,
 		"delete": a.delete, "import": a.importCmd, "export": a.export, "convert": a.convert,
-		"detect": a.detect, "formats": a.formats, "drink": a.drink, "verticals": a.verticals,
+		"detect": a.detect, "formats": a.formats, "drink": a.drink, "verticals": a.verticals, "enrich": a.enrich,
 	}
 	f, ok := commands[cmd]
 	if !ok {
@@ -860,5 +862,46 @@ func (a *app) verticals(args []string) error {
 			fmt.Fprintf(a.out, "%s: %s\n", name, strings.Join(years, ", "))
 		}
 		return false, nil
+	})
+}
+
+func (a *app) enrich(args []string) error {
+	fs := a.flags("enrich", "-lwin FILE [-apply]")
+	path := fs.String("lwin", "", "the LWIN database XLSX, downloaded from https://www.liv-ex.com/lwin/")
+	apply := fs.Bool("apply", false, "make the changes (without it, only show them)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *path == "" {
+		return usageErr("-lwin is required")
+	}
+	db, err := lwin.LoadFile(*path)
+	if err != nil {
+		return err
+	}
+	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+		ps := db.Propose(c)
+		for _, p := range ps {
+			fmt.Fprintf(a.out, "%s  %s\n    = %s (score %.2f)\n    %s\n", p.WineID, label(c, c.Wine(p.WineID)), p.Match.DisplayName, p.Match.Score, strings.Join(p.Changes, "; "))
+		}
+		unmatched := 0
+		for _, w := range c.Wines() {
+			if w.ExternalIDs["lwin"] == "" {
+				unmatched++
+			}
+		}
+		unmatched -= len(ps)
+		fmt.Fprintf(a.out, "\n%d wines matched, %d not (not in LWIN, or not confidently). %s\n", len(ps), unmatched, lwin.Attribution)
+		if !*apply {
+			if len(ps) > 0 {
+				fmt.Fprintln(a.out, "Nothing changed. Run again with -apply to make these changes.")
+			}
+			return false, nil
+		}
+		if err := lwin.Apply(c, ps); err != nil {
+			return false, err
+		}
+		fmt.Fprintf(a.out, "Applied to %s.\n", a.cellarPath)
+		return len(ps) > 0, nil
 	})
 }

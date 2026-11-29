@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- LWIN enrichment (`enrich/lwin`, `decant enrich`): loads Liv-ex's LWIN XLSX,
+  matches wines cautiously, records LWIN-11 (or LWIN-7 for NV) and fills
+  gaps. Dry run unless `-apply`.
+- Internal streaming XLSX reader (no new dependency).
+
 - Readiness: `Wine.Readiness(year)` gives hold, ready, peak, drink-soon or
   past-prime from a wine's windows. Package `estimate` supplies a broad,
   labelled fallback window when a wine has none.
