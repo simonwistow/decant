@@ -1,0 +1,153 @@
+{
+  "producers": [
+    {
+      "id": "p_exemple",
+      "name": "Domaine Exemple",
+      "country": "France"
+    },
+    {
+      "id": "p_veuve",
+      "name": "Maison Fictive",
+      "sortName": "Fictive, Maison"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w_riesling18",
+      "producerId": "p_exemple",
+      "name": "Riesling",
+      "vintage": 2018,
+      "colour": "white",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Riesling"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Alsace"
+      },
+      "abv": 13,
+      "drinkWindow": {
+        "from": 2021,
+        "until": 2027
+      },
+      "marketValue": {
+        "amount": "55.00",
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "w_brut",
+      "producerId": "p_veuve",
+      "name": "Brut Réserve Spéciale",
+      "vintage": "NV",
+      "colour": "white",
+      "style": "sparkling",
+      "varietals": [
+        {
+          "grape": "Pinot Noir",
+          "percent": 50
+        },
+        {
+          "grape": "Chardonnay",
+          "percent": 30
+        },
+        {
+          "grape": "Pinot Meunier",
+          "percent": 20
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Champagne",
+        "appellation": "Champagne"
+      },
+      "ratings": [
+        {
+          "source": "CT",
+          "score": 89.5,
+          "max": 100
+        }
+      ],
+      "externalIds": {
+        "cellartracker": "7654321"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b_1",
+      "wineId": "w_riesling18",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room",
+          "Top"
+        ]
+      },
+      "purchase": {
+        "date": "2024-07-13",
+        "price": {
+          "amount": "48.00",
+          "currency": "USD"
+        },
+        "source": "Total Wine"
+      },
+      "externalIds": {
+        "invintory": "012345"
+      }
+    },
+    {
+      "id": "b_2",
+      "wineId": "w_riesling18",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Tall Fridge"
+        ]
+      }
+    },
+    {
+      "id": "b_3",
+      "wineId": "w_brut",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Cellar"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 3
+        }
+      }
+    },
+    {
+      "id": "b_4",
+      "wineId": "w_brut",
+      "sizeMl": 750,
+      "removal": {
+        "date": "2026-11-22",
+        "reason": "drunk",
+        "note": "With pasta"
+      },
+      "tastings": [
+        {
+          "date": "2026-11-22",
+          "note": "Brioche",
+          "rating": {
+            "source": "me",
+            "label": "Loved"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b_5",
+      "wineId": "w_brut",
+      "sizeMl": 750,
+      "removal": {}
+    }
+  ]
+}

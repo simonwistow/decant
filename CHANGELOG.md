@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Go module `github.com/simonwistow/decant` with the core model: Producer,
+  Wine (one wine in one vintage) and Bottle. Supports add (single or n
+  copies), remove (reason optional) and restore, delete (refused while
+  referenced), validation, and JSON encoding. Also parsers for vintages
+  (including NV spellings), money (exact minor units) and bottle sizes.
+
 - Project named `decant` (library) and `cellarport` (website).
 - Research updated from real files: CellarTracker bulk template and browser
   export, VinoCell exports and import template, InVintory import template and

@@ -1,7 +1,9 @@
 # Design (draft)
 
-Status: draft for review, 2026-11-27. It is based on the research in
-`docs/research/`. Nothing is implemented yet.
+Status: draft, 2026-11-27. It is based on the research in `docs/research/`.
+The data model and add/remove (step 4) are implemented in the root package
+`decant`. Where the code and this document differ, the code wins and this
+document should be updated.
 
 ## Core split: Codec vs Store
 
@@ -84,9 +86,7 @@ type Bottle struct {
     WineID      string
     SizeML      int
     Location    Location          // Path []string (e.g. ["Cool Room", "Top"]) + optional grid row/col/depth
-    PurchaseID  string            // optional
-    Acquired    *Date
-    Cost        *Money
+    Purchase    *Purchase         // date, delivery date, price, source, order number, note
     Removal     *Removal          // nil = in stock; Date, Reason, Recipient, Revenue *Money, Note
     Tastings    []Tasting         // Date, Score, Note, Public
     Notes       string
@@ -95,7 +95,6 @@ type Bottle struct {
     Extras      map[string]string
 }
 
-type Purchase struct { ID, Store string; Date *Date; OrderNumber string; Delivered bool }
 type Money    struct { Minor int64; Currency string } // never float
 ```
 
@@ -123,6 +122,14 @@ Notes on these choices:
 - **Bottle-per-row is the internal truth.** Codecs that are per wine with a
   quantity (InVintory by-label, CellarTracker List) expand on decode and group on
   encode. CellarTracker needs one row per location/bin.
+- **Purchase is inline on each bottle**, not a separate entity. Bottles bought
+  together each carry a copy, and codecs group identical purchases when a
+  format wants one row per purchase. This avoids a fourth table for little gain.
+- **Ratings handle non-numeric verdicts.** InVintory's `Liked`/`Loved`/`Disliked`
+  goes in `Rating.Label`; numeric scores carry their scale in `Max`.
+- **Remove vs Delete.** `RemoveBottle` records a bottle leaving the cellar,
+  with every detail optional, including the reason. `DeleteBottle`/`DeleteWine`/
+  `DeleteProducer` erase entities and refuse while something still refers to them.
 - **Not yet:** a separate Region entity, and a bottle event log. `Removal` and
   `Tastings` cover the history the apps actually export. Revisit if a store
   needs "moved" events.
@@ -130,7 +137,7 @@ Notes on these choices:
 ## Packages (proposed)
 
 ```
-cellar/            model, validation, add/remove
+(root) decant      model, validation, add/remove/delete, Vintage/Money/Date/size parsing
 codec/             Codec interface, detection, Report, encoding sniffing
 codec/native/      lossless JSON + CSV
 codec/invintory/   codec/cellartracker/   codec/vinocell/   codec/vivino/
