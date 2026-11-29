@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `decant` command-line tool: add, list, show, remove, restore, delete,
+  import (with -merge or -replace), export, convert, detect and formats.
+- `Cellar.Merge` adds one cellar to another without duplicating bottles that
+  carry the same app IDs. `FoldName` is the name-matching key.
+
 - Import and export for InVintory, CellarTracker and VinoCell, reading every
   export each app offers and writing each app's import template. Exports
   report what the target format can't hold.

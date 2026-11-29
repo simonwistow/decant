@@ -1,0 +1,184 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+)
+
+type result struct {
+	code     int
+	out, err string
+}
+
+func cli(t *testing.T, cellar string, args ...string) result {
+	t.Helper()
+	var out, errb bytes.Buffer
+	code := run(append([]string{"-cellar", cellar}, args...), &out, &errb)
+	return result{code, out.String(), errb.String()}
+}
+
+func ok(t *testing.T, r result) result {
+	t.Helper()
+	if r.code != 0 {
+		t.Fatalf("exit %d\nstdout: %s\nstderr: %s", r.code, r.out, r.err)
+	}
+	return r
+}
+
+func init() {
+	now = func() time.Time { return time.Date(2026, 11, 28, 20, 0, 0, 0, time.UTC) }
+}
+
+var idPattern = regexp.MustCompile(`\b[bwp]_[0-9a-f]{16}\b`)
+
+func TestAddListRemoveRestoreDelete(t *testing.T) {
+	for _, ext := range []string{".json", ".csv", ".db"} {
+		t.Run(ext, func(t *testing.T) {
+			cellar := filepath.Join(t.TempDir(), "cellar"+ext)
+			r := ok(t, cli(t, cellar, "add", "-producer", "Domaine Exemple", "-name", "Riesling", "-vintage", "2018",
+				"-colour", "white", "-n", "2", "-location", "Cool Room / Top", "-price", "48", "-currency", "USD", "-bought", "2024-07-13"))
+			if !strings.Contains(r.out, "Added 2 × Domaine Exemple Riesling 2018") {
+				t.Errorf("add said %q", r.out)
+			}
+			ids := idPattern.FindAllString(r.out, -1)
+			if len(ids) != 3 { // wine + 2 bottles
+				t.Fatalf("ids = %v", ids)
+			}
+			wine, b1 := ids[0], ids[1]
+			// Same wine again (different case) reuses producer and wine.
+			r = ok(t, cli(t, cellar, "add", "-producer", "domaine exemple", "-name", "RIESLING", "-vintage", "2018", "-size", "magnum"))
+			if !strings.Contains(r.out, wine) {
+				t.Errorf("second add didn't reuse %s: %q", wine, r.out)
+			}
+			ok(t, cli(t, cellar, "add", "-name", "House Red", "-vintage", "NV"))
+
+			r = ok(t, cli(t, cellar, "list"))
+			if !strings.Contains(r.out, "Cool Room / Top ×2") || !strings.Contains(r.out, "House Red NV") || !strings.Contains(r.out, "4  ") {
+				t.Errorf("list:\n%s", r.out)
+			}
+
+			r = ok(t, cli(t, cellar, "remove", "-reason", "drunk", "-note", "lovely", b1[:6]))
+			if !strings.Contains(r.out, "Removed "+b1) {
+				t.Errorf("remove by prefix: %q", r.out)
+			}
+			r = ok(t, cli(t, cellar, "show", b1))
+			if !strings.Contains(r.out, `"reason": "drunk"`) || !strings.Contains(r.out, `"date": "2026-11-28"`) {
+				t.Errorf("show:\n%s", r.out)
+			}
+			r = ok(t, cli(t, cellar, "remove", "-wine", wine, "-n", "1", "-date", "none"))
+			r = ok(t, cli(t, cellar, "list", "-bottles", "-all"))
+			if strings.Count(r.out, "removed") != 1 || strings.Count(r.out, "drunk 2026-11-28") != 1 {
+				t.Errorf("list -bottles -all:\n%s", r.out)
+			}
+			if r := cli(t, cellar, "remove", "-wine", wine, "-n", "5"); r.code != 1 || !strings.Contains(r.err, "only 1 bottles") {
+				t.Errorf("over-remove: %+v", r)
+			}
+
+			ok(t, cli(t, cellar, "restore", b1))
+			if r := cli(t, cellar, "delete", wine); r.code != 1 || !strings.Contains(r.err, "still referenced") {
+				t.Errorf("delete wine with bottles: %+v", r)
+			}
+			ok(t, cli(t, cellar, "delete", b1))
+			if r := cli(t, cellar, "show", b1); r.code != 1 || !strings.Contains(r.err, "nothing has the ID") {
+				t.Errorf("show deleted: %+v", r)
+			}
+		})
+	}
+}
+
+func TestImportExportConvert(t *testing.T) {
+	dir := t.TempDir()
+	cellar := filepath.Join(dir, "cellar.db")
+	inv := []string{"../../codec/invintory/testdata/by-bottle.csv", "../../codec/invintory/testdata/past-by-bottle.csv"}
+
+	r := ok(t, cli(t, cellar, append([]string{"import"}, inv...)...))
+	if !strings.Contains(r.out, "Imported 7 bottles") || !strings.Contains(r.err, "by-bottle.csv: invintory bottles") {
+		t.Errorf("import:\nstdout %s\nstderr %s", r.out, r.err)
+	}
+	// A second import must say how to combine.
+	if r := cli(t, cellar, append([]string{"import"}, inv...)...); r.code != 1 || !strings.Contains(r.err, "-merge") {
+		t.Errorf("second import: %+v", r)
+	}
+	r = ok(t, cli(t, cellar, append([]string{"import", "-merge"}, inv...)...))
+	if !strings.Contains(r.out, "0 bottles added; 7 bottles already there") {
+		t.Errorf("re-import merge: %s", r.out)
+	}
+
+	out := filepath.Join(dir, "out")
+	r = ok(t, cli(t, cellar, "export", "-format", "vinocell", "-out", out))
+	if !strings.Contains(r.err, "not exported: bottle locations") {
+		t.Errorf("export report missing: %s", r.err)
+	}
+	if _, err := os.Stat(filepath.Join(out, "vinocell-import.csv")); err != nil {
+		t.Fatal(err)
+	}
+	if r := cli(t, cellar, "export", "-format", "vinocell", "-out", out); r.code != 1 || !strings.Contains(r.err, "-force") {
+		t.Errorf("overwrite: %+v", r)
+	}
+	ok(t, cli(t, cellar, "export", "-format", "vinocell", "-out", out, "-force"))
+
+	r = ok(t, cli(t, cellar, "export", "-format", "json", "-out", "-"))
+	if !strings.HasPrefix(r.out, "{\n  \"format\": \"decant\"") {
+		t.Errorf("json to stdout: %.60s", r.out)
+	}
+
+	r = ok(t, cli(t, filepath.Join(dir, "untouched.json"), append([]string{"convert", "-to", "cellartracker", "-out", "-"}, inv...)...))
+	if !strings.HasPrefix(r.out, "\ufeffBottleState,Vintage,UserWine1") {
+		t.Errorf("convert: %.80s", r.out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "untouched.json")); err == nil {
+		t.Error("convert created a cellar file")
+	}
+
+	r = ok(t, cli(t, cellar, "detect", inv[0], "main.go"))
+	if !strings.Contains(r.out, "invintory") || !strings.Contains(r.out, "main.go") || !strings.Contains(r.out, "(unknown)") {
+		t.Errorf("detect:\n%s", r.out)
+	}
+	r = ok(t, cli(t, cellar, "formats"))
+	for _, want := range []string{"cellartracker", "invintory", "vinocell", "json", ".sqlite"} {
+		if !strings.Contains(r.out, want) {
+			t.Errorf("formats lacks %s:\n%s", want, r.out)
+		}
+	}
+}
+
+func TestUsageErrors(t *testing.T) {
+	cellar := filepath.Join(t.TempDir(), "c.json")
+	for _, args := range [][]string{
+		{},
+		{"frobnicate"},
+		{"add"},
+		{"add", "-name", "X", "-vintage", "1001"},
+		{"add", "-name", "X", "-n", "0"},
+		{"remove"},
+		{"export"},
+		{"convert", "x.csv"},
+		{"import", "-merge", "-replace", "x.csv"},
+	} {
+		if r := cli(t, cellar, args...); r.code != 2 {
+			t.Errorf("%v: exit %d, stderr %s", args, r.code, r.err)
+		}
+	}
+	if r := cli(t, cellar, "add", "-h"); r.code != 0 || !strings.Contains(r.err, "-producer") {
+		t.Errorf("help: %+v", r)
+	}
+	if r := cli(t, filepath.Join(t.TempDir(), "c.xlsx"), "list"); r.code != 1 || !strings.Contains(r.err, "no backend") {
+		t.Errorf("bad cellar extension: %+v", r)
+	}
+	if _, err := os.Stat(cellar); err == nil {
+		t.Error("a failed command created the cellar file")
+	}
+}
+
+func TestAmbiguousPrefix(t *testing.T) {
+	cellar := filepath.Join(t.TempDir(), "c.json")
+	ok(t, cli(t, cellar, "add", "-name", "X", "-n", "3"))
+	if r := cli(t, cellar, "show", "b_"); r.code != 1 || !strings.Contains(r.err, "matches several") {
+		t.Errorf("ambiguous: %+v", r)
+	}
+}

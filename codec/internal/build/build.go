@@ -7,10 +7,6 @@ package build
 
 import (
 	"fmt"
-	"strings"
-	"unicode"
-
-	"golang.org/x/text/unicode/norm"
 
 	"github.com/simonwistow/decant"
 )
@@ -31,27 +27,8 @@ func New() *Builder {
 // Cellar returns the cellar built so far.
 func (b *Builder) Cellar() *decant.Cellar { return b.c }
 
-// Fold reduces a name to a matching key: lower case, accents removed,
-// punctuation and spacing collapsed. "Château d'Exemple" and "chateau
-// d’yquem" fold to the same key.
-func Fold(s string) string {
-	var out strings.Builder
-	space := false
-	for _, r := range norm.NFD.String(strings.ToLower(s)) {
-		switch {
-		case unicode.Is(unicode.Mn, r): // combining accent
-		case unicode.IsLetter(r) || unicode.IsDigit(r):
-			if space && out.Len() > 0 {
-				out.WriteByte(' ')
-			}
-			space = false
-			out.WriteRune(r)
-		default:
-			space = true
-		}
-	}
-	return out.String()
-}
+// Fold is [decant.FoldName].
+func Fold(s string) string { return decant.FoldName(s) }
 
 // Producer returns the ID of the producer with p's name, adding it if new.
 // Empty fields of an existing producer are filled from p. An empty name
