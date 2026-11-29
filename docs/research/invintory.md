@@ -79,18 +79,45 @@ Consequences for the importer:
 - Neither export contains consumed/removed bottles or tasting notes, so it is
   current inventory only.
 
-## Past bottles export (observed, 75 rows)
+## Past bottles exports (observed)
 
-The file Simon exported has **exactly the by-label header**: grouped by cellar,
-wine, vintage and size, with a Quantity column. It contains **no removal date,
-reason, rating or review**, even though the help pages say past-bottle exports
-include them. Either there is a by-bottle variant of the past export with those
-fields, or the help is wrong. **Open question.** As it stands, it tells us *what*
-was removed and from where, but not *when* or *why*.
+The Past bottles screen offers the same two groupings as the main export.
 
-The header is identical to by-label, so header fingerprinting alone can't tell
-a past export from a current one. Detection needs a hint, such as the filename
-or the user choosing.
+### Past, grouped by bottle (101 rows)
+
+```
+Removal Date,Wine Name,Vintage,Removal Reason,Removal Note,Latest Rating,
+Latest Review,Tasting Notes,Wine Type,Grapes,Producer,Country,Region,
+Cellar or Fridge Name,Size,Purchase Price,Market Price (USD),Currency,
+Purchase Date,Source,Source Address,Personal Notes,Tags,Added On,
+Drink Window Start,Drink Window End,Bottle Code,Barcode,ABV
+```
+
+- This is the by-bottle header with removal columns placed first. It has **no
+  Custom Bottle Location or Section/Row/Column/Depth**, so only the cellar name
+  survives removal.
+- `Removal Date`: `2026-11-22 23:01`, the same format as `Added On`. Dates range
+  from 2021 to 2026.
+- `Removal Reason`: only `Consumed` appears in this data. Other values are
+  unknown; the in-app choices probably include gifted, sold, spoiled and so on.
+  The import template has no reason column, only `Removal date`.
+- `Latest Rating` is a **3-level sentiment**: `Liked` / `Loved` / `Disliked`,
+  not a number. The model's Rating type has to handle non-numeric scales.
+- `Removal Note`, `Latest Review` and `Tasting Notes` are free text, which can
+  include blank lines.
+- `Bottle Code` **has leading zeros** (`012345`; 11 of 101 rows). Keep IDs as
+  strings: spreadsheets strip the zeros.
+- Bottle codes don't overlap with the current by-bottle export, so they are
+  unique across current and past bottles.
+
+### Past, grouped by label
+
+Byte-identical to the earlier `past-bottles.csv`. It has the by-label header,
+and its quantities sum to 101, matching the by-bottle file key for key.
+
+Because the header is identical to the current by-label export, header
+fingerprinting can't tell past from current. Detection needs a hint: the
+filename, the user choosing, or a by-bottle file alongside it.
 
 ## Import template (from the logged-in web app)
 
@@ -118,6 +145,6 @@ Encode plan:
 
 ## Open questions
 
-- Is there a past-bottles export that includes removal date and reason?
+- What other `Removal Reason` values exist besides `Consumed`?
 - What `Currency` applies to when purchase prices are present?
 - Is `Barcode` a printable InVintory label code?

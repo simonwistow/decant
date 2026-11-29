@@ -129,6 +129,26 @@ Quirks (from parser comments, not official):
   - `Value`/`Price` of `0` means unset.
   - `CNotes` is a *count* of community notes, not text.
 
+### Bottle-level browser export (observed: `bottle-level.csv`, 8 rows)
+
+- Windows-1252, CRLF, every field quoted. **One row per bottle, including
+  consumed ones.**
+- Header:
+  `BottleState,Barcode,iWine,Vintage,Wine,Locale,Country,Region,SubRegion,Appellation,Producer,SortProducer,Type,Varietal,MasterVarietal,Designation,Vineyard,Quantity,BottleSize,Location,Bin,Store,PurchaseDate,DeliveryDate,BottleCost,BottleCostCurrency,BottleNote,PurchaseNote,ConsumptionDate,ConsumptionType,ShortType,ConsumptionNote,ConsumptionRevenue,ConsumptionRevenueCurrency,BeginConsume,EndConsume`
+- **This is the best CellarTracker import source.** Its names line up almost
+  exactly with the bulk template (`BottleState`, `Location`, `Bin`, `Store`,
+  `PurchaseDate`, `BottleCost*`, `Consumption*`), so it round-trips cleanly.
+- Values seen:
+  - `BottleState` 1/0.
+  - `Barcode` is CellarTracker's own 10-digit bottle code, **zero-padded**
+    (`0123456789`), so keep it as a string.
+  - Dates are `11/28/2026` (M/D/YYYY).
+  - `ConsumptionType` `Drank from my cellar`, `ShortType` `Drank`.
+  - `Store` `Unknown` and `BottleCost` `0` mean unset.
+  - `BeginConsume`/`EndConsume` are *empty* here, but `9999` in the list view.
+  - `SortProducer` is `Exemple, Château d'`.
+- It has no colour/category split; only `Type` (`White - Sparkling`) is present.
+
 ### Import (bulk, done by staff)
 
 [support/26](https://support.cellartracker.com/article/26-migrating-from-another-system):
@@ -286,11 +306,9 @@ There is no open-source InVintory parser, so ours would be the first.
 
 ## Open questions
 
-1. CellarTracker: we have the browser My Cellar export. WebQuery `Bottles`
-   (with locations and consumed rows) and `Notes` samples would let us import
-   history and locations. Browser exports of a bottle-level view would show
-   Location and Bin.
-2. InVintory: is there a past-bottles export with removal date and reason?
+1. CellarTracker: a `Notes` export, for tasting notes. The bottle-level export
+   now covers locations and consumption.
+2. InVintory: removal reasons other than `Consumed`.
 3. VinoCell: which currency does an imported price assume (probably the app
    setting)? Do exports change headers or delimiter with UI language?
 4. CellarTracker `UserWine1..8`: confirm that staff accept our chosen order
