@@ -13,7 +13,9 @@ Status: early. Working so far:
 - import and export for InVintory, CellarTracker and VinoCell, with format
   autodetection.
 
-- a command-line tool, `decant`.
+- a command-line tool, `decant`;
+- **cellarport**, a web page that converts exports between apps and stores
+  nothing (see [cellarport/](cellarport/README.md)).
 
 ## Command line
 

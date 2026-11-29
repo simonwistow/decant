@@ -1,0 +1,217 @@
+package site
+
+import (
+	"bytes"
+	"encoding/base64"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/simonwistow/decant/codec"
+)
+
+func upload(t *testing.T, fields map[string]string, files ...string) *http.Request {
+	t.Helper()
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	for k, v := range fields {
+		mw.WriteField(k, v)
+	}
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w, _ := mw.CreateFormFile("files", filepath.Base(f))
+		w.Write(data)
+	}
+	mw.Close()
+	r := httptest.NewRequest("POST", "/convert", &body)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	return r
+}
+
+func serve(r *http.Request) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	New(Options{Version: "test"}).ServeHTTP(w, r)
+	return w
+}
+
+const fixtures = "../../codec"
+
+var invintory = []string{fixtures + "/invintory/testdata/by-bottle.csv", fixtures + "/invintory/testdata/past-by-bottle.csv"}
+
+var dataURL = regexp.MustCompile(`href="data:([^"]*?);base64,([^"]+)" download="([^"]+)"`)
+
+func TestIndex(t *testing.T) {
+	w := serve(httptest.NewRequest("GET", "/", nil))
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `action="/convert"`) || !strings.Contains(w.Body.String(), "Version test") {
+		t.Fatalf("index: %d\n%s", w.Code, w.Body)
+	}
+	csp := w.Header().Get("Content-Security-Policy")
+	if !strings.Contains(csp, "default-src 'none'") || !strings.Contains(csp, "frame-ancestors 'none'") {
+		t.Errorf("CSP = %q", csp)
+	}
+	if w.Header().Get("X-Content-Type-Options") != "nosniff" {
+		t.Error("nosniff missing")
+	}
+	if css := serve(httptest.NewRequest("GET", "/static/site.css", nil)); css.Code != 200 || !strings.Contains(css.Header().Get("Content-Type"), "text/css") {
+		t.Errorf("css: %d %s", css.Code, css.Header().Get("Content-Type"))
+	}
+	if r := serve(httptest.NewRequest("GET", "/readyz", nil)); r.Code != 200 {
+		t.Error("readyz")
+	}
+	if r := serve(httptest.NewRequest("GET", "/nope", nil)); r.Code != 404 {
+		t.Errorf("unknown path: %d", r.Code)
+	}
+}
+
+func TestConvert(t *testing.T) {
+	w := serve(upload(t, map[string]string{"to": "cellartracker"}, invintory...))
+	body := w.Body.String()
+	if w.Code != 200 {
+		t.Fatalf("status %d\n%s", w.Code, body)
+	}
+	if w.Header().Get("Cache-Control") != "no-store" {
+		t.Error("result page cacheable")
+	}
+	for _, want := range []string{"InVintory → CellarTracker", "Read 7 bottles of 4 wines, 4 still in the cellar", "Email the file to CellarTracker support", "past-by-bottle.csv"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("result lacks %q", want)
+		}
+	}
+	m := dataURL.FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("no download link:\n%s", body)
+	}
+	if m[1] != "text/csv;charset=utf-8" {
+		t.Errorf("type %q", m[1])
+	}
+	data, err := base64.StdEncoding.DecodeString(m[2])
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The download is a real CellarTracker import file holding the bottles.
+	ct, _ := codec.Lookup("cellartracker")
+	back, _, err := ct.Decode([]codec.File{{Name: m[3], Data: data}})
+	if err != nil || len(back.Bottles()) != 7 {
+		t.Errorf("download decodes to %v bottles, err %v", len(back.Bottles()), err)
+	}
+}
+
+func TestConvertReportsLosses(t *testing.T) {
+	body := serve(upload(t, map[string]string{"to": "vinocell"}, invintory...)).Body.String()
+	if !strings.Contains(body, "Not carried over") || !strings.Contains(body, "bottle locations") {
+		t.Errorf("losses missing:\n%s", body)
+	}
+}
+
+func TestConvertWithExplicitSource(t *testing.T) {
+	w := serve(upload(t, map[string]string{"to": "json", "from": "invintory"}, invintory...))
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "decant JSON") {
+		t.Errorf("explicit source: %d", w.Code)
+	}
+}
+
+func TestConvertErrors(t *testing.T) {
+	dir := t.TempDir()
+	junk := filepath.Join(dir, "notes.txt")
+	os.WriteFile(junk, []byte("hello\n"), 0o644)
+	cases := []struct {
+		name   string
+		req    *http.Request
+		status int
+		msg    string
+	}{
+		{"unknown target", upload(t, map[string]string{"to": "excel"}, invintory...), 400, "Choose which app"},
+		{"no files", upload(t, map[string]string{"to": "json"}), 400, "Choose some files"},
+		{"unrecognised", upload(t, map[string]string{"to": "json"}, junk), 422, "don&#39;t look like an export"},
+		{"bad source", upload(t, map[string]string{"to": "json", "from": "nope"}, invintory...), 400, "Unknown source"},
+		{"not multipart", httptest.NewRequest("POST", "/convert", strings.NewReader("x")), 400, "Choose some files"},
+	}
+	for _, c := range cases {
+		w := serve(c.req)
+		if w.Code != c.status || !strings.Contains(w.Body.String(), c.msg) || !strings.Contains(w.Body.String(), `action="/convert"`) {
+			t.Errorf("%s: %d, want %d with %q", c.name, w.Code, c.status, c.msg)
+		}
+	}
+}
+
+func TestLimits(t *testing.T) {
+	// Too many files.
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	mw.WriteField("to", "json")
+	for range MaxFiles + 1 {
+		w, _ := mw.CreateFormFile("files", "x.csv")
+		w.Write([]byte("a,b\n"))
+	}
+	mw.Close()
+	r := httptest.NewRequest("POST", "/convert", &body)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	if w := serve(r); w.Code != 400 || !strings.Contains(w.Body.String(), "at most") {
+		t.Errorf("too many files: %d", w.Code)
+	}
+	// Too big.
+	pr, pw := io.Pipe()
+	mw = multipart.NewWriter(pw)
+	go func() {
+		f, _ := mw.CreateFormFile("files", "big.csv")
+		chunk := bytes.Repeat([]byte("x"), 1<<20)
+		for range MaxBody>>20 + 2 {
+			if _, err := f.Write(chunk); err != nil {
+				break
+			}
+		}
+		mw.Close()
+		pw.Close()
+	}()
+	r = httptest.NewRequest("POST", "/convert", pr)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	if w := serve(r); w.Code != 413 || !strings.Contains(w.Body.String(), "MB") {
+		t.Errorf("too big: %d", w.Code)
+	}
+}
+
+func TestCustomLimit(t *testing.T) {
+	h := New(Options{MaxBody: 1 << 20})
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	f, _ := mw.CreateFormFile("files", "big.csv")
+	f.Write(bytes.Repeat([]byte("x"), 1<<20+1))
+	mw.Close()
+	r := httptest.NewRequest("POST", "/convert", &body)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 413 || !strings.Contains(w.Body.String(), "more than 1 MB") {
+		t.Errorf("custom limit: %d", w.Code)
+	}
+}
+
+func TestNoFileNamesInLogs(t *testing.T) {
+	var logs bytes.Buffer
+	h := New(Options{Logger: newTestLogger(&logs)})
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, upload(t, map[string]string{"to": "json"}, invintory...))
+	if w.Code != 200 {
+		t.Fatal(w.Code)
+	}
+	if strings.Contains(logs.String(), "by-bottle") || strings.Contains(logs.String(), "Riesling") || !strings.Contains(logs.String(), "path=/convert") {
+		t.Errorf("logs: %s", logs.String())
+	}
+}
+
+func TestCleanName(t *testing.T) {
+	for in, want := range map[string]string{`C:\Users\x\past.csv`: "past.csv", "/tmp/a/b.csv": "b.csv", "": "file-3", "plain.csv": "plain.csv"} {
+		if got := cleanName(in, 2); got != want {
+			t.Errorf("cleanName(%q) = %q", in, got)
+		}
+	}
+}

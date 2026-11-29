@@ -1,0 +1,22 @@
+# systemd unit installed by cellarport/deploy/exedev/Makefile. @USER@ and
+# @DIR@ are filled in from the VM's login user and home directory.
+[Unit]
+Description=cellarport
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@DIR@
+Environment=APP_ADDR=127.0.0.1:8000
+ExecStart=@DIR@/server
+Restart=on-failure
+RestartSec=2
+# cellarport writes nothing to disk.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

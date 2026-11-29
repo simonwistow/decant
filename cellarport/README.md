@@ -1,0 +1,45 @@
+# cellarport
+
+A web page that converts a wine collection exported from one cellar app
+into another app's import format. Upload your exports and cellarport works
+out which app they came from. You pick the target and download the result,
+along with a list of anything the target format can't hold.
+
+It stores nothing: files are read into memory, converted, and returned
+inside the response page as download links. Logs record only the request
+line, status and timing.
+
+cellarport is a separate Go module within the decant repository, so its web
+and Fastly dependencies stay out of the library's `go.mod`. It builds
+against the library beside it (`replace ../`).
+
+## Run and test
+
+```sh
+make -C cellarport run           # http://localhost:8080
+make -C cellarport test          # unit tests, plus the Fastly (wasip1) build
+make -C cellarport docker-build  # container image
+```
+
+## Deploy
+
+The same handler runs as an ordinary server (`cmd/server`) and on Fastly
+Compute (`cmd/edge`). Platform tokens and names go in
+`cellarport/secrets/deploy` (git-ignored, `KEY=VALUE`). cellarport has no
+other settings and needs no database, volume, store or backend.
+
+| Platform | How | Needs in `secrets/deploy` |
+|---|---|---|
+| Fastly Compute | `make -C cellarport/deploy/fastly deploy` (`serve` runs it locally) | `FASTLY_API_TOKEN` (or a CLI profile) |
+| Fly | `make -C cellarport/deploy/fly create deploy` | `FLY_API_TOKEN`, `FLY_ORGANISATION`, `FLY_APP_NAME`, `FLY_REGION` |
+| exe.dev | `make -C cellarport/deploy/exedev VM=cellarport create deploy` | (your exe.dev ssh key) |
+| Railway | link the repo root, set the config file to `cellarport/deploy/railway/railway.json`, then `make -C cellarport/deploy/railway deploy` | `RAILWAY_TOKEN` (or `railway login`) |
+| Render | a Blueprint with file path `cellarport/deploy/render/render.yaml` | nothing |
+| Cloud Run | `make -C cellarport/deploy/cloudrun setup deploy` | `GCP_PROJECT`, `GCP_REGION` |
+
+Uploads are limited to 20 MB, or 2 MB on Fastly Compute, where memory per
+request is capped. A 2.7 MB export (20,000 bottles) used 125 MiB of heap
+under Viceroy; 2 MB is about 15,000 bottles.
+
+The first Fastly deploy creates the service: put the service ID it prints
+into `deploy/fastly/fastly.toml`.

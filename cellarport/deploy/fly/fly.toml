@@ -1,0 +1,23 @@
+# Fly.io configuration for cellarport. The Makefile passes the app name and
+# region from cellarport/secrets/deploy (FLY_APP_NAME, FLY_REGION).
+#
+# cellarport stores nothing, so there is no volume and machines can stop when
+# idle and start on the next request.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/readyz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

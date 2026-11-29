@@ -1,0 +1,12 @@
+# Render Blueprint for cellarport. When creating the Blueprint in Render's
+# dashboard, set the Blueprint file path to cellarport/deploy/render/render.yaml.
+# cellarport needs no database and no settings.
+services:
+  - type: web
+    name: cellarport
+    runtime: docker
+    dockerfilePath: ./cellarport/deploy/docker/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /readyz
+    autoDeploy: true

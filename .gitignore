@@ -5,3 +5,9 @@
 .DS_Store
 /bin/
 coverage.out
+
+# cellarport build output and deploy credentials
+/cellarport/secrets/
+/cellarport/bin/
+/cellarport/deploy/fastly/bin/
+/cellarport/deploy/fastly/pkg/

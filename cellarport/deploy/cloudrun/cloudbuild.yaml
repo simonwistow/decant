@@ -1,0 +1,16 @@
+# Cloud Build: build cellarport's image from the decant repository root and
+# deploy it to Cloud Run. Submitted by cellarport/deploy/cloudrun/Makefile.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "cellarport/deploy/docker/Dockerfile", "--build-arg", "VERSION=${_VERSION}",
+           "-t", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/cellarport:${_VERSION}", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/cellarport:${_VERSION}"]
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args: ["run", "deploy", "cellarport", "--image", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/cellarport:${_VERSION}",
+           "--region", "${_REGION}", "--allow-unauthenticated", "--memory", "256Mi", "--max-instances", "3"]
+substitutions:
+  _REGION: us-central1
+  _REPOSITORY: cellarport
+  _VERSION: dev

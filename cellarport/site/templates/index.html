@@ -1,0 +1,40 @@
+{{template "head" "cellarport: convert your wine cellar"}}
+<h1>Convert a cellar export</h1>
+<p class="lede">Export your collection from one app, upload it here, and download it ready to import into another. The format is detected for you.</p>
+
+{{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
+
+<form class="card" method="post" action="/convert" enctype="multipart/form-data">
+  <label class="field">
+    <span>Export files</span>
+    <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
+    <small>Include every file the app gave you, such as current and past bottles.</small>
+  </label>
+  <label class="field">
+    <span>Convert to</span>
+    <select name="to" required>
+      {{range .Formats}}<option value="{{.Codec}}"{{if .Default}} selected{{end}}>{{.Label}}</option>
+      {{end}}
+    </select>
+  </label>
+  <details>
+    <summary>Source format (normally detected)</summary>
+    <label class="field">
+      <span>Files are from</span>
+      <select name="from">
+        <option value="auto" selected>Detect automatically</option>
+        {{range .Formats}}<option value="{{.Codec}}">{{.Label}}</option>
+        {{end}}
+      </select>
+    </label>
+  </details>
+  <button type="submit">Convert</button>
+</form>
+
+<h2>What to export</h2>
+<dl class="apps">
+{{range .Formats}}{{if ne .Codec "json"}}{{if ne .Codec "csv"}}
+  <dt>{{.Label}}</dt><dd>{{.Export}}</dd>
+{{end}}{{end}}{{end}}
+</dl>
+{{template "foot" .Version}}
