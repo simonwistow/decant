@@ -1,6 +1,7 @@
 package decant
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -415,10 +416,13 @@ func (c *Cellar) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements [json.Unmarshaler]. It replaces the cellar's
 // contents, validating every entity and reference; on error the cellar is
-// left unchanged.
+// left unchanged. Unknown fields are an error, because silently dropping
+// them would lose data on the next save.
 func (c *Cellar) UnmarshalJSON(data []byte) error {
 	var j cellarJSON
-	if err := json.Unmarshal(data, &j); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields() // a field this version doesn't know would be lost on the next save
+	if err := dec.Decode(&j); err != nil {
 		return err
 	}
 	var fresh Cellar

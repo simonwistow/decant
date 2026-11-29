@@ -102,6 +102,7 @@ func TestUnmarshalRejectsBadReferences(t *testing.T) {
 		"duplicate id":     `{"producers":[{"id":"x","name":"A"}],"wines":[{"id":"x","name":"B","vintage":null}],"bottles":[]}`,
 		"missing id":       `{"producers":[{"name":"A"}],"wines":[],"bottles":[]}`,
 		"missing size":     `{"producers":[],"wines":[{"id":"w","name":"B","vintage":null}],"bottles":[{"id":"b","wineId":"w"}]}`,
+		"unknown field":    `{"producers":[{"id":"x","name":"A","colour":"red"}],"wines":[],"bottles":[]}`,
 		"bad reason":       `{"producers":[],"wines":[{"id":"w","name":"B","vintage":null}],"bottles":[{"id":"b","wineId":"w","sizeMl":750,"removal":{"reason":"smashed"}}]}`,
 	}
 	for name, in := range cases {

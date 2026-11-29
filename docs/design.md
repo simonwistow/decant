@@ -7,6 +7,42 @@ document should be updated.
 
 ## Core split: Codec vs Store
 
+**Implemented (step 5):**
+
+- `codec`: the Codec interface, a registry, and detection.
+- `codec/native`: lossless JSON and CSV.
+- `store`: the Store interface, opened by file extension or URL scheme.
+- `store/file`: `.json` and `.csv` files, saved atomically.
+- `store/sqlite`: SQLite via the pure-Go modernc driver.
+- `store/storetest`: a conformance suite that every backend runs.
+
+Decisions taken while building it:
+
+- **A Store loads and saves whole cellars**, not single rows. decant is used as
+  load, change, save, and personal cellars are small (thousands of bottles), so
+  per-row operations would add complexity without benefit. They can be added
+  if a long-running server ever needs them.
+- **SQLite keeps each entity's full JSON in a `data` column**, which is what
+  Load reads, plus a few plain columns for querying (name, vintage, colour,
+  region, location, in-cellar, removal date and reason). That makes it lossless
+  by construction. New model fields need no schema change, and ordinary SQL
+  still works. The plain columns are a read-only projection. Postgres/MySQL
+  will follow the same layout with JSONB/JSON.
+- **Unknown fields are an error when loading**, in JSON, in SQLite's documents,
+  and in the core `Cellar.UnmarshalJSON`. An older build reading a newer file
+  would otherwise silently drop the new fields on its next save. The JSON
+  envelope also carries a version number.
+- **Native CSV is one row per bottle**, with the wine and producer repeated.
+  Lists are `;`-separated with backslash escapes, varietals read
+  `Grape (50%)`, and structured fields are JSON in a cell.
+  - CSV can't tell "no purchase recorded" from "an empty purchase", so empty
+    optional groups become nil.
+  - Bottle order is kept. Producers and wines come back in first-use order.
+  - As a *store*, a CSV that produces any warnings (an unknown column, or a
+    wine described two ways) refuses to load, so a save can't rewrite it
+    silently. *Importing* the same file with the codec reports the warnings
+    and carries on.
+
 - **Codec** (format plugin): reads and writes a whole collection. Examples:
   native JSON, native CSV, XML, InVintory, CellarTracker, VinoCell, Vivino
   (decode only).

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Storage: `store.Open` picks a backend by extension or scheme. Lossless
+  native JSON (versioned) and CSV files are written atomically, and SQLite
+  (pure Go, no cgo) stores full JSON documents plus queryable columns. All
+  backends pass a shared conformance suite.
+- Codec interface, registry and format detection, with native JSON and CSV
+  codecs.
+- Loading now rejects unknown fields rather than silently dropping them.
+
 - Go module `github.com/simonwistow/decant` with the core model: Producer,
   Wine (one wine in one vintage) and Bottle. Supports add (single or n
   copies), remove (reason optional) and restore, delete (refused while
