@@ -135,6 +135,9 @@ func (Codec) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
 		case KindImport:
 			err = d.importRows(in.t)
 		}
+		if err == nil {
+			err = in.t.Err()
+		}
 		if err != nil {
 			return nil, nil, fmt.Errorf("vinocell: %w", err)
 		}
@@ -154,7 +157,7 @@ var slashDate = regexp.MustCompile(`^(\d{1,2})/(\d{1,2})/(\d{2,4})$`)
 // looking for a first number over 12 anywhere in the file's date columns.
 func dateLayouts(t *tabular.Table) []string {
 	dayFirst := false
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		for _, col := range []string{"Input date", "Output date", "Date"} {
 			if m := slashDate.FindStringSubmatch(r.Get(col)); m != nil {
 				if n, _ := strconv.Atoi(m[1]); n > 12 {
@@ -239,7 +242,7 @@ func (d *decoder) wine(r *tabular.Row) (string, error) {
 		}
 	}
 	r.Skip("Volume", "Last tasting", "Last rating", "Tastings", "Location", "Bottles", "Location info")
-	return d.b.Wine(build.WineKey(winery, name, v), w, nil)
+	return d.b.Wine(d.b.WineKey(winery, name, v), w, nil)
 }
 
 func (d *decoder) size(r *tabular.Row, col string) int {
@@ -256,7 +259,7 @@ func (d *decoder) size(r *tabular.Row, col string) int {
 }
 
 func (d *decoder) bottles(t *tabular.Table, gone bool) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		wid, err := d.wine(r)
 		if err != nil {
 			return fmt.Errorf("%s:%d: %w", t.Name, r.Line, err)
@@ -307,7 +310,7 @@ func (d *decoder) bottles(t *tabular.Table, gone bool) error {
 // wines reads the wines file. With expand, each wine's bottle count becomes
 // bottles in the cellar.
 func (d *decoder) wines(t *tabular.Table, expand bool) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		wid, err := d.wine(r)
 		if err != nil {
 			return fmt.Errorf("%s:%d: %w", t.Name, r.Line, err)
@@ -345,7 +348,7 @@ func (d *decoder) wines(t *tabular.Table, expand bool) error {
 var outOf = regexp.MustCompile(`^\s*([\d.]+)\s*/\s*([\d.]+)\s*$`)
 
 func (d *decoder) ratings(t *tabular.Table) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		wid, err := d.wine(r)
 		if err != nil {
 			return fmt.Errorf("%s:%d: %w", t.Name, r.Line, err)
@@ -379,7 +382,7 @@ func (d *decoder) ratings(t *tabular.Table) error {
 // importRows reads the import template layout, expanding the stored and
 // gone counts into bottles.
 func (d *decoder) importRows(t *tabular.Table) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		winery, name, year := r.Get("Winery/Producer/Chateau"), r.Get("Wine Name"), r.Get("Year")
 		var v decant.Vintage
 		if strings.EqualFold(year, "Non vintage") {
@@ -416,7 +419,7 @@ func (d *decoder) importRows(t *tabular.Table) error {
 				w.Extras = tabular.Extras(w.Extras, Name, map[string]string{col: v})
 			}
 		}
-		wid, err := d.b.Wine(build.WineKey(winery, name, v), w, nil)
+		wid, err := d.b.Wine(d.b.WineKey(winery, name, v), w, nil)
 		if err != nil {
 			return fmt.Errorf("%s:%d: %w", t.Name, r.Line, err)
 		}

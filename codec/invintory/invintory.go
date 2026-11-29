@@ -136,6 +136,9 @@ func (Codec) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
 		default:
 			err = d.bottles(in.t, in.kind)
 		}
+		if err == nil {
+			err = in.t.Err()
+		}
 		if err != nil {
 			return nil, nil, fmt.Errorf("invintory: %w", err)
 		}
@@ -209,7 +212,7 @@ func (d *decoder) wine(r *tabular.Row, sizeML int, labelFile bool) (string, erro
 			w.MarketValue = m
 		}
 	}
-	return d.b.Wine(build.WineKey(producerName, fullName, v), w, nil)
+	return d.b.Wine(d.b.WineKey(producerName, fullName, v), w, nil)
 }
 
 func (d *decoder) size(r *tabular.Row) int {
@@ -268,7 +271,7 @@ func (d *decoder) location(r *tabular.Row) decant.Location {
 }
 
 func (d *decoder) bottles(t *tabular.Table, k string) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		size := d.size(r)
 		wid, err := d.wine(r, size, false)
 		if err != nil {
@@ -357,7 +360,7 @@ func (d *decoder) tasting(r *tabular.Row, date *decant.Date) *decant.Tasting {
 
 // labels expands a by-label file into bottles.
 func (d *decoder) labels(t *tabular.Table, past bool) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		size := d.size(r)
 		wid, err := d.wine(r, size, true)
 		if err != nil {
@@ -389,12 +392,12 @@ func (d *decoder) labels(t *tabular.Table, past bool) error {
 // enrich takes the subregion from a by-label file, the one column the
 // by-bottle files lack, and adds it to the matching wines.
 func (d *decoder) enrich(t *tabular.Table) {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		v := decant.NonVintage
 		if s := r.Get("Vintage"); s != "" {
 			v, _ = decant.ParseVintage(s)
 		}
-		id := d.b.LookupWine(build.WineKey(r.Get("Producer"), r.Get("Wine Name"), v))
+		id := d.b.LookupWine(d.b.WineKey(r.Get("Producer"), r.Get("Wine Name"), v))
 		if id == "" {
 			r.Warnf(d.rep, "", "wine %q isn't in the by-bottle export; by-label row ignored", r.Get("Wine Name"))
 			continue
@@ -406,10 +409,13 @@ func (d *decoder) enrich(t *tabular.Table) {
 	}
 }
 
+// typeReplacer folds the spellings of wine types the two formats use.
+var typeReplacer = strings.NewReplacer("_", " ", "é", "e", "-", " ")
+
 // parseType reads both the export's "rose_sparkling" style and the import
 // template's "Rosé Sparkling" style.
 func parseType(s string) (decant.Colour, decant.Style) {
-	k := strings.NewReplacer("_", " ", "é", "e", "-", " ").Replace(strings.ToLower(strings.TrimSpace(s)))
+	k := typeReplacer.Replace(strings.ToLower(strings.TrimSpace(s)))
 	k = strings.Join(strings.Fields(k), " ")
 	switch k {
 	case "red":

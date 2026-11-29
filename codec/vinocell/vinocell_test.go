@@ -163,7 +163,7 @@ func TestEncodeVocabulary(t *testing.T) {
 		"Sweetness":     sweetnesses,
 		"Effervescence": effervescences,
 	}
-	for _, r := range tab.Rows() {
+	for r := range tab.Rows() {
 		for col, list := range closed {
 			if v := r.Get(col); v != "" && allowed(list, v) != v {
 				t.Errorf("line %d: %s = %q is not allowed", r.Line, col, v)
@@ -189,8 +189,12 @@ func TestEncodeSplitsLargeCellars(t *testing.T) {
 	}
 	for i, want := range []int{MaxRows, 1} {
 		tab, _ := tabular.Read(files[i])
-		if len(tab.Rows()) != want {
-			t.Errorf("file %d has %d rows; want %d", i+1, len(tab.Rows()), want)
+		n := 0
+		for range tab.Rows() {
+			n++
+		}
+		if n != want {
+			t.Errorf("file %d has %d rows; want %d", i+1, n, want)
 		}
 	}
 	if !strings.Contains(string(codectest.Warnings(rep)), "split into 2 files") {

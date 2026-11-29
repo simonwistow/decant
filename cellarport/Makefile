@@ -18,6 +18,7 @@ run:
 test: edge-build
 	go vet ./...
 	go test -race ./...
+	go test -run TestAllocationBudget ./site   # skipped under -race
 
 edge-build:
 	GOOS=wasip1 GOARCH=wasm CGO_ENABLED=0 go build -o /dev/null ./cmd/edge

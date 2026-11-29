@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Imports use half the memory: CSV rows are streamed rather than all held at
+  once, repeated names are folded once, date formats are chosen by shape, and
+  per-row allocations were removed (87 → 43 MiB allocated for 20,000
+  bottles). cellarport's Fastly upload limit rises from 2 MB to 4 MB.
+
 - cellarport: a stateless web converter in `cellarport/` (its own Go module).
   Upload exports, the format is detected, download another app's import file
   with a list of what didn't carry over. Runs as a server or on Fastly

@@ -33,9 +33,10 @@ const (
 	MaxBody  = 20 << 20 // the whole request, by default
 	MaxFiles = 20
 	// EdgeMaxBody is the limit on Fastly Compute, where memory per request is
-	// capped: a 2.7 MB export (20,000 bottles) used 125 MiB of heap under
-	// Viceroy. 2 MB is about 15,000 bottles.
-	EdgeMaxBody = 2 << 20
+	// capped. Measured under Viceroy: a Go program starts at about 37 MiB of
+	// WebAssembly heap, cellarport idles at 40.5 MiB, and a 2.7 MB export
+	// (20,000 bottles) peaks at 71.5 MiB. 4 MB is about 30,000 bottles.
+	EdgeMaxBody = 4 << 20
 )
 
 //go:embed templates/*.html

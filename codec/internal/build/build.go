@@ -16,12 +16,13 @@ type Builder struct {
 	c          *decant.Cellar
 	producers  map[string]string // folded name -> ID
 	wines      map[string]string // caller's key -> ID
+	folded     map[string]string // name -> Fold(name): exports repeat the same names on every row
 	np, nw, nb int
 }
 
 // New returns an empty Builder.
 func New() *Builder {
-	return &Builder{c: decant.New(), producers: map[string]string{}, wines: map[string]string{}}
+	return &Builder{c: decant.New(), producers: map[string]string{}, wines: map[string]string{}, folded: map[string]string{}}
 }
 
 // Cellar returns the cellar built so far.
@@ -34,7 +35,7 @@ func Fold(s string) string { return decant.FoldName(s) }
 // Empty fields of an existing producer are filled from p. An empty name
 // returns "".
 func (b *Builder) Producer(p decant.Producer) (string, error) {
-	key := Fold(p.Name)
+	key := b.fold(p.Name)
 	if key == "" {
 		return "", nil
 	}
@@ -54,6 +55,22 @@ func (b *Builder) Producer(p decant.Producer) (string, error) {
 	}
 	b.producers[key] = p.ID
 	return p.ID, nil
+}
+
+// fold is Fold, remembered per name.
+func (b *Builder) fold(s string) string {
+	if f, ok := b.folded[s]; ok {
+		return f
+	}
+	f := Fold(s)
+	b.folded[s] = f
+	return f
+}
+
+// WineKey is [WineKey] with folded names remembered, for use while
+// building.
+func (b *Builder) WineKey(producer, name string, v decant.Vintage) string {
+	return b.fold(producer) + "\x00" + b.fold(name) + "\x00" + v.String()
 }
 
 // WineKey is the usual identity of a wine in an app export: producer, name

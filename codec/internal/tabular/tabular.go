@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"iter"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -71,18 +72,23 @@ func utf16(b []byte, order unicode.Endianness, name Encoding) (string, Encoding,
 	return string(s), name, nil
 }
 
-// Table is a decoded delimited file: a header and its records.
+// Table is a decoded delimited file: a header, and records read one at a
+// time by [Table.Rows]. Records are parsed as they are reached rather than
+// all at once, so a large export never has every row in memory together.
 type Table struct {
 	Name      string
 	Encoding  Encoding
 	Delimiter rune
 	Header    []string
-	rows      []Row
+	text      string         // the decoded file, re-read by each call to Rows
 	index     map[string]int // normalised header -> position
+	lookup    map[string]int // column name as codecs ask for it -> position (-1 = absent)
+	err       error
 }
 
 // Row is one record of a Table. Get records which columns were read, so
-// that Unused can return the rest.
+// that Unused can return the rest. A Row is only valid until the loop that
+// produced it moves on: Rows reuses it.
 type Row struct {
 	t    *Table
 	Line int
@@ -93,13 +99,7 @@ type Row struct {
 // ErrNoHeader is returned for a file with no header line.
 var ErrNoHeader = errors.New("tabular: no header")
 
-// Read decodes f and parses it as delimited text. The delimiter is
-// whichever of comma, tab and semicolon appears most in the header line.
-func Read(f codec.File) (*Table, error) {
-	text, enc, err := Decode(f.Data)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", f.Name, err)
-	}
+func sniffDelimiter(text string) rune {
 	first, _, _ := strings.Cut(text, "\n")
 	delim := ','
 	best := strings.Count(first, ",")
@@ -108,41 +108,104 @@ func Read(f codec.File) (*Table, error) {
 			delim, best = d, n
 		}
 	}
-	r := csv.NewReader(strings.NewReader(text))
-	r.Comma = delim
+	return delim
+}
+
+func (t *Table) reader() *csv.Reader {
+	r := csv.NewReader(strings.NewReader(t.text))
+	r.Comma = t.Delimiter
 	r.FieldsPerRecord = -1
 	r.LazyQuotes = true
-	header, err := r.Read()
+	r.ReuseRecord = true
+	return r
+}
+
+// Read decodes f and reads its header. The delimiter is whichever of comma,
+// tab and semicolon appears most in the header line.
+func Read(f codec.File) (*Table, error) {
+	text, enc, err := Decode(f.Data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", f.Name, err)
+	}
+	t := &Table{Name: f.Name, Encoding: enc, Delimiter: sniffDelimiter(text), text: text,
+		index: map[string]int{}, lookup: map[string]int{}}
+	header, err := t.reader().Read()
 	if err == io.EOF {
 		return nil, fmt.Errorf("%s: %w", f.Name, ErrNoHeader)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
-	t := &Table{Name: f.Name, Encoding: enc, Delimiter: delim, Header: header, index: map[string]int{}}
-	for i, h := range header {
+	t.Header = append([]string(nil), header...) // ReuseRecord: copy before the next read
+	for i, h := range t.Header {
 		h = strings.TrimSpace(h)
-		header[i] = h
+		t.Header[i] = h
 		k := Normalise(h)
 		if _, dup := t.index[k]; !dup { // first of a repeated name wins (VinoCell repeats "Pro Ratings")
 			t.index[k] = i
 		}
 	}
-	for {
-		rec, err := r.Read()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", f.Name, err)
-		}
-		line, _ := r.FieldPos(0)
-		if strings.TrimSpace(strings.Join(rec, "")) == "" {
-			continue
-		}
-		t.rows = append(t.rows, Row{t: t, Line: line, rec: rec, used: make([]bool, len(rec))})
-	}
 	return t, nil
+}
+
+// Rows returns the records after the header, skipping blank lines. Each
+// call reads the file again from the start. A parse error ends the
+// sequence; check [Table.Err] after the loop.
+func (t *Table) Rows() iter.Seq[*Row] {
+	return func(yield func(*Row) bool) {
+		r := t.reader()
+		if _, err := r.Read(); err != nil { // the header
+			return
+		}
+		row := &Row{t: t}
+		for {
+			rec, err := r.Read()
+			if err == io.EOF {
+				return
+			}
+			if err != nil {
+				t.err = fmt.Errorf("%s: %w", t.Name, err)
+				return
+			}
+			blank := true
+			for _, v := range rec {
+				if strings.TrimSpace(v) != "" {
+					blank = false
+					break
+				}
+			}
+			if blank {
+				continue
+			}
+			row.Line, _ = r.FieldPos(0)
+			row.rec = rec
+			if cap(row.used) < len(rec) {
+				row.used = make([]bool, len(rec))
+			}
+			row.used = row.used[:len(rec)]
+			clear(row.used)
+			if !yield(row) {
+				return
+			}
+		}
+	}
+}
+
+// Err returns the error that ended the last iteration of Rows, if any.
+func (t *Table) Err() error { return t.err }
+
+// col returns the position of a column, caching the normalised lookup so
+// each row's Get calls don't normalise the name again.
+func (t *Table) col(name string) (int, bool) {
+	if i, ok := t.lookup[name]; ok {
+		return i, i >= 0
+	}
+	i, ok := t.index[Normalise(name)]
+	if !ok {
+		i = -1
+	}
+	t.lookup[name] = i
+	return i, ok
 }
 
 // Peek reads only the header of f, cheaply enough for format detection. It
@@ -158,15 +221,8 @@ func Peek(f codec.File) []string {
 	}
 	first, _, _ := strings.Cut(text, "\n")
 	first = strings.TrimRight(first, "\r")
-	delim := ','
-	best := strings.Count(first, ",")
-	for _, d := range []rune{'\t', ';'} {
-		if n := strings.Count(first, string(d)); n > best {
-			delim, best = d, n
-		}
-	}
 	r := csv.NewReader(strings.NewReader(first))
-	r.Comma = delim
+	r.Comma = sniffDelimiter(first)
 	r.LazyQuotes = true
 	h, err := r.Read()
 	if err != nil {
@@ -209,19 +265,10 @@ func Normalise(s string) string {
 // Has reports whether the table has every one of cols.
 func (t *Table) Has(cols ...string) bool { return HasAll(t.Header, cols...) }
 
-// Rows returns the table's records, without blank lines.
-func (t *Table) Rows() []*Row {
-	out := make([]*Row, len(t.rows))
-	for i := range t.rows {
-		out[i] = &t.rows[i]
-	}
-	return out
-}
-
 // Get returns the trimmed value of col, or "" if the table lacks it. Values
 // that are only whitespace come back empty.
 func (r *Row) Get(col string) string {
-	i, ok := r.t.index[Normalise(col)]
+	i, ok := r.t.col(col)
 	if !ok || i >= len(r.rec) {
 		return ""
 	}

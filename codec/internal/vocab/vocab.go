@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/simonwistow/decant"
 )
@@ -66,11 +67,14 @@ var DateLayouts = []string{
 	"2.1.2006",
 }
 
-// ParseDate parses s using layouts, or [DateLayouts] if none are given.
+// ParseDate parses s using layouts, or, when none are given, the layouts
+// from [DateLayouts] that fit s's shape. Choosing by shape matters for
+// speed: each failed attempt allocates an error, and exports hold
+// thousands of dates.
 func ParseDate(s string, layouts ...string) (decant.Date, error) {
 	s = strings.TrimSpace(s)
 	if len(layouts) == 0 {
-		layouts = DateLayouts
+		layouts = shaped(s)
 	}
 	for _, l := range layouts {
 		if t, err := time.Parse(l, s); err == nil {
@@ -78,6 +82,32 @@ func ParseDate(s string, layouts ...string) (decant.Date, error) {
 		}
 	}
 	return decant.Date{}, fmt.Errorf("unrecognised date %q", s)
+}
+
+// shaped returns the layouts in DateLayouts that could match s.
+func shaped(s string) []string {
+	switch {
+	case len(s) >= 10 && s[4] == '-':
+		switch {
+		case strings.ContainsRune(s, 'T'):
+			return []string{"2006-01-02T15:04:05Z07:00"}
+		case len(s) == 10:
+			return []string{"2006-01-02"}
+		case len(s) == 16:
+			return []string{"2006-01-02 15:04"}
+		}
+		return []string{"2006-01-02 15:04:05"}
+	case strings.IndexFunc(s, unicode.IsLetter) >= 0:
+		return []string{"January 2, 2006", "Jan 2, 2006"}
+	case strings.Contains(s, "/"):
+		if i := strings.LastIndexByte(s, '/'); len(s)-i-1 == 2 {
+			return []string{"1/2/06"}
+		}
+		return []string{"1/2/2006"}
+	case strings.Contains(s, "."):
+		return []string{"02.01.2006", "2.1.2006"}
+	}
+	return DateLayouts
 }
 
 // DatePtr parses s into a *Date, returning nil for an empty or unparseable

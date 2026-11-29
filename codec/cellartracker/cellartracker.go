@@ -134,6 +134,9 @@ func (Codec) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
 		default:
 			err = d.bottles(in.t)
 		}
+		if err == nil {
+			err = in.t.Err()
+		}
 		if err != nil {
 			return nil, nil, fmt.Errorf("cellartracker: %w", err)
 		}
@@ -305,7 +308,7 @@ func (d *decoder) wine(r *tabular.Row) (string, error) {
 
 	key := "ct:" + r.Get("iWine")
 	if r.Get("iWine") == "" {
-		key = build.WineKey(producerName, full, v)
+		key = d.b.WineKey(producerName, full, v)
 	} else {
 		w.ExternalIDs = map[string]string{"cellartracker": r.Get("iWine")}
 	}
@@ -313,7 +316,7 @@ func (d *decoder) wine(r *tabular.Row) (string, error) {
 }
 
 func (d *decoder) bottles(t *tabular.Table) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		wid, err := d.wine(r)
 		if err != nil {
 			return fmt.Errorf("%s:%d: %w", t.Name, r.Line, err)
@@ -405,7 +408,7 @@ func (d *decoder) bottle(r *tabular.Row, wid string) (decant.Bottle, int) {
 // list reads a one-row-per-wine export. With expand, each row's Quantity
 // becomes bottles; otherwise only wine details are taken.
 func (d *decoder) list(t *tabular.Table, expand bool) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		wid, err := d.wine(r)
 		if err != nil {
 			return fmt.Errorf("%s:%d: %w", t.Name, r.Line, err)
@@ -451,7 +454,7 @@ func (d *decoder) list(t *tabular.Table, expand bool) error {
 // importRows reads the bulk-import layout, with UserWine columns in the
 // order Encode writes them.
 func (d *decoder) importRows(t *tabular.Table) error {
-	for _, r := range t.Rows() {
+	for r := range t.Rows() {
 		producerName := r.Get("UserWine1")
 		name := r.Get("UserWine2")
 		v := parseVintage(r, d.rep, r.Get("Vintage"))
@@ -473,7 +476,7 @@ func (d *decoder) importRows(t *tabular.Table) error {
 		if w.Name == "" {
 			w.Name = producerName
 		}
-		key := build.WineKey(producerName, name, v)
+		key := d.b.WineKey(producerName, name, v)
 		if id, ok := strings.CutPrefix(r.Get("UserWine8"), "CT iWine "); ok {
 			w.ExternalIDs = map[string]string{"cellartracker": id}
 			key = "ct:" + id
