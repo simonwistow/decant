@@ -81,6 +81,46 @@ type Codec interface {
 before you download. Format autodetection runs `Detect` across all codecs,
 using header fingerprints plus encoding sniffing.
 
+## App codecs (step 6)
+
+Implemented: `codec/invintory`, `codec/cellartracker`, `codec/vinocell`,
+plus `codec/all`, which registers everything. Shared helpers live in
+`codec/internal`:
+
+- `tabular`: encoding sniffing (BOM, UTF-16, Windows-1252), delimiter
+  sniffing, and column tracking so unread cells become extras;
+- `build`: deterministic IDs, plus producer and wine de-duplication;
+- `vocab`: countries, dates, placeholders and sizes.
+
+Decisions:
+
+- **Every input column is either mapped or kept** in `Extras` as
+  `<codec>:<column>`, so nothing in a source file is silently dropped.
+- **Several files make one collection.** The per-bottle files are the main
+  source. Per-wine files (InVintory by-label, CellarTracker list, VinoCell
+  wines) only fill gaps when per-bottle files are present, and are expanded
+  into bottles when used alone.
+- **Wine names drop the producer prefix** when the app writes "Producer
+  Wine" in one column (InVintory, CellarTracker), because the import
+  templates want them separate.
+- **Appellation, not subregion.** InVintory's "Subregion" and VinoCell's
+  "Subregion" hold appellations (Russian River Valley, Sauternes), so they map
+  to `Origin.Appellation`. `Origin.Subregion` is CellarTracker's SubRegion
+  (Sonoma County).
+- **Zero prices are "not recorded".** Apps write `0`/`0.00` for prices nobody
+  entered.
+- **Market value is per standard bottle.** InVintory prices other sizes
+  separately, so a magnum's price is kept as a bottle extra.
+- **Exports group identical bottles** into one row with a quantity, and
+  report losses as one line per kind of data with a count.
+- **Codecs decode their own import format too**, so every export can be read
+  back. That is how the round-trip and cross-app tests work.
+- **Unverified guesses**, to confirm with the first real submission:
+  - CellarTracker consumption types other than "Drank from my cellar", the
+    `Defective` value `1`, and the order of the UserWine columns;
+  - VinoCell writing "Non vintage" for NV;
+  - InVintory accepting `NV`.
+
 ## Data model
 
 ```go

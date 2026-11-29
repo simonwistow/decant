@@ -54,6 +54,7 @@ func Full() *decant.Cellar {
 			{Source: "WA", Score: 98, Max: 100, Note: Awkward, Date: date(2018, time.April, 1), Label: "Outstanding"},
 			{Source: "me", Label: "Loved"},
 		},
+		Notes:       "Wine note: " + Awkward,
 		ExternalIDs: map[string]string{"lwin": "1012345", "cellartracker": "7654321", "upc": "0012345678905"},
 		Extras:      map[string]string{"vinocell:Soil": "Gravel", "cellartracker:Locale": "France, Bordeaux"},
 	}))

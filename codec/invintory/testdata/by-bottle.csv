@@ -1,0 +1,7 @@
+﻿Wine Name,Vintage,Wine Type,Grapes,Producer,Country,Region,Cellar or Fridge Name,Size,Purchase Price,Market Price (USD),Currency,Purchase Date,Source,Source Address,Personal Notes,Tags,Custom Bottle Location,Section Name,Row,Column,Depth,Added On,Drink Window Start,Drink Window End,Bottle Code,Barcode,ABV
+Domaine Exemple Riesling Grand Cru,2018,white,Riesling,Domaine Exemple,France,Alsace,Cool Room,750ml,,55.00,USD,"November 22, 2026",Corner Shop,1 Main St,,,,,,,,2024-07-05 02:18,2021,2027,012345,1000000001,13.0%
+Domaine Exemple Riesling Grand Cru,2018,white,Riesling,Domaine Exemple,France,Alsace,Tall Fridge,750ml,0.00,55.00,USD,,,,"
+",,Top,,,,,2024-07-05 02:18,2021,2027,100002,1000000002,13.0%
+Maison Fictive Crémant Rosé,,rose_sparkling,Pinot Noir,Maison Fictive,France,Alsace,Tall Fridge,1500ml,,40.00,USD,,,,"Bought for
+a party","party, fizz",,Rack A,2,3,1,2025-01-02 10:00,2024,2027,100003,1000000003,12.5%
+Tenuta Immaginaria Rosso,2019,red,"Syrah/Shiraz, Grenache",Bodegas Imaginaria,Spain,Rioja,Kitchen,375ml,,18.50,USD,"March 2, 2025",,,,,,,,,,2025-03-02 12:00,2022,2026,100004,1000000004,

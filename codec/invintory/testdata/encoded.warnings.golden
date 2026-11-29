@@ -1,0 +1,7 @@
+not exported: purchase addresses, notes, order numbers and delivery dates (1 affected)
+not exported: tags (1 affected)
+not exported: removal reasons and notes (3 affected)
+not exported: tasting notes and ratings (2 affected)
+not exported: removed bottles with no removal date (dated today, because InVintory needs a date) (1 affected)
+not exported: drinking windows (InVintory supplies its own) (4 affected)
+not exported: country, region and appellation (InVintory matches wines itself) (4 affected)

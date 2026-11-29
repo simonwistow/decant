@@ -152,3 +152,36 @@ func Detect(files []File) []Match {
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Confidence > out[j].Confidence })
 	return out
 }
+
+// ErrUndetected is returned by [Resolve] when it can't settle on one codec.
+var ErrUndetected = errors.New("codec: can't tell which format these files are")
+
+// Resolve picks the single registered codec that recognises every one of
+// files. Each file goes to its most confident claim. It fails when a file
+// is unrecognised, or when the files belong to different codecs.
+func Resolve(files []File) (Codec, []Match, error) {
+	if len(files) == 0 {
+		return nil, nil, fmt.Errorf("%w: no files", ErrUndetected)
+	}
+	best := map[string]Match{}
+	for _, m := range Detect(files) {
+		if cur, ok := best[m.File]; !ok || m.Confidence > cur.Confidence {
+			best[m.File] = m
+		}
+	}
+	var name string
+	var matches []Match
+	for _, f := range files {
+		m, ok := best[f.Name]
+		if !ok {
+			return nil, nil, fmt.Errorf("%w: %s isn't a format decant knows", ErrUndetected, f.Name)
+		}
+		if name != "" && m.Codec != name {
+			return nil, nil, fmt.Errorf("%w: %s looks like %s but other files look like %s; convert them separately", ErrUndetected, f.Name, m.Codec, name)
+		}
+		name = m.Codec
+		matches = append(matches, m)
+	}
+	c, err := Lookup(name)
+	return c, matches, err
+}

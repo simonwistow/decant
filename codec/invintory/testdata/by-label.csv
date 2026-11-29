@@ -1,0 +1,5 @@
+﻿Cellar or Fridge Name,Wine Name,Vintage,Wine Type,Grapes,Producer,Country,Region,Subregion,Size,Quantity,Average Market Price (USD),Total Market Price (USD),Average Purchase Price (USD),Total Purchase Price (USD),Drink Window,Tags
+Cool Room,Domaine Exemple Riesling Grand Cru,2018,white,Riesling,Domaine Exemple,France,Alsace,Grand Cru Schlossberg,750ml,1,55.00,55.00,,,2021-2027,
+Tall Fridge,Domaine Exemple Riesling Grand Cru,2018,white,Riesling,Domaine Exemple,France,Alsace,Grand Cru Schlossberg,750ml,1,55.00,55.00,0.00,0.00,2021-2027,
+Tall Fridge,Maison Fictive Crémant Rosé,N.V.,rose_sparkling,Pinot Noir,Maison Fictive,France,Alsace,,1.5L,1,40.00,40.00,,,2024-2027,
+Kitchen,Tenuta Immaginaria Rosso,2019,red,"Syrah/Shiraz, Grenache",Bodegas Imaginaria,Spain,Rioja,Rioja Alta,375ml,1,18.50,18.50,,,2022-2026,

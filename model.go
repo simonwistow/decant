@@ -116,6 +116,7 @@ type Wine struct {
 	PeakWindow  *YearRange `json:"peakWindow,omitempty"` // VinoCell's "optimal"/"apogee"
 	MarketValue *Money     `json:"marketValue,omitempty"`
 	Ratings     []Rating   `json:"ratings,omitempty"` // critics, community, your own overall verdict
+	Notes       string     `json:"notes,omitempty"`   // about the wine in general; per-bottle notes go on Bottle
 
 	// ExternalIDs holds identifiers in other systems, keyed by system:
 	// "lwin", "cellartracker", "vivino", "upc".

@@ -1,0 +1,309 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Maison Fictive"
+    },
+    {
+      "id": "p0002",
+      "name": "Château Exemple"
+    },
+    {
+      "id": "p0003",
+      "name": "Old Vineyard"
+    },
+    {
+      "id": "p0004",
+      "name": "Cantina Inventata"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Maison Fictive",
+      "vintage": "NV",
+      "colour": "white",
+      "style": "sparkling",
+      "varietals": [
+        {
+          "grape": "Pinot Meunier"
+        },
+        {
+          "grape": "Chardonnay"
+        },
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Champagne",
+        "appellation": "Champagne"
+      },
+      "marketValue": {
+        "amount": "45.00",
+        "currency": "USD"
+      },
+      "extras": {
+        "vinocell:Effervescence": "Sparkling",
+        "vinocell:Subcategory": "Champagne",
+        "vinocell:Sweetness": "Brut"
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Grand Vin, Sauternes",
+      "vintage": 2010,
+      "colour": "white",
+      "style": "dessert",
+      "varietals": [
+        {
+          "grape": "Sémillon"
+        },
+        {
+          "grape": "Sauvignon Blanc"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "appellation": "Sauternes"
+      },
+      "abv": 13.5,
+      "drinkWindow": {
+        "from": 2020,
+        "until": 2050
+      },
+      "peakWindow": {
+        "from": 2030,
+        "until": 2045
+      },
+      "ratings": [
+        {
+          "source": "Wine Spectator",
+          "score": 95,
+          "note": "Honeyed",
+          "date": "2024-06-01"
+        },
+        {
+          "source": "RVF",
+          "score": 17,
+          "max": 20,
+          "date": "2024-06-02"
+        }
+      ],
+      "notes": "A treat",
+      "externalIds": {
+        "upc": "3760000000001"
+      },
+      "extras": {
+        "vinocell:Favorite": "Yes",
+        "vinocell:Opening time": "1h30min",
+        "vinocell:Pro Ratings": "1",
+        "vinocell:Soil": "Gravel",
+        "vinocell:Specialty": "Noble rot wine",
+        "vinocell:Sweetness": "Sweet",
+        "vinocell:Tasting": "2026-01-01: honey"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Reserve",
+      "vintage": 2018,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "United States",
+        "region": "California",
+        "appellation": "Russian River Valley"
+      },
+      "marketValue": {
+        "amount": "32.50",
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "w0004",
+      "producerId": "p0004",
+      "name": "Rosato",
+      "vintage": 2023,
+      "colour": "rose",
+      "style": "still",
+      "origin": {
+        "country": "Italy",
+        "region": "Puglia"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "45.00",
+          "currency": "USD"
+        }
+      },
+      "addedOn": "2026-11-28",
+      "extras": {
+        "vinocell:Input type": "Market price"
+      }
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Cellar",
+          "Top"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "90.00",
+          "currency": "USD"
+        },
+        "source": "Wine Shop",
+        "note": "Gift box"
+      },
+      "addedOn": "2025-03-02",
+      "extras": {
+        "vinocell:Input type": "Purchase"
+      }
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0002",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Cellar",
+          "Bottom"
+        ]
+      },
+      "addedOn": "2024-01-15",
+      "extras": {
+        "vinocell:Bottle number": "7",
+        "vinocell:Input type": "Purchase",
+        "vinocell:Reference": "B-7"
+      }
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "32.50",
+          "currency": "USD"
+        }
+      },
+      "addedOn": "2026-11-28",
+      "extras": {
+        "vinocell:Input type": "Market price"
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "32.50",
+          "currency": "USD"
+        }
+      },
+      "addedOn": "2026-11-28",
+      "extras": {
+        "vinocell:Input type": "Market price"
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "45.00",
+          "currency": "USD"
+        }
+      },
+      "addedOn": "2026-10-01",
+      "removal": {
+        "date": "2026-11-20",
+        "reason": "drunk",
+        "note": "New Year"
+      },
+      "extras": {
+        "vinocell:Input type": "Market price",
+        "vinocell:Output type": "Drunk"
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "32.50",
+          "currency": "USD"
+        }
+      },
+      "addedOn": "2026-10-01",
+      "removal": {
+        "date": "2026-11-25",
+        "reason": "gifted",
+        "recipient": "Sam"
+      },
+      "extras": {
+        "vinocell:Input type": "Market price",
+        "vinocell:Output type": "Offered"
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "32.50",
+          "currency": "USD"
+        }
+      },
+      "addedOn": "2026-10-01",
+      "removal": {
+        "date": "2026-11-26"
+      },
+      "extras": {
+        "vinocell:Input type": "Market price",
+        "vinocell:Output type": "Removed"
+      }
+    }
+  ]
+}

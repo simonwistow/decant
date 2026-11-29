@@ -1,0 +1,298 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Château Exemple",
+      "sortName": "Exemple, Château"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive",
+      "sortName": "Fictive, Maison"
+    },
+    {
+      "id": "p0003",
+      "name": "Cantina Inventata",
+      "sortName": "Inventata, Cantina"
+    },
+    {
+      "id": "p0004",
+      "name": "Old Vineyard",
+      "sortName": "Old Vineyard"
+    },
+    {
+      "id": "p0005",
+      "name": "Crama Fictivă"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Grand Vin",
+      "vintage": 2015,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Cabernet Sauvignon Blend"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "subregion": "Médoc",
+        "appellation": "Margaux",
+        "designation": "Grand Vin"
+      },
+      "drinkWindow": {
+        "from": 2025,
+        "until": 2045
+      },
+      "marketValue": {
+        "amount": "120.00",
+        "currency": "USD"
+      },
+      "ratings": [
+        {
+          "source": "CT",
+          "score": 92.4,
+          "max": 100
+        },
+        {
+          "source": "JR",
+          "score": 17.5,
+          "max": 20
+        },
+        {
+          "source": "WA",
+          "score": 96,
+          "max": 100
+        },
+        {
+          "source": "WS",
+          "max": 100,
+          "label": "94-96"
+        },
+        {
+          "source": "me",
+          "score": 93,
+          "max": 100
+        }
+      ],
+      "externalIds": {
+        "cellartracker": "900001"
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Réserve",
+      "vintage": "NV",
+      "colour": "white",
+      "style": "sparkling",
+      "varietals": [
+        {
+          "grape": "Champagne Blend"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Champagne",
+        "appellation": "Champagne",
+        "designation": "Brut Réserve"
+      },
+      "externalIds": {
+        "cellartracker": "900002"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Rosato",
+      "vintage": 2020,
+      "colour": "rose",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Pinot Grigio"
+        }
+      ],
+      "origin": {
+        "country": "Italy",
+        "appellation": "Delle Venezie",
+        "designation": "Rosato"
+      },
+      "externalIds": {
+        "cellartracker": "900003"
+      }
+    },
+    {
+      "id": "w0004",
+      "producerId": "p0004",
+      "name": "Pinot Noir",
+      "vintage": 2024,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "United States",
+        "region": "California",
+        "subregion": "Sonoma County",
+        "appellation": "Russian River Valley",
+        "vineyard": "Hollow Oak Vineyard"
+      },
+      "externalIds": {
+        "cellartracker": "900004"
+      }
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0005",
+      "name": "Fetească Albă",
+      "vintage": 2021,
+      "colour": "white",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Fetească Albă"
+        }
+      ],
+      "origin": {
+        "country": "Romania",
+        "region": "Moldova"
+      },
+      "externalIds": {
+        "cellartracker": "900005"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar",
+          "Rack 3"
+        ]
+      },
+      "purchase": {
+        "date": "2019-03-02",
+        "deliveryDate": "2019-03-09",
+        "price": {
+          "amount": "95.50",
+          "currency": "USD"
+        },
+        "source": "Fine Wines Ltd",
+        "note": "Futures"
+      },
+      "notes": "Lot 7",
+      "externalIds": {
+        "cellartracker-barcode": "0100000001"
+      },
+      "extras": {
+        "cellartracker:MasterVarietal": "Cabernet Sauvignon"
+      }
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "externalIds": {
+        "cellartracker-barcode": "0100000002"
+      },
+      "extras": {
+        "cellartracker:MasterVarietal": "Cabernet Sauvignon"
+      }
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Fridge"
+        ]
+      },
+      "purchase": {
+        "date": "2026-11-28",
+        "deliveryDate": "2026-11-28"
+      },
+      "removal": {
+        "date": "2026-11-28",
+        "reason": "drunk",
+        "note": "Birthday"
+      },
+      "externalIds": {
+        "cellartracker-barcode": "0100000003"
+      },
+      "extras": {
+        "cellartracker:ConsumptionType": "Drank from my cellar",
+        "cellartracker:MasterVarietal": "Champagne Blend"
+      }
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0003",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "removal": {
+        "date": "2026-01-05",
+        "reason": "sold",
+        "revenue": {
+          "amount": "40.00",
+          "currency": "USD"
+        }
+      },
+      "externalIds": {
+        "cellartracker-barcode": "0100000004"
+      },
+      "extras": {
+        "cellartracker:ConsumptionType": "Sold",
+        "cellartracker:MasterVarietal": "Pinot Gris"
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0004",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "purchase": {
+        "date": "2026-10-01",
+        "price": {
+          "amount": "32.00",
+          "currency": "USD"
+        },
+        "source": "Merchant"
+      },
+      "tags": [
+        "pending"
+      ],
+      "externalIds": {
+        "cellartracker-barcode": "0100000005"
+      },
+      "extras": {
+        "cellartracker:MasterVarietal": "Pinot Noir"
+      }
+    }
+  ]
+}

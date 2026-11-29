@@ -1,0 +1,6 @@
+Winery/Producer/Chateau,Wine Name,Year,Price,Country,Region,Subregion/Appellation,Classification,Category,Subcategory,Specialty,Sweetness,Effervescence,Varietals,Drink from,Drink until,Apogee from,Apogee until,Temperature,Opening time (min),alcohol,acidity,sugar,ph,Aging time (months),Winemaking,Soil,Viticulture,EAN/UPC,REF,Website,Comment,Bottles Stored - quantity,Bottles Gone - quantity,Tasting,Bottle Volume (mL)
+Maison Fictive,,Non vintage,45.00,France,Champagne,Champagne,,White wine,Champagne,,Brut,Sparkling,"Pinot Meunier, Chardonnay, Pinot Noir",,,,,,,,,,,,,,,,,,,1,1,,750
+Maison Fictive,,Non vintage,45.00,France,Champagne,Champagne,,White wine,Champagne,,Brut,Sparkling,"Pinot Meunier, Chardonnay, Pinot Noir",,,,,,,,,,,,,,,,,,,1,0,,1500
+Château Exemple,"Grand Vin, Sauternes",2010,,France,Bordeaux,Sauternes,,White wine,,Noble rot wine,Sweet,Still,"Sémillon, Sauvignon Blanc",2020,2050,2030,2045,,90,13.5,,,,,,Gravel,,3760000000001,,,A treat,1,0,,375
+Old Vineyard,Reserve,2018,32.50,United States of America,California,Russian River Valley,,Red wine,,,,Still,Pinot Noir,,,,,,,,,,,,,,,,,,,2,2,,750
+Cantina Inventata,Rosato,2023,,Italy,Puglia,,,Rose wine,,,,Still,,,,,,,,,,,,,,,,,,,,0,0,,750

@@ -99,6 +99,7 @@ var columns = []column{
 	{"market_value", wineCol, func(r row) (string, error) { return moneyAmount(r.w.MarketValue), nil }, func(r row, s string) error { return setMoneyAmount(&r.w.MarketValue, s) }},
 	{"market_currency", wineCol, func(r row) (string, error) { return moneyCurrency(r.w.MarketValue), nil }, func(r row, s string) error { return setMoneyCurrency(&r.w.MarketValue, s) }},
 	{"ratings", wineCol, func(r row) (string, error) { return jsonCell(r.w.Ratings) }, func(r row, s string) error { return json.Unmarshal([]byte(s), &r.w.Ratings) }},
+	{"wine_notes", wineCol, func(r row) (string, error) { return r.w.Notes, nil }, func(r row, s string) error { r.w.Notes = s; return nil }},
 	{"wine_external_ids", wineCol, func(r row) (string, error) { return jsonCell(r.w.ExternalIDs) }, func(r row, s string) error { return json.Unmarshal([]byte(s), &r.w.ExternalIDs) }},
 	{"wine_extras", wineCol, func(r row) (string, error) { return jsonCell(r.w.Extras) }, func(r row, s string) error { return json.Unmarshal([]byte(s), &r.w.Extras) }},
 

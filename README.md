@@ -6,8 +6,41 @@ converting it between wine cellar apps (InVintory, CellarTracker, VinoCell, …)
 Module: `github.com/simonwistow/decant`. A companion website, **cellarport**,
 will convert uploaded exports between formats without storing anything.
 
-Status: early. Working so far: the data model with add/remove, and storage
-in lossless JSON, CSV and SQLite. App import/export and the CLI come next.
+Status: early. Working so far:
+
+- the data model, with add and remove;
+- storage in lossless JSON, CSV and SQLite;
+- import and export for InVintory, CellarTracker and VinoCell, with format
+  autodetection.
+
+The CLI comes next.
+
+## Formats
+
+| Format | Reads | Writes |
+|---|---|---|
+| decant JSON / CSV | lossless | lossless |
+| InVintory | by-bottle and by-label exports, current and past | the spreadsheet import template (staff-matched) |
+| CellarTracker | bottle-level and list exports (browser or WebQuery) | the bulk-import template (staff-matched) |
+| VinoCell | wines, bottles stored, bottles gone and ratings exports | the CSV import template (500 wines per file) |
+
+App import formats hold less than decant does. Every export returns a
+report of what it couldn't carry, such as locations for VinoCell, or
+tasting notes for InVintory and VinoCell. See `docs/research/` for each
+format's details.
+
+```go
+import (
+	"github.com/simonwistow/decant/codec"
+	_ "github.com/simonwistow/decant/codec/all"
+)
+
+files := []codec.File{{Name: "export.csv", Data: data}}
+from, _, err := codec.Resolve(files)    // which app made these?
+cellar, report, err := from.Decode(files)
+to, _ := codec.Lookup("cellartracker")
+out, report, err := to.Encode(cellar)   // report lists what was left out
+```
 
 ```go
 c := decant.New()

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Import and export for InVintory, CellarTracker and VinoCell, reading every
+  export each app offers and writing each app's import template. Exports
+  report what the target format can't hold.
+- `codec.Resolve` autodetects which app produced a set of files, and
+  `codec/all` registers every format.
+- `Wine.Notes` for notes about a wine as a whole.
+
 - Storage: `store.Open` picks a backend by extension or scheme. Lossless
   native JSON (versioned) and CSV files are written atomically, and SQLite
   (pure Go, no cgo) stores full JSON documents plus queryable columns. All
