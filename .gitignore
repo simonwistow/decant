@@ -11,3 +11,6 @@ coverage.out
 /cellarport/bin/
 /cellarport/deploy/fastly/bin/
 /cellarport/deploy/fastly/pkg/
+
+# Deploy credentials at the repo root
+/secrets/
