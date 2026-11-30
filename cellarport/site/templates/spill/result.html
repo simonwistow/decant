@@ -1,0 +1,66 @@
+{{template "head" "cellarport: your cellar, poured"}}
+<div class="top">
+  {{template "masthead"}}
+  <section class="wrap hero short">
+    <div class="hero-text">
+      <p class="route"><span>{{.From.Label}}</span> → <span class="to">{{.To.Label}}</span></p>
+      <h1>Poured. <em>Ready for {{.To.Label}}.</em></h1>
+    </div>
+    {{template "bottle" true}}
+  </section>
+</div>
+{{template "edge"}}
+<div class="pool">
+  <main class="wrap result">
+    <div class="stats">
+      <div><strong>{{.Kept}}</strong>bottle{{if ne .Kept 1}}s{{end}} in the cellar</div>
+      <div><strong>{{.Past}}</strong>past bottle{{if ne .Past 1}}s{{end}}</div>
+      <div><strong>{{.Wines}}</strong>wine{{if ne .Wines 1}}s{{end}}</div>
+    </div>
+
+    <div class="result-grid">
+      <section class="card">
+        {{range .Downloads}}
+        <div class="download">
+          <div class="fileicon">{{.Ext}}</div>
+          <div class="file"><strong>{{.Name}}</strong><small>{{.Size}}</small></div>
+          <a class="get" href="{{.URL}}" download="{{.Name}}">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v9m0 0-4-4m4 4 4-4M3.5 15h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download
+          </a>
+        </div>
+        {{end}}
+        <div>
+          <h2>Next</h2>
+          <ol class="steps">{{range .To.Steps}}<li>{{.}}</li>{{end}}</ol>
+        </div>
+      </section>
+
+      {{if .Losses}}
+      <section class="card spilled">
+        <h2>What spilled</h2>
+        <p>{{.To.Label}}'s import has no place for these, so they aren't in the file. Keep your original export if you need them.</p>
+        <dl class="losses">
+          {{range .Losses}}<dt>{{.What}}</dt><dd>{{if .Count}}{{.Count}}{{end}}</dd>
+          {{end}}
+        </dl>
+      </section>
+      {{end}}
+    </div>
+
+    {{if .DecodeWarnings}}
+    <details class="read" open>
+      <summary>Notes on your files</summary>
+      <ul class="files">{{range .DecodeWarnings}}<li>{{.}}</li>{{end}}</ul>
+    </details>
+    {{end}}
+
+    <details class="read">
+      <summary>Files read</summary>
+      <ul class="files">{{range .Files}}<li><span>{{.Name}}</span><small>{{.Kind}}</small></li>{{end}}</ul>
+    </details>
+
+    <p class="again"><a href="/">Pour another</a></p>
+  </main>
+  {{template "foot" .Version}}
+</div>

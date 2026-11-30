@@ -1,0 +1,60 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{.}}</title>
+<link rel="stylesheet" href="/static/common.css">
+<link rel="stylesheet" href="/static/spill.css">
+</head>
+<body class="spill">
+{{end}}
+
+{{define "masthead"}}
+<header class="wrap site-head">
+  <a class="brand" href="/">cellarport</a>
+  <nav aria-label="Main"><a href="/#export">What to export</a><a href="https://github.com/simonwistow/decant">Open source</a></nav>
+</header>
+{{end}}
+
+{{/* A bottle tipped past horizontal, pouring from its mouth into the pool
+     below. Its frame hangs below the hero so the stream lands in the
+     pool's edge. */}}
+{{define "bottle"}}
+<svg class="bottle{{if .}} small{{end}}" viewBox="0 0 420 700" aria-hidden="true" focusable="false">
+  <path class="w" d="M44 223 C 22 234, 9 258, 7 296 C 5 360, 9 410, 6 470 C 3 540, 9 610, 4 700 L 30 700 C 26 620, 31 545, 27 470 C 24 410, 29 350, 31 310 C 34 284, 46 266, 64 257 Z"/>
+  <path class="wl" d="M40 236 C 26 250, 19 272, 17 300 C 15 360, 19 420, 16 480 C 14 540, 18 600, 16 650" fill="none" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <ellipse class="wl" cx="17" cy="648" rx="46" ry="8" fill="none" stroke-width="3" opacity="0.8"/>
+  <ellipse class="wl" cx="17" cy="652" rx="78" ry="12" fill="none" stroke-width="2" opacity="0.45"/>
+  <circle class="w" cx="-14" cy="628" r="5"/>
+  <circle class="w" cx="50" cy="622" r="4"/>
+  <circle class="w" cx="38" cy="604" r="3"/>
+  <g transform="rotate(-120 210 150)">
+    <rect x="160" y="40" width="100" height="230" rx="34" fill="#2B1B21"/>
+    <rect x="190" y="-30" width="40" height="90" rx="8" fill="#2B1B21"/>
+    <rect x="187" y="-31" width="46" height="9" rx="4" fill="#4A333B"/>
+    <rect x="188" y="6" width="44" height="18" rx="3" fill="#E8A13A"/>
+    <rect x="172" y="120" width="76" height="96" rx="8" fill="#FBF3EA"/>
+    <path d="M182 150h56M182 168h40M182 186h50" stroke="#2B1B21" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>
+{{end}}
+
+{{/* The surface of the pool: paper above the wave, wine below. */}}
+{{define "edge"}}
+<svg class="edge" viewBox="0 0 1280 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="w" d="M0 80 C 140 40, 260 120, 400 80 S 620 30, 760 70 S 1000 80, 1120 60 S 1240 50, 1280 60 L1280 160 L0 160 Z"/>
+  <path class="wl" d="M0 112 C 150 82, 270 146, 410 116 S 630 74, 770 104" fill="none" stroke-width="3" opacity="0.5"/>
+  <ellipse cx="300" cy="138" rx="120" ry="12" fill="#A3274A" opacity="0.7"/>
+</svg>
+{{end}}
+
+{{define "foot"}}
+<footer class="wrap site-foot">
+  <span>cellarport converts in memory and keeps nothing you upload.</span>
+  <span>Built on <a href="https://github.com/simonwistow/decant">decant</a> · MIT licence{{if .}} · {{.}}{{end}}</span>
+</footer>
+</body>
+</html>
+{{end}}

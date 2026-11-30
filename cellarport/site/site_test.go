@@ -37,9 +37,11 @@ func upload(t *testing.T, fields map[string]string, files ...string) *http.Reque
 	return r
 }
 
-func serve(r *http.Request) *httptest.ResponseRecorder {
+func serve(r *http.Request) *httptest.ResponseRecorder { return serveTheme("", r) }
+
+func serveTheme(theme string, r *http.Request) *httptest.ResponseRecorder {
 	w := httptest.NewRecorder()
-	New(Options{Version: "test"}).ServeHTTP(w, r)
+	New(Options{Version: "test", Theme: theme}).ServeHTTP(w, r)
 	return w
 }
 
@@ -51,7 +53,7 @@ var dataURL = regexp.MustCompile(`href="data:([^"]*?);base64,([^"]+)" download="
 
 func TestIndex(t *testing.T) {
 	w := serve(httptest.NewRequest("GET", "/", nil))
-	if w.Code != 200 || !strings.Contains(w.Body.String(), `action="/convert"`) || !strings.Contains(w.Body.String(), "Version test") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `action="/convert"`) || !strings.Contains(w.Body.String(), "· test") {
 		t.Fatalf("index: %d\n%s", w.Code, w.Body)
 	}
 	csp := w.Header().Get("Content-Security-Policy")
@@ -61,7 +63,7 @@ func TestIndex(t *testing.T) {
 	if w.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Error("nosniff missing")
 	}
-	if css := serve(httptest.NewRequest("GET", "/static/site.css", nil)); css.Code != 200 || !strings.Contains(css.Header().Get("Content-Type"), "text/css") {
+	if css := serve(httptest.NewRequest("GET", "/static/common.css", nil)); css.Code != 200 || !strings.Contains(css.Header().Get("Content-Type"), "text/css") {
 		t.Errorf("css: %d %s", css.Code, css.Header().Get("Content-Type"))
 	}
 	if r := serve(httptest.NewRequest("GET", "/readyz", nil)); r.Code != 200 {
@@ -81,7 +83,7 @@ func TestConvert(t *testing.T) {
 	if w.Header().Get("Cache-Control") != "no-store" {
 		t.Error("result page cacheable")
 	}
-	for _, want := range []string{"InVintory → CellarTracker", "Read 7 bottles of 4 wines, 4 still in the cellar", "Email the file to CellarTracker support", "past-by-bottle.csv"} {
+	for _, want := range []string{"Ready for CellarTracker", "<strong>4</strong>bottles in the cellar", "<strong>3</strong>past bottles", "<strong>4</strong>wines", "Email the file to CellarTracker support", "past-by-bottle.csv"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("result lacks %q", want)
 		}
@@ -107,7 +109,7 @@ func TestConvert(t *testing.T) {
 
 func TestConvertReportsLosses(t *testing.T) {
 	body := serve(upload(t, map[string]string{"to": "vinocell"}, invintory...)).Body.String()
-	if !strings.Contains(body, "Not carried over") || !strings.Contains(body, "bottle locations") {
+	if !strings.Contains(body, "What spilled") || !strings.Contains(body, "<dt>Bottle locations</dt><dd>7</dd>") {
 		t.Errorf("losses missing:\n%s", body)
 	}
 }
@@ -212,6 +214,78 @@ func TestCleanName(t *testing.T) {
 	for in, want := range map[string]string{`C:\Users\x\past.csv`: "past.csv", "/tmp/a/b.csv": "b.csv", "": "file-3", "plain.csv": "plain.csv"} {
 		if got := cleanName(in, 2); got != want {
 			t.Errorf("cleanName(%q) = %q", in, got)
+		}
+	}
+}
+
+// Every page of every theme must work under the page's own security policy:
+// no inline styles (style-src 'self'), nothing loaded from another site
+// (fonts are self-hosted), and the theme's own stylesheet.
+func TestThemes(t *testing.T) {
+	if !ValidTheme("") || !ValidTheme("rack") || ValidTheme("plaid") {
+		t.Error("ValidTheme")
+	}
+	if got := strings.Join(Themes(), ","); got != "rack,spill" {
+		t.Errorf("Themes = %s", got)
+	}
+	external := regexp.MustCompile(`(?:src|href)="(?:https?:)?//[^"]*"`)
+	for _, theme := range Themes() {
+		pages := map[string]*httptest.ResponseRecorder{
+			"index":  serveTheme(theme, httptest.NewRequest("GET", "/", nil)),
+			"result": serveTheme(theme, upload(t, map[string]string{"to": "vinocell"}, invintory...)),
+			"error":  serveTheme(theme, upload(t, map[string]string{"to": "excel"}, invintory...)),
+		}
+		for name, w := range pages {
+			body := w.Body.String()
+			if strings.Contains(body, " style=") {
+				t.Errorf("%s/%s: inline style attribute, which the CSP blocks", theme, name)
+			}
+			for _, m := range external.FindAllString(body, -1) {
+				if !strings.Contains(m, "github.com/simonwistow/decant") { // a plain link, not a resource
+					t.Errorf("%s/%s: loads from another site: %s", theme, name, m)
+				}
+			}
+			if !strings.Contains(body, `href="/static/`+theme+`.css"`) {
+				t.Errorf("%s/%s: theme stylesheet missing", theme, name)
+			}
+		}
+		if body := pages["result"].Body.String(); !dataURL.MatchString(body) || !strings.Contains(body, "Bottle locations") || !strings.Contains(body, "Open VinoCell and choose its CSV import.") {
+			t.Errorf("%s result page lacks download, losses or steps", theme)
+		}
+		if body := pages["error"].Body.String(); pages["error"].Code != 400 || !strings.Contains(body, "Choose which app") {
+			t.Errorf("%s error page: %d", theme, pages["error"].Code)
+		}
+		if css := serveTheme(theme, httptest.NewRequest("GET", "/static/"+theme+".css", nil)); css.Code != 200 {
+			t.Errorf("%s.css: %d", theme, css.Code)
+		}
+	}
+	if !strings.Contains(serveTheme("rack", httptest.NewRequest("GET", "/", nil)).Body.String(), `class="slot r"`) {
+		t.Error("rack theme has no rack")
+	}
+	for _, font := range []string{"fraunces-600", "fraunces-italic", "inter", "young-serif"} {
+		w := serve(httptest.NewRequest("GET", "/static/fonts/"+font+".woff2", nil))
+		if w.Code != 200 || w.Body.Len() < 10000 {
+			t.Errorf("font %s: %d, %d bytes", font, w.Code, w.Body.Len())
+		}
+	}
+	if csp := serve(httptest.NewRequest("GET", "/", nil)).Header().Get("Content-Security-Policy"); !strings.Contains(csp, "font-src 'self'") {
+		t.Errorf("CSP lacks font-src: %s", csp)
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("unknown theme didn't panic")
+		}
+	}()
+	New(Options{Theme: "plaid"})
+}
+
+func TestParseLoss(t *testing.T) {
+	for in, want := range map[string]loss{
+		"not exported: bottle locations (651 affected)": {What: "Bottle locations", Count: 651},
+		"not exported: wine notes":                      {What: "Wine notes"},
+	} {
+		if got := parseLoss(in); got != want {
+			t.Errorf("parseLoss(%q) = %+v", in, got)
 		}
 	}
 }

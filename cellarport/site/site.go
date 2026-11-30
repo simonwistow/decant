@@ -7,7 +7,9 @@
 // requests. Logs record only the request line, status and timing.
 //
 // The same handler runs as a normal server (cmd/server) and on Fastly
-// Compute (cmd/edge).
+// Compute (cmd/edge). It has two looks, chosen with [Options.Theme]: "spill"
+// (the default), a bottle pouring into a pool of wine, and "rack", a wine
+// rack at night with the form as a label.
 package site
 
 import (
@@ -20,7 +22,9 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -39,43 +43,94 @@ const (
 	EdgeMaxBody = 4 << 20
 )
 
-//go:embed templates/*.html
+//go:embed templates
 var templateFS embed.FS
 
 //go:embed static
 var staticFS embed.FS
 
-var pages = template.Must(template.New("").Funcs(template.FuncMap{
-	"label": label,
-}).ParseFS(templateFS, "templates/*.html"))
+// DefaultTheme is the look used when [Options.Theme] is empty.
+const DefaultTheme = "spill"
+
+// themes maps each theme's name to its parsed pages. A theme is a folder
+// under templates/ holding layout.html, index.html and result.html, plus
+// static/<name>.css.
+var themes = func() map[string]*template.Template {
+	funcs := template.FuncMap{"label": label, "rack": rackSlots}
+	out := map[string]*template.Template{}
+	for _, name := range []string{"spill", "rack"} {
+		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/"+name+"/*.html"))
+	}
+	return out
+}()
+
+// Themes lists the available themes, sorted.
+func Themes() []string {
+	names := make([]string, 0, len(themes))
+	for n := range themes {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// ValidTheme reports whether name is a theme ("" counts, as the default).
+func ValidTheme(name string) bool {
+	_, ok := themes[name]
+	return ok || name == ""
+}
+
+// rackSlots is the pattern of the rack theme's bottle ends, row by row:
+// r red, g white (gold), p rosé, e an empty slot.
+func rackSlots() []string {
+	const pattern = "rrgerp" + "gerrge" + "erprgr" + "rgeerg" + "prrger" + "egrpre"
+	out := make([]string, len(pattern))
+	for i, c := range pattern {
+		out[i] = string(c)
+	}
+	return out
+}
 
 // formats describes each codec for people: its name, how to get an export
 // out of the app, and what to do with a converted file.
 type format struct {
 	Codec   string
 	Label   string
-	Export  string // how to export from the app
-	Import  string // how to import a converted file into the app
+	App     bool     // a cellar app, as opposed to decant's own formats
+	Export  string   // how to export from the app
+	Steps   []string // how to import a converted file into the app
 	Default bool
 }
 
 var formats = []format{
-	{Codec: "cellartracker", Label: "CellarTracker",
-		Export:  "On the desktop site, open a bottle-level view (or use WebQuery with Table=Bottles) and choose Export, CSV. A My Cellar list export works too, without locations.",
-		Import:  "Email the file to CellarTracker support with your username and ask for a bulk import. Their staff match each wine by hand; it takes a day or two.",
+	{Codec: "cellartracker", Label: "CellarTracker", App: true,
+		Export: "On the desktop site, open a bottle-level view (or use WebQuery with Table=Bottles) and choose Export, CSV. A My Cellar list works too, without locations.",
+		Steps: []string{
+			"Email the file to CellarTracker support with your username and ask for a bulk import.",
+			"Their staff match each wine by hand, which takes a day or two.",
+			"Check the matches they send back, then import.",
+		},
 		Default: true},
-	{Codec: "invintory", Label: "InVintory",
-		Export: "Collection, Download CSV, grouped by bottle. Do the same from Past bottles to include bottles you've drunk.",
-		Import: "On app.invintory.com: Bottles, Import, Import spreadsheet, upload this file and submit it. InVintory's team matches the wines, which can take up to a week."},
-	{Codec: "vinocell", Label: "VinoCell",
-		Export: "Use VinoCell's CSV export and upload all the files it produces (wines, bottles stored, bottles gone, ratings).",
-		Import: "Use VinoCell's CSV import. VinoCell takes at most 500 wines per file, so a large cellar comes out as several files: import each one."},
+	{Codec: "invintory", Label: "InVintory", App: true,
+		Export: "Collection, Download CSV, grouped by bottle. Do the same from Past bottles to include what you've drunk.",
+		Steps: []string{
+			"On app.invintory.com open Bottles, Import, Import spreadsheet.",
+			"Upload this file and submit it.",
+			"InVintory's team matches the wines, which can take up to a week.",
+		}},
+	{Codec: "vinocell", Label: "VinoCell", App: true,
+		Export: "Use VinoCell's CSV export and upload all the files it produces: wines, bottles stored, bottles gone and ratings.",
+		Steps: []string{
+			"Open VinoCell and choose its CSV import.",
+			"Pick the downloaded file.",
+			"VinoCell takes up to 500 wines per file; a larger cellar comes as several files, so import each one.",
+		}},
 	{Codec: "json", Label: "decant JSON",
 		Export: "A file saved by decant.",
-		Import: "Keep it as a complete backup, or open it with the decant command-line tool."},
+		Steps:  []string{"Keep it as a complete backup, or open it with the decant command-line tool."}},
 	{Codec: "csv", Label: "decant CSV",
 		Export: "A file saved by decant.",
-		Import: "Open it in a spreadsheet. It holds everything, one row per bottle."},
+		Steps:  []string{"Open it in a spreadsheet: it holds everything, one row per bottle."}},
 }
 
 func formatFor(name string) (format, bool) {
@@ -101,17 +156,27 @@ type Options struct {
 	Version string
 	// MaxBody limits the upload size in bytes; 0 means [MaxBody].
 	MaxBody int64
+	// Theme picks the look, one of [Themes]; empty means [DefaultTheme].
+	Theme string
 }
 
-// New returns cellarport's HTTP handler.
+// New returns cellarport's HTTP handler. It panics on a theme that
+// [ValidTheme] rejects; check configuration with it first.
 func New(opts Options) http.Handler {
+	if opts.Theme == "" {
+		opts.Theme = DefaultTheme
+	}
+	pages, ok := themes[opts.Theme]
+	if !ok {
+		panic(fmt.Sprintf("site: unknown theme %q (have %s)", opts.Theme, strings.Join(Themes(), ", ")))
+	}
 	if opts.Logger == nil {
 		opts.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
 	if opts.MaxBody == 0 {
 		opts.MaxBody = MaxBody
 	}
-	s := &server{opts: opts}
+	s := &server{opts: opts, pages: pages}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.index)
 	mux.HandleFunc("POST /convert", s.convert)
@@ -121,7 +186,8 @@ func New(opts Options) http.Handler {
 }
 
 type server struct {
-	opts Options
+	opts  Options
+	pages *template.Template
 }
 
 // statusWriter records the status for the access log.
@@ -139,7 +205,7 @@ func (s *server) middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Frame-Options", "DENY")
@@ -160,7 +226,7 @@ type indexData struct {
 
 func (s *server) render(w http.ResponseWriter, status int, name string, data any) {
 	var buf bytes.Buffer
-	if err := pages.ExecuteTemplate(&buf, name, data); err != nil {
+	if err := s.pages.ExecuteTemplate(&buf, name, data); err != nil {
 		s.opts.Logger.Error("template", "name", name, "err", err)
 		http.Error(w, "Something went wrong.", http.StatusInternalServerError)
 		return
@@ -177,8 +243,31 @@ func (s *server) index(w http.ResponseWriter, r *http.Request) {
 // download is one converted file, embedded in the page.
 type download struct {
 	Name string
+	Ext  string       // "CSV", "JSON": shown on the file icon
 	URL  template.URL // data: URL
 	Size string
+}
+
+// loss is one kind of data the target format couldn't hold.
+type loss struct {
+	What  string
+	Count int // entities affected; 0 if the report didn't say
+}
+
+var affected = regexp.MustCompile(`^(.*) \((\d+) affected\)$`)
+
+// parseLoss splits a codec's "not exported: X (N affected)" warning.
+func parseLoss(msg string) loss {
+	msg = strings.TrimPrefix(msg, "not exported: ")
+	l := loss{What: msg}
+	if m := affected.FindStringSubmatch(msg); m != nil {
+		l.What = m[1]
+		l.Count, _ = strconv.Atoi(m[2])
+	}
+	if l.What != "" {
+		l.What = strings.ToUpper(l.What[:1]) + l.What[1:]
+	}
+	return l
 }
 
 type fileMatch struct {
@@ -186,13 +275,13 @@ type fileMatch struct {
 }
 
 type resultData struct {
-	From, To             format
-	Files                []fileMatch
-	Wines, Bottles, Kept int
-	DecodeWarnings       []string
-	Losses               []string
-	Downloads            []download
-	Version              string
+	From, To                   format
+	Files                      []fileMatch
+	Wines, Bottles, Kept, Past int
+	DecodeWarnings             []string
+	Losses                     []loss
+	Downloads                  []download
+	Version                    string
 }
 
 // uploadError is a problem with what the user sent, shown on the form page.
@@ -321,6 +410,7 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 	res := resultData{
 		From: source, To: target,
 		Wines: len(cellar.Wines()), Bottles: len(cellar.Bottles()), Kept: len(cellar.InCellar()),
+		Past:    len(cellar.Bottles()) - len(cellar.InCellar()),
 		Version: s.opts.Version,
 	}
 	for _, m := range matches {
@@ -331,7 +421,11 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 		res.DecodeWarnings = append(res.DecodeWarnings, wn.String())
 	}
 	for _, wn := range erep.Warnings {
-		res.Losses = append(res.Losses, strings.TrimPrefix(wn.String(), "not exported: "))
+		if strings.HasPrefix(wn.Message, "not exported: ") {
+			res.Losses = append(res.Losses, parseLoss(wn.Message))
+		} else {
+			res.DecodeWarnings = append(res.DecodeWarnings, wn.String()) // e.g. "split into 2 files"
+		}
 	}
 	for _, f := range out {
 		typ := "application/octet-stream"
@@ -343,6 +437,7 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 		}
 		res.Downloads = append(res.Downloads, download{
 			Name: f.Name,
+			Ext:  strings.ToUpper(strings.TrimPrefix(fileExt(f.Name), ".")),
 			URL:  template.URL("data:" + typ + ";base64," + base64.StdEncoding.EncodeToString(f.Data)),
 			Size: humanSize(len(f.Data)),
 		})

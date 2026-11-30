@@ -4,6 +4,9 @@
 #   make -C cellarport/deploy/fastly serve    run locally with Viceroy on :7676
 #   make -C cellarport/deploy/fastly deploy   build and deploy
 #
+# Fastly Compute has no environment variables, so the look is chosen when
+# building: THEME=rack make -C cellarport/deploy/fastly deploy (default spill).
+#
 # The first deploy creates the service and asks for a domain (accept the
 # suggested *.edgecompute.app one); put the service ID it prints into
 # fastly.toml's service_id and commit it.

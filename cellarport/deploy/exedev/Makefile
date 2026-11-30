@@ -16,6 +16,7 @@ HOST    := $(VM).exe.xyz
 ARCH    ?= amd64
 PORT    := 8000
 DIR     := cellarport
+THEME   ?= spill
 SSHOPTS := -o BatchMode=yes -o StrictHostKeyChecking=accept-new
 SSH     := ssh $(SSHOPTS) $(HOST)
 
@@ -23,7 +24,7 @@ SSH     := ssh $(SSHOPTS) $(HOST)
 help:
 	@echo "Targets (need VM=<name>; the host is <name>.exe.xyz):"
 	@echo "  create   Create the VM and make port $(PORT) public"
-	@echo "  deploy   Build for linux/$(ARCH), copy it, restart the service, check /readyz"
+	@echo "  deploy   Build for linux/$(ARCH), copy it, restart the service, check /readyz (THEME=spill|rack)"
 	@echo "  status, logs"
 
 need-vm:
@@ -42,7 +43,7 @@ deploy: need-vm
 	scp -q $(SSHOPTS) $(CELLARPORT)/bin/exedev/server $(HOST):$(DIR)/server.new
 	scp -q $(SSHOPTS) cellarport.service $(HOST):$(DIR)/cellarport.service.new
 	$(SSH) 'cd $(DIR) && mv server.new server && chmod 755 server; \
-	  sed "s|@USER@|$$USER|g; s|@DIR@|$$HOME/$(DIR)|g" cellarport.service.new > cellarport.service && rm cellarport.service.new; \
+	  sed "s|@USER@|$$USER|g; s|@DIR@|$$HOME/$(DIR)|g; s|@THEME@|$(THEME)|g" cellarport.service.new > cellarport.service && rm cellarport.service.new; \
 	  sudo install -m 644 cellarport.service /etc/systemd/system/cellarport.service; \
 	  sudo systemctl daemon-reload && sudo systemctl enable cellarport >/dev/null 2>&1; sudo systemctl restart cellarport; \
 	  for i in 1 2 3 4 5 6 7 8 9 10; do \

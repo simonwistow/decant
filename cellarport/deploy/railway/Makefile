@@ -1,6 +1,8 @@
 # Railway. Needs the Railway CLI, logged in, and a project and service linked
 # from the decant repository root (`railway link`). In the service settings,
 # set "Config-as-code file" to cellarport/deploy/railway/railway.json.
+# The look is the service variable CELLARPORT_THEME (spill or rack):
+#   railway variables --set CELLARPORT_THEME=rack
 #
 #   make -C cellarport/deploy/railway deploy
 

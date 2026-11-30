@@ -2,6 +2,7 @@
 // platforms (Fly, Railway, Render, Cloud Run) and VMs (exe.dev).
 //
 // It listens on APP_ADDR if set, else on :$PORT (default 8080).
+// CELLARPORT_THEME picks the look: spill (the default) or rack.
 package main
 
 import (
@@ -30,9 +31,14 @@ func main() {
 		}
 		addr = ":" + port
 	}
+	theme := os.Getenv("CELLARPORT_THEME")
+	if !site.ValidTheme(theme) {
+		log.Error("unknown CELLARPORT_THEME", "theme", theme, "themes", site.Themes())
+		os.Exit(1)
+	}
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           site.New(site.Options{Logger: log, Version: version}),
+		Handler:           site.New(site.Options{Logger: log, Version: version, Theme: theme}),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -46,7 +52,7 @@ func main() {
 		defer cancel()
 		srv.Shutdown(shutdown)
 	}()
-	log.Info("listening", "addr", addr, "version", version)
+	log.Info("listening", "addr", addr, "version", version, "theme", theme)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Error("server", "err", err)
 		os.Exit(1)

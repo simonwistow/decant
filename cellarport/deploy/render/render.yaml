@@ -10,3 +10,6 @@ services:
     plan: free
     healthCheckPath: /readyz
     autoDeploy: true
+    envVars:
+      - key: CELLARPORT_THEME
+        value: spill  # or rack

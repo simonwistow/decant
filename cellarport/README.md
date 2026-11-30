@@ -5,6 +5,19 @@ into another app's import format. Upload your exports and cellarport works
 out which app they came from. You pick the target and download the result,
 along with a list of anything the target format can't hold.
 
+It comes in two looks, chosen when it's deployed:
+
+- **spill** (the default): a bottle tips a pool of wine across the page,
+  and the upload form floats on it;
+- **rack**: the cellar at night, with a wine rack seen end-on and the form
+  as a cream wine label.
+
+Set `CELLARPORT_THEME=rack` for the server. On Fastly Compute, which has no
+environment variables, the theme is fixed at build time:
+`THEME=rack make -C cellarport/deploy/fastly deploy`. Fonts (Fraunces, Inter
+and Young Serif, all SIL Open Font License) are self-hosted, so visitors'
+browsers contact no third party.
+
 It stores nothing: files are read into memory, converted, and returned
 inside the response page as download links. Logs record only the request
 line, status and timing.
@@ -17,6 +30,7 @@ against the library beside it (`replace ../`).
 
 ```sh
 make -C cellarport run           # http://localhost:8080
+CELLARPORT_THEME=rack make -C cellarport run
 make -C cellarport test          # unit tests, plus the Fastly (wasip1) build
 make -C cellarport docker-build  # container image
 ```

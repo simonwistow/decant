@@ -4,6 +4,10 @@
 # cellarport stores nothing, so there is no volume and machines can stop when
 # idle and start on the next request.
 
+[env]
+  # The look: spill (default) or rack.
+  CELLARPORT_THEME = "spill"
+
 [http_service]
   internal_port = 8080
   force_https = true

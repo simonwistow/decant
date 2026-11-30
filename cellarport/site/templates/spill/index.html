@@ -1,0 +1,54 @@
+{{template "head" "cellarport: pour your cellar into a new app"}}
+<div class="top">
+  {{template "masthead"}}
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1>Pour your cellar <em>into a new app.</em></h1>
+      <p class="lede">Upload the export from CellarTracker, InVintory or VinoCell. We'll tip it into whichever one you're moving to, and tell you about anything that spilled.</p>
+    </div>
+    {{template "bottle" false}}
+  </section>
+</div>
+{{template "edge"}}
+<div class="pool">
+  <main class="wrap">
+    <form class="card" method="post" action="/convert" enctype="multipart/form-data">
+      {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
+      <label class="drop">
+        <strong>Your export files</strong>
+        <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
+        <span class="note">Include every file the app gave you, such as current and past bottles.</span>
+      </label>
+      <div class="controls">
+        <label class="field">Pour it into
+          <select name="to" required>
+            {{range .Formats}}<option value="{{.Codec}}"{{if .Default}} selected{{end}}>{{.Label}}</option>
+            {{end}}
+          </select>
+        </label>
+        <details class="source">
+          <summary>The files are from…</summary>
+          <label class="field">Source
+            <select name="from">
+              <option value="auto" selected>Work it out for me</option>
+              {{range .Formats}}<option value="{{.Codec}}">{{.Label}}</option>
+              {{end}}
+            </select>
+          </label>
+        </details>
+        <button class="pour" type="submit">Pour</button>
+        <p class="note">Nothing you upload is kept.</p>
+      </div>
+    </form>
+
+    <section class="export" id="export">
+      <h2>What to export</h2>
+      <div class="apps">
+      {{range .Formats}}{{if .App}}
+        <article><h3>{{.Label}}</h3><p>{{.Export}}</p></article>
+      {{end}}{{end}}
+      </div>
+    </section>
+  </main>
+  {{template "foot" .Version}}
+</div>

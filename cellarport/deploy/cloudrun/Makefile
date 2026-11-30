@@ -13,6 +13,7 @@ CELLARPORT := $(abspath ../..)
 include ../deploy-env.mk
 PROJECT ?= $(call deploy_var,GCP_PROJECT)
 REGION  ?= $(call deploy_var,GCP_REGION)
+THEME   ?= spill
 
 .PHONY: help need setup deploy
 help:
@@ -26,4 +27,4 @@ setup: need
 
 deploy: need
 	cd $(REPO) && gcloud builds submit --project $(PROJECT) --config cellarport/deploy/cloudrun/cloudbuild.yaml \
-	  --substitutions _REGION=$(REGION),_VERSION=$(VERSION) .
+	  --substitutions _REGION=$(REGION),_VERSION=$(VERSION),_THEME=$(THEME) .

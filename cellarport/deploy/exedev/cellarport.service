@@ -9,6 +9,7 @@ Wants=network-online.target
 User=@USER@
 WorkingDirectory=@DIR@
 Environment=APP_ADDR=127.0.0.1:8000
+Environment=CELLARPORT_THEME=@THEME@
 ExecStart=@DIR@/server
 Restart=on-failure
 RestartSec=2

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- cellarport has a new look, and a choice of two: Spill (default), a bottle
+  pouring a pool of wine, and Rack, a wine rack at night with the form as a
+  label. Set CELLARPORT_THEME, or THEME at build time on Fastly. Fonts are
+  self-hosted. The result page leads with the download and the target app's
+  import steps, and lists what didn't carry over with counts.
+
 - Imports use half the memory: CSV rows are streamed rather than all held at
   once, repeated names are folded once, date formats are chosen by shape, and
   per-row allocations were removed (87 → 43 MiB allocated for 20,000

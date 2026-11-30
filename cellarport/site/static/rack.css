@@ -1,0 +1,67 @@
+/* Rack: the cellar at night, a wine rack seen end-on; the form is a label. */
+:root { --night: #1D181C; --shelf: #241E22; --slot: #3B3136; --cream: #F4ECDD; --soft: #CDBFAE; --label-ink: #2A1F22; --label-muted: #5E4E48; --wine: #9B2242; --gold: #D9A441; --rose: #E58FA3; }
+body.rack { background: var(--night); color: var(--cream); }
+.rack a { color: #E9D9B8; }
+.rack a:hover { color: #FFFFFF; }
+.rack .brand { font-family: "Young Serif", Georgia, serif; font-size: 26px; color: var(--cream); text-decoration: none; }
+.rack .serif { font-family: "Young Serif", Georgia, serif; font-weight: 400; }
+.rack .stage { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-block: 40px 64px; }
+.rack .lead { flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.rack h1 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(40px, 5.4vw, 60px); line-height: 1.04; }
+.rack .lede { font-size: 19px; color: var(--soft); max-width: 30em; }
+
+/* The label: cream, with a double rule. */
+.rack .label { background: var(--cream); color: var(--label-ink); border-radius: 6px; padding: 10px; }
+.rack .label a { color: var(--wine); }
+.rack .label-inner { border: 1.5px solid var(--label-ink); outline: 1px solid var(--label-ink); outline-offset: -6px; border-radius: 3px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.rack form .label-inner { text-align: center; }
+.rack .small-caps { font-family: "Young Serif", Georgia, serif; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; }
+.rack .drop { border-color: #8C7A6B; border-radius: 4px; }
+.rack .drop strong { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 22px; }
+.rack .drop input[type=file]::file-selector-button { background: var(--label-ink); color: var(--cream); }
+.rack .bottled { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.rack .bottled label { font-family: "Young Serif", Georgia, serif; font-size: 18px; }
+.rack .bottled select, .rack details.source select { height: 44px; padding: 0 12px; border: 1.5px solid var(--label-ink); border-radius: 4px; background: #FFFBF3; font-weight: 600; }
+.rack details.source summary, .rack .note { color: var(--label-muted); }
+.rack details.source .field { font-weight: 600; align-items: center; }
+.rack .go { align-self: center; height: 50px; padding: 0 34px; border: 0; border-radius: 999px; background: var(--wine); color: #FFFFFF; font-weight: 600; font-size: 17px; }
+.rack .go:hover { background: #7C1733; }
+.rack .error { background: #F6DDE3; color: #6E1430; text-align: left; }
+.rack .fine { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--label-muted); }
+
+/* The rack: bottle ends in a grid; decoration only. */
+.rack .rack-grid { flex: 1 1 380px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; padding: 18px; border: 2px solid var(--slot); border-radius: 10px; background: var(--shelf); }
+.rack .slot { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--slot); display: flex; align-items: center; justify-content: center; }
+.rack .slot::after { content: ""; width: 34%; height: 34%; border-radius: 50%; }
+.rack .slot.r { background: var(--wine); border-color: #4A1424; }
+.rack .slot.r::after { background: #E9D9B8; }
+.rack .slot.g { background: var(--gold); border-color: #8A6420; }
+.rack .slot.g::after { background: var(--cream); }
+.rack .slot.p { background: var(--rose); border-color: #9C4E60; }
+.rack .slot.p::after { background: var(--cream); }
+
+.rack .export h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 30px; margin-bottom: 18px; }
+.rack .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.rack .apps article { background: var(--shelf); border: 1px solid var(--slot); border-radius: 12px; padding: 20px; }
+.rack .apps h3 { font-size: 17px; margin-bottom: 6px; }
+.rack .apps p { color: var(--soft); font-size: 15px; }
+.rack .site-foot { color: var(--soft); border-top: 1px solid var(--slot); margin-top: 56px; }
+
+/* Result */
+.rack .route { color: var(--soft); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
+.rack .stats { display: flex; flex-wrap: wrap; gap: 12px; }
+.rack .stats div { background: var(--shelf); border: 1px solid var(--slot); border-radius: 999px; padding: 6px 16px; font-size: 15px; color: var(--soft); }
+.rack .stats strong { color: var(--cream); font-weight: 600; }
+.rack .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; align-items: start; padding-bottom: 24px; }
+.rack .label h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 22px; }
+.rack .fileicon { flex: none; width: 46px; height: 54px; border-radius: 4px; border: 1.5px solid var(--label-ink); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 11px; font-weight: 700; }
+.rack .file small { color: var(--label-muted); font-size: 14px; }
+.rack .get { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--wine); color: #FFFFFF !important; font-weight: 600; text-decoration: none; }
+.rack .steps li::before { border: 1.5px solid var(--label-ink); }
+.rack .didnt { background: var(--shelf); border: 1px solid var(--slot); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.rack .didnt h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 22px; }
+.rack .didnt p { color: var(--soft); }
+.rack .losses dt, .rack .losses dd, .rack .files li { border-color: var(--slot); }
+.rack .losses dd, .rack .files small { color: var(--soft); }
+.rack details.read summary { cursor: pointer; font-weight: 600; }
+.rack .again { margin-top: 24px; font-weight: 600; }

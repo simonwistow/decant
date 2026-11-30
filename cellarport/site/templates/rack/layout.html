@@ -1,0 +1,33 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{.}}</title>
+<link rel="stylesheet" href="/static/common.css">
+<link rel="stylesheet" href="/static/rack.css">
+</head>
+<body class="rack">
+{{end}}
+
+{{define "masthead"}}
+<header class="wrap site-head">
+  <a class="brand" href="/">cellarport</a>
+  <nav aria-label="Main"><a href="/#export">What to export</a><a href="https://github.com/simonwistow/decant">Open source</a></nav>
+</header>
+{{end}}
+
+{{/* A wine rack seen end-on. Decoration only, so hidden from assistive tech. */}}
+{{define "rack"}}
+<div class="rack-grid" aria-hidden="true">{{range rack}}<span class="slot {{.}}"></span>{{end}}</div>
+{{end}}
+
+{{define "foot"}}
+<footer class="wrap site-foot">
+  <span>cellarport converts in memory and keeps nothing you upload.</span>
+  <span>Built on <a href="https://github.com/simonwistow/decant">decant</a> · MIT licence{{if .}} · {{.}}{{end}}</span>
+</footer>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,51 @@
+{{template "head" "cellarport: restack your cellar in a different app"}}
+{{template "masthead"}}
+<main class="wrap">
+  <div class="stage">
+    <div class="lead">
+      <h1>Restack your cellar in a different app.</h1>
+      <p class="lede">Every bottle, every shelf, carried from CellarTracker, InVintory or VinoCell to the next one. Nothing you upload is kept.</p>
+      <form class="label" method="post" action="/convert" enctype="multipart/form-data">
+        <div class="label-inner">
+          <div class="small-caps">Grand Cru Conversion</div>
+          {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
+          <label class="drop">
+            <strong>Add your export</strong>
+            <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
+            <span class="note">Every file the app gave you, current and past bottles alike.</span>
+          </label>
+          <div class="bottled">
+            <label for="to">Bottled for</label>
+            <select id="to" name="to" required>
+              {{range .Formats}}<option value="{{.Codec}}"{{if .Default}} selected{{end}}>{{.Label}}</option>
+              {{end}}
+            </select>
+          </div>
+          <details class="source">
+            <summary>The files are from…</summary>
+            <label class="field">Source
+              <select name="from">
+                <option value="auto" selected>Work it out for me</option>
+                {{range .Formats}}<option value="{{.Codec}}">{{.Label}}</option>
+                {{end}}
+              </select>
+            </label>
+          </details>
+          <button class="go" type="submit">Convert</button>
+          <div class="fine">Converted in memory · nothing kept</div>
+        </div>
+      </form>
+    </div>
+    {{template "rack"}}
+  </div>
+
+  <section class="export" id="export">
+    <h2>What to export</h2>
+    <div class="apps">
+    {{range .Formats}}{{if .App}}
+      <article><h3>{{.Label}}</h3><p>{{.Export}}</p></article>
+    {{end}}{{end}}
+    </div>
+  </section>
+</main>
+{{template "foot" .Version}}

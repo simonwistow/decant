@@ -9,8 +9,10 @@ steps:
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk
     entrypoint: gcloud
     args: ["run", "deploy", "cellarport", "--image", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/cellarport:${_VERSION}",
-           "--region", "${_REGION}", "--allow-unauthenticated", "--memory", "256Mi", "--max-instances", "3"]
+           "--region", "${_REGION}", "--allow-unauthenticated", "--memory", "256Mi", "--max-instances", "3",
+           "--set-env-vars", "CELLARPORT_THEME=${_THEME}"]
 substitutions:
   _REGION: us-central1
   _REPOSITORY: cellarport
   _VERSION: dev
+  _THEME: spill
