@@ -67,7 +67,7 @@ other settings and needs no database, volume, store or backend.
 | Fastly Compute | `make -C cellarport/deploy/fastly deploy` (`serve` runs it locally) | `FASTLY_API_TOKEN` (or a CLI profile) |
 | Fly | `make -C cellarport/deploy/fly create deploy` | `FLY_API_TOKEN`, `FLY_ORGANISATION`, `FLY_APP_NAME`, `FLY_REGION` |
 | exe.dev | `make -C cellarport/deploy/exedev VM=cellarport create deploy` | (your exe.dev ssh key) |
-| Railway | link the repo root, set the config file to `cellarport/deploy/railway/railway.json`, then `make -C cellarport/deploy/railway deploy` | `RAILWAY_TOKEN` (or `railway login`) |
+| Railway | one-time service setup (see DEPLOYING.md), then `make -C cellarport/deploy/railway deploy` | `RAILWAY_TOKEN` (a project token) |
 | Render | a Blueprint with file path `cellarport/deploy/render/render.yaml` | nothing |
 | Cloud Run | `make -C cellarport/deploy/cloudrun setup deploy` | `GCP_PROJECT`, `GCP_REGION` |
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- cellarport is deployed on Fly, exe.dev and Railway as well as Fastly.
+  Railway deploys now upload a `git archive` of HEAD rather than the working
+  directory, and `railway.json` is gone: Railway no longer reads it, so the
+  service is set up once by hand (see DEPLOYING.md).
+
 - Container builds (Fly, Cloud Run, Railway, Render) no longer send `data/`,
   `secrets/` or `.git` to the builder: a `.dockerignore` keeps them out of
   the build context, and a test guards it.

@@ -4,10 +4,17 @@ Only **cellarport**, the web converter, is deployed. The `decant` library
 and CLI are installed with `go install` from the public repository and need
 no deployment.
 
-cellarport is live on Fastly Compute at
-<https://violently-humorous-seahorse.edgecompute.app>. The configurations
-for Fly, exe.dev, Railway, Render and Cloud Run are written but have never
-been used against the real platforms.
+cellarport is live on four platforms:
+
+| Platform | URL |
+|---|---|
+| Fastly Compute | <https://violently-humorous-seahorse.edgecompute.app> |
+| Fly | <https://cellarport.fly.dev> |
+| exe.dev | <https://cellarport.exe.xyz> |
+| Railway | <https://cellarport-production.up.railway.app> |
+
+The Render and Cloud Run configurations are written but have never been used
+against the real platforms.
 
 ## What gets deployed
 
@@ -54,7 +61,7 @@ not print them.
 | Fastly | `FASTLY_API_TOKEN` (or a `fastly profile`) |
 | Fly | `FLY_API_TOKEN`, `FLY_ORGANISATION`, `FLY_APP_NAME`, `FLY_REGION` |
 | exe.dev | none: your ssh key registered with exe.dev; optionally `EXE_DOMAIN` |
-| Railway | `RAILWAY_TOKEN` (or `railway login`) |
+| Railway | `RAILWAY_TOKEN`: a project token; optionally `RAILWAY_SERVICE_NAME` (default `cellarport`) |
 | Render | none: set up in Render's dashboard |
 | Cloud Run | `GCP_PROJECT`, `GCP_REGION`, with `gcloud` logged in |
 
@@ -125,11 +132,22 @@ make -C cellarport/deploy/cloudrun setup    # once: the Artifact Registry reposi
 make -C cellarport/deploy/cloudrun deploy   # THEME=rack for the Rack look
 ```
 
-**Railway**: run `railway link` from the repository root. In the service
-settings, set the config-as-code file to
-`cellarport/deploy/railway/railway.json`, then run
-`make -C cellarport/deploy/railway deploy`. Set the theme with
-`railway variables --set CELLARPORT_THEME=rack`.
+**Railway**: `make -C cellarport/deploy/railway deploy` uploads a
+`git archive` of HEAD, never the working directory, so commit first. It sets
+the `VERSION` and `CELLARPORT_THEME` service variables (`THEME=rack` for the
+Rack look), then builds and waits for the health check. Railway no longer
+reads `railway.json`, so set the service up once by hand:
+
+1. Create a project and copy a project token from its settings.
+2. Create an empty service named `cellarport`: `railway add --service
+   cellarport`, run with `RAILWAY_TOKEN` set.
+3. In the service settings, set the Dockerfile path to
+   `cellarport/deploy/docker/Dockerfile`, the healthcheck path to
+   `/readyz`, and the restart policy to on failure.
+4. Generate a domain: `railway domain --service cellarport`.
+
+Until step 3 is done, Railway's own builder finds `go.mod` at the root and
+builds the `decant` CLI instead of cellarport.
 
 **Render**: create a Blueprint in the dashboard with the file path
 `cellarport/deploy/render/render.yaml`. It deploys on each push.
@@ -147,6 +165,11 @@ make -C cellarport/deploy/exedev VM=cellarport status         # or logs
 
 `deploy` cross-compiles for linux/amd64, copies the binary, restarts the
 service, and fails unless `/readyz` answers within 10 seconds.
+
+The VM name is `VM=`, or the first label of `EXE_DOMAIN` in the deploy file
+(`make -C cellarport/deploy/exedev deploy DEPLOY_FILE=$PWD/secrets/exe`).
+If the VM already exists, skip `create` and make it public directly:
+`ssh exe.dev share port <vm> 8000`, then `ssh exe.dev share set-public <vm>`.
 
 ## After deploying
 
