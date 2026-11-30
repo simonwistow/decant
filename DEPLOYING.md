@@ -9,9 +9,14 @@ cellarport is live on four platforms:
 | Platform | URL |
 |---|---|
 | Fastly Compute | <https://violently-humorous-seahorse.edgecompute.app> |
-| Fly | <https://cellarport.fly.dev> |
-| exe.dev | <https://cellarport.exe.xyz> |
-| Railway | <https://cellarport-production.up.railway.app> |
+| Fly | <https://fly.cellarport.wine> (also <https://cellarport.fly.dev>) |
+| exe.dev | <https://exe.cellarport.wine> (also <https://cellarport.exe.xyz>) |
+| Railway | <https://railway.cellarport.wine> (also <https://cellarport-production.up.railway.app>) |
+
+The `cellarport.wine` names are CNAMEs (A and AAAA records for Fly) at the
+DNS host. Each platform also has the name registered so it can issue the
+certificate: `flyctl certs add`, `ssh exe.dev domain add <vm> <name>`, and a
+custom domain on the Railway service.
 
 The Render and Cloud Run configurations are written but have never been used
 against the real platforms.
