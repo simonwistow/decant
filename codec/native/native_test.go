@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 	"github.com/simonwistow/decant/internal/testcellar"
 )
@@ -111,7 +111,7 @@ func TestCSVHandEdited(t *testing.T) {
 	if got := c.Bottle("b1").Location.Path; len(got) != 2 || got[1] != "Top" {
 		t.Errorf("location = %q", got)
 	}
-	if c.Wine("w2").Vintage != decant.NonVintage {
+	if c.Wine("w2").Vintage != cellar.NonVintage {
 		t.Error("NV not parsed")
 	}
 	var msgs []string

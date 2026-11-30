@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 // countryAliases maps common short or variant country names to the form
@@ -71,17 +71,17 @@ var DateLayouts = []string{
 // from [DateLayouts] that fit s's shape. Choosing by shape matters for
 // speed: each failed attempt allocates an error, and exports hold
 // thousands of dates.
-func ParseDate(s string, layouts ...string) (decant.Date, error) {
+func ParseDate(s string, layouts ...string) (cellar.Date, error) {
 	s = strings.TrimSpace(s)
 	if len(layouts) == 0 {
 		layouts = shaped(s)
 	}
 	for _, l := range layouts {
 		if t, err := time.Parse(l, s); err == nil {
-			return decant.DateOf(t), nil
+			return cellar.DateOf(t), nil
 		}
 	}
-	return decant.Date{}, fmt.Errorf("unrecognised date %q", s)
+	return cellar.Date{}, fmt.Errorf("unrecognised date %q", s)
 }
 
 // shaped returns the layouts in DateLayouts that could match s.
@@ -112,7 +112,7 @@ func shaped(s string) []string {
 
 // DatePtr parses s into a *Date, returning nil for an empty or unparseable
 // value. A non-empty value that fails to parse is reported through warn.
-func DatePtr(s string, warn func(format string, args ...any), layouts ...string) *decant.Date {
+func DatePtr(s string, warn func(format string, args ...any), layouts ...string) *cellar.Date {
 	if strings.TrimSpace(s) == "" {
 		return nil
 	}
@@ -134,11 +134,11 @@ func Year(s string) int {
 }
 
 // Window builds a YearRange, or nil when both ends are unknown.
-func Window(from, until int) *decant.YearRange {
+func Window(from, until int) *cellar.YearRange {
 	if from == 0 && until == 0 {
 		return nil
 	}
-	return &decant.YearRange{From: from, Until: until}
+	return &cellar.YearRange{From: from, Until: until}
 }
 
 // Percent parses "13.5%", "13.5 %" or "13.5". It returns 0 when empty or
@@ -155,12 +155,12 @@ func Percent(s string) float64 {
 
 // Money parses an amount, treating empty and zero as "not recorded":
 // apps write 0 for prices nobody entered.
-func Money(amount, currency string, warn func(format string, args ...any)) *decant.Money {
+func Money(amount, currency string, warn func(format string, args ...any)) *cellar.Money {
 	amount = strings.TrimSpace(amount)
 	if amount == "" {
 		return nil
 	}
-	m, err := decant.ParseMoney(amount, currency)
+	m, err := cellar.ParseMoney(amount, currency)
 	if err != nil {
 		warn("%v", err)
 		return nil
@@ -172,18 +172,18 @@ func Money(amount, currency string, warn func(format string, args ...any)) *deca
 }
 
 // Varietals splits a comma-separated grape list.
-func Varietals(s string) []decant.Varietal {
-	var out []decant.Varietal
+func Varietals(s string) []cellar.Varietal {
+	var out []cellar.Varietal
 	for _, g := range strings.Split(s, ",") {
 		if g = strings.TrimSpace(g); g != "" {
-			out = append(out, decant.Varietal{Grape: g})
+			out = append(out, cellar.Varietal{Grape: g})
 		}
 	}
 	return out
 }
 
 // Grapes joins varietal names with ", ".
-func Grapes(vs []decant.Varietal) string {
+func Grapes(vs []cellar.Varietal) string {
 	names := make([]string, len(vs))
 	for i, v := range vs {
 		names[i] = v.Grape
@@ -218,7 +218,7 @@ func FormatSize(ml int) string {
 }
 
 // USDate formats d as M/D/YYYY.
-func USDate(d *decant.Date) string {
+func USDate(d *cellar.Date) string {
 	if d == nil {
 		return ""
 	}
@@ -226,7 +226,7 @@ func USDate(d *decant.Date) string {
 }
 
 // ISODate formats d as YYYY-MM-DD, or "" for nil.
-func ISODate(d *decant.Date) string {
+func ISODate(d *cellar.Date) string {
 	if d == nil {
 		return ""
 	}
@@ -234,7 +234,7 @@ func ISODate(d *decant.Date) string {
 }
 
 // Amount formats m's amount, or "" for nil.
-func Amount(m *decant.Money) string {
+func Amount(m *cellar.Money) string {
 	if m == nil {
 		return ""
 	}
@@ -242,7 +242,7 @@ func Amount(m *decant.Money) string {
 }
 
 // Currency returns m's currency, or "" for nil.
-func Currency(m *decant.Money) string {
+func Currency(m *cellar.Money) string {
 	if m == nil {
 		return ""
 	}

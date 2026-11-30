@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The model moved from the repository root into package `cellar`: import
+  `github.com/simonwistow/decant/cellar` and write `cellar.New()`,
+  `cellar.Bottle` and so on where it was `decant.…`. The root now holds only
+  go.mod, the README, licence, changelog and directories.
+
 - cellarport gains optional JavaScript (the page works the same without it).
   Choosing files detects the app from their header lines alone. Files can be
   dropped anywhere. Uploads run in the background, animating with the real

@@ -11,12 +11,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 // Window is an estimated drinking window.
 type Window struct {
-	decant.YearRange
+	cellar.YearRange
 	// Basis names the rule used, e.g. "grape: nebbiolo" or "style: rosé".
 	Basis string
 }
@@ -61,7 +61,7 @@ var appellationOrder = func() []string {
 // For returns an estimated window for w. bought is the year a non-vintage
 // bottle was acquired (0 if unknown, which gives no estimate for NV wines).
 // ok is false when no rule applies.
-func For(w *decant.Wine, bought int) (Window, bool) {
+func For(w *cellar.Wine, bought int) (Window, bool) {
 	base, vintage := w.Vintage.Year()
 	if !vintage {
 		if bought == 0 {
@@ -73,26 +73,26 @@ func For(w *decant.Wine, bought int) (Window, bool) {
 	if !found {
 		return Window{}, false
 	}
-	return Window{YearRange: decant.YearRange{From: base + r.from, Until: base + r.until}, Basis: basis}, true
+	return Window{YearRange: cellar.YearRange{From: base + r.from, Until: base + r.until}, Basis: basis}, true
 }
 
-func pick(w *decant.Wine, vintage bool) (rule, string, bool) {
+func pick(w *cellar.Wine, vintage bool) (rule, string, bool) {
 	// Styles first: they dominate ageing more than grape does.
 	switch w.Style {
-	case decant.StyleSparkling:
+	case cellar.StyleSparkling:
 		if vintage {
 			return rule{3, 15}, "style: vintage sparkling", true
 		}
 		return rule{0, 3}, "style: non-vintage sparkling", true
-	case decant.StyleFortified:
+	case cellar.StyleFortified:
 		if vintage && strings.Contains(strings.ToLower(w.Name), "vintage port") {
 			return rule{10, 40}, "style: vintage port", true
 		}
 		return rule{0, 10}, "style: fortified", true
-	case decant.StyleDessert:
+	case cellar.StyleDessert:
 		return rule{3, 25}, "style: dessert", true
 	}
-	if w.Colour == decant.ColourRose {
+	if w.Colour == cellar.ColourRose {
 		return rule{0, 2}, "colour: rosé", true
 	}
 	if len(w.Varietals) > 0 {
@@ -110,11 +110,11 @@ func pick(w *decant.Wine, vintage bool) (rule, string, bool) {
 		}
 	}
 	switch w.Colour {
-	case decant.ColourRed:
+	case cellar.ColourRed:
 		return rule{1, 6}, "colour: red", true
-	case decant.ColourWhite:
+	case cellar.ColourWhite:
 		return rule{0, 4}, "colour: white", true
-	case decant.ColourOrange:
+	case cellar.ColourOrange:
 		return rule{0, 5}, "colour: orange", true
 	}
 	return rule{}, "", false
@@ -122,13 +122,13 @@ func pick(w *decant.Wine, vintage bool) (rule, string, bool) {
 
 // Readiness reports a wine's readiness in year from its own windows when it
 // has them, or from an estimate. estimated says which was used.
-func Readiness(w *decant.Wine, bought, year int) (r decant.Readiness, estimated bool, basis string) {
-	if r := w.Readiness(year); r != decant.ReadinessUnknown {
+func Readiness(w *cellar.Wine, bought, year int) (r cellar.Readiness, estimated bool, basis string) {
+	if r := w.Readiness(year); r != cellar.ReadinessUnknown {
 		return r, false, ""
 	}
 	est, ok := For(w, bought)
 	if !ok {
-		return decant.ReadinessUnknown, false, ""
+		return cellar.ReadinessUnknown, false, ""
 	}
-	return decant.ReadinessIn(&est.YearRange, nil, year), true, est.Basis
+	return cellar.ReadinessIn(&est.YearRange, nil, year), true, est.Basis
 }

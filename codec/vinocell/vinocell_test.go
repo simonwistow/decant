@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 	"github.com/simonwistow/decant/codec/internal/tabular"
 	"github.com/simonwistow/decant/internal/codectest"
@@ -13,7 +13,7 @@ import (
 
 var all = []string{"export-wines.csv", "export-bottles-stored.csv", "export-bottles-gone.csv", "export-ratings.csv"}
 
-func decode(t *testing.T, names ...string) (*decant.Cellar, *codec.Report) {
+func decode(t *testing.T, names ...string) (*cellar.Cellar, *codec.Report) {
 	t.Helper()
 	c, rep, err := Codec{}.Decode(codectest.Files(t, "testdata", names...))
 	if err != nil {
@@ -22,7 +22,7 @@ func decode(t *testing.T, names ...string) (*decant.Cellar, *codec.Report) {
 	return c, rep
 }
 
-func wineNamed(c *decant.Cellar, name string) *decant.Wine {
+func wineNamed(c *cellar.Cellar, name string) *cellar.Wine {
 	for _, w := range c.Wines() {
 		if w.Name == name {
 			return w
@@ -49,17 +49,17 @@ func TestDecodeDetails(t *testing.T) {
 		t.Error("New wine placeholder not reported")
 	}
 	champ := wineNamed(c, "Maison Fictive")
-	if champ == nil || champ.Vintage != decant.NonVintage || champ.Style != decant.StyleSparkling || champ.Colour != decant.ColourWhite {
+	if champ == nil || champ.Vintage != cellar.NonVintage || champ.Style != cellar.StyleSparkling || champ.Colour != cellar.ColourWhite {
 		t.Fatalf("champagne = %+v", champ)
 	}
 	if champ.Extras["vinocell:Sweetness"] != "Brut" || champ.Extras["vinocell:Subcategory"] != "Champagne" {
 		t.Errorf("extras = %v", champ.Extras)
 	}
 	s := wineNamed(c, "Grand Vin, Sauternes")
-	if s.Style != decant.StyleDessert || s.ABV != 13.5 || s.Origin.Appellation != "Sauternes" || s.Notes != "A treat" || s.ExternalIDs["upc"] != "3760000000001" {
+	if s.Style != cellar.StyleDessert || s.ABV != 13.5 || s.Origin.Appellation != "Sauternes" || s.Notes != "A treat" || s.ExternalIDs["upc"] != "3760000000001" {
 		t.Errorf("sauternes = %+v", s)
 	}
-	if *s.DrinkWindow != (decant.YearRange{From: 2020, Until: 2050}) || *s.PeakWindow != (decant.YearRange{From: 2030, Until: 2045}) {
+	if *s.DrinkWindow != (cellar.YearRange{From: 2020, Until: 2050}) || *s.PeakWindow != (cellar.YearRange{From: 2030, Until: 2045}) {
 		t.Errorf("windows %v %v", s.DrinkWindow, s.PeakWindow)
 	}
 	if s.Extras["vinocell:Favorite"] != "Yes" || s.Extras["vinocell:Opening time"] != "1h30min" {
@@ -71,24 +71,24 @@ func TestDecodeDetails(t *testing.T) {
 	if p := wineNamed(c, "Reserve"); p.Origin.Country != "United States" || p.MarketValue.String() != "32.50 USD" {
 		t.Errorf("pinot = %+v", p)
 	}
-	reasons := map[decant.RemovalReason]int{}
+	reasons := map[cellar.RemovalReason]int{}
 	for _, b := range c.Bottles() {
 		if b.Removal != nil {
 			reasons[b.Removal.Reason]++
-			if b.Removal.Reason == decant.RemovalGifted && b.Removal.Recipient != "Sam" {
+			if b.Removal.Reason == cellar.RemovalGifted && b.Removal.Recipient != "Sam" {
 				t.Errorf("recipient %q", b.Removal.Recipient)
 			}
-			if b.Removal.Reason == decant.RemovalDrunk && (b.Removal.Date.String() != "2026-11-20" || b.Removal.Note != "New Year") {
+			if b.Removal.Reason == cellar.RemovalDrunk && (b.Removal.Date.String() != "2026-11-20" || b.Removal.Note != "New Year") {
 				t.Errorf("drunk = %+v", b.Removal)
 			}
 		}
-		if b.SizeML == decant.Magnum {
+		if b.SizeML == cellar.Magnum {
 			if strings.Join(b.Location.Path, "/") != "Cellar/Top" || b.Purchase.Source != "Wine Shop" || b.Purchase.Price.String() != "90.00 USD" || b.AddedOn.String() != "2025-03-02" {
 				t.Errorf("magnum = %+v %+v", b.Location, b.Purchase)
 			}
 		}
 	}
-	if reasons[decant.RemovalDrunk] != 1 || reasons[decant.RemovalGifted] != 1 || reasons[""] != 1 {
+	if reasons[cellar.RemovalDrunk] != 1 || reasons[cellar.RemovalGifted] != 1 || reasons[""] != 1 {
 		t.Errorf("reasons = %v (Removed is an unspecified reason)", reasons)
 	}
 }
@@ -135,14 +135,14 @@ func TestEncodeGolden(t *testing.T) {
 // TestEncodeVocabulary checks every closed column holds only the values
 // VinoCell's import instructions allow, for every colour and style.
 func TestEncodeVocabulary(t *testing.T) {
-	c := decant.New()
-	p, _ := c.AddProducer(decant.Producer{Name: "P"})
-	colours := []decant.Colour{"", decant.ColourRed, decant.ColourWhite, decant.ColourRose, decant.ColourOrange}
-	styles := []decant.Style{"", decant.StyleStill, decant.StyleSparkling, decant.StyleFortified, decant.StyleDessert, decant.StyleSake, decant.StyleSpirit, decant.StyleOther}
+	c := cellar.New()
+	p, _ := c.AddProducer(cellar.Producer{Name: "P"})
+	colours := []cellar.Colour{"", cellar.ColourRed, cellar.ColourWhite, cellar.ColourRose, cellar.ColourOrange}
+	styles := []cellar.Style{"", cellar.StyleStill, cellar.StyleSparkling, cellar.StyleFortified, cellar.StyleDessert, cellar.StyleSake, cellar.StyleSpirit, cellar.StyleOther}
 	for _, col := range colours {
 		for _, st := range styles {
-			c.AddWine(decant.Wine{ProducerID: p.ID, Name: fmt.Sprintf("%s %s", col, st) + " x", Colour: col, Style: st,
-				Origin: decant.Origin{Country: "United States", Appellation: "Porto"}})
+			c.AddWine(cellar.Wine{ProducerID: p.ID, Name: fmt.Sprintf("%s %s", col, st) + " x", Colour: col, Style: st,
+				Origin: cellar.Origin{Country: "United States", Appellation: "Porto"}})
 		}
 	}
 	files, _, err := Codec{}.Encode(c)
@@ -176,9 +176,9 @@ func TestEncodeVocabulary(t *testing.T) {
 }
 
 func TestEncodeSplitsLargeCellars(t *testing.T) {
-	c := decant.New()
+	c := cellar.New()
 	for i := range MaxRows + 1 {
-		c.AddWine(decant.Wine{Name: fmt.Sprintf("Wine %d", i)})
+		c.AddWine(cellar.Wine{Name: fmt.Sprintf("Wine %d", i)})
 	}
 	files, rep, err := Codec{}.Encode(c)
 	if err != nil {

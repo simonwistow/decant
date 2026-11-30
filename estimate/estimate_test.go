@@ -3,32 +3,32 @@ package estimate
 import (
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 func TestFor(t *testing.T) {
 	cases := []struct {
 		name   string
-		w      decant.Wine
+		w      cellar.Wine
 		bought int
-		want   decant.YearRange
+		want   cellar.YearRange
 		basis  string
 		ok     bool
 	}{
-		{"barolo by appellation", decant.Wine{Vintage: 2015, Colour: decant.ColourRed, Origin: decant.Origin{Appellation: "Barolo DOCG"}}, 0,
-			decant.YearRange{From: 2021, Until: 2040}, "appellation: barolo", true},
-		{"grape beats colour", decant.Wine{Vintage: 2020, Colour: decant.ColourWhite, Varietals: []decant.Varietal{{Grape: "Riesling"}}}, 0,
-			decant.YearRange{From: 2022, Until: 2035}, "grape: riesling", true},
-		{"NV sparkling uses purchase year", decant.Wine{Vintage: decant.NonVintage, Style: decant.StyleSparkling}, 2024,
-			decant.YearRange{From: 2024, Until: 2027}, "style: non-vintage sparkling", true},
-		{"NV with no purchase year", decant.Wine{Vintage: decant.NonVintage, Style: decant.StyleSparkling}, 0, decant.YearRange{}, "", false},
-		{"rosé", decant.Wine{Vintage: 2025, Colour: decant.ColourRose, Varietals: []decant.Varietal{{Grape: "Pinot Noir"}}}, 0,
-			decant.YearRange{From: 2025, Until: 2027}, "colour: rosé", true},
-		{"vintage port", decant.Wine{Vintage: 2011, Style: decant.StyleFortified, Name: "Vintage Port"}, 0,
-			decant.YearRange{From: 2021, Until: 2051}, "style: vintage port", true},
-		{"unknown grape falls back to colour", decant.Wine{Vintage: 2019, Colour: decant.ColourRed, Varietals: []decant.Varietal{{Grape: "Kadarka"}}}, 0,
-			decant.YearRange{From: 2020, Until: 2025}, "colour: red", true},
-		{"nothing to go on", decant.Wine{Vintage: 2019}, 0, decant.YearRange{}, "", false},
+		{"barolo by appellation", cellar.Wine{Vintage: 2015, Colour: cellar.ColourRed, Origin: cellar.Origin{Appellation: "Barolo DOCG"}}, 0,
+			cellar.YearRange{From: 2021, Until: 2040}, "appellation: barolo", true},
+		{"grape beats colour", cellar.Wine{Vintage: 2020, Colour: cellar.ColourWhite, Varietals: []cellar.Varietal{{Grape: "Riesling"}}}, 0,
+			cellar.YearRange{From: 2022, Until: 2035}, "grape: riesling", true},
+		{"NV sparkling uses purchase year", cellar.Wine{Vintage: cellar.NonVintage, Style: cellar.StyleSparkling}, 2024,
+			cellar.YearRange{From: 2024, Until: 2027}, "style: non-vintage sparkling", true},
+		{"NV with no purchase year", cellar.Wine{Vintage: cellar.NonVintage, Style: cellar.StyleSparkling}, 0, cellar.YearRange{}, "", false},
+		{"rosé", cellar.Wine{Vintage: 2025, Colour: cellar.ColourRose, Varietals: []cellar.Varietal{{Grape: "Pinot Noir"}}}, 0,
+			cellar.YearRange{From: 2025, Until: 2027}, "colour: rosé", true},
+		{"vintage port", cellar.Wine{Vintage: 2011, Style: cellar.StyleFortified, Name: "Vintage Port"}, 0,
+			cellar.YearRange{From: 2021, Until: 2051}, "style: vintage port", true},
+		{"unknown grape falls back to colour", cellar.Wine{Vintage: 2019, Colour: cellar.ColourRed, Varietals: []cellar.Varietal{{Grape: "Kadarka"}}}, 0,
+			cellar.YearRange{From: 2020, Until: 2025}, "colour: red", true},
+		{"nothing to go on", cellar.Wine{Vintage: 2019}, 0, cellar.YearRange{}, "", false},
 	}
 	for _, c := range cases {
 		got, ok := For(&c.w, c.bought)
@@ -39,15 +39,15 @@ func TestFor(t *testing.T) {
 }
 
 func TestReadinessPrefersOwnWindow(t *testing.T) {
-	w := decant.Wine{Vintage: 2015, Colour: decant.ColourRed, DrinkWindow: &decant.YearRange{From: 2030, Until: 2040}}
-	if r, est, _ := Readiness(&w, 0, 2026); r != decant.Hold || est {
+	w := cellar.Wine{Vintage: 2015, Colour: cellar.ColourRed, DrinkWindow: &cellar.YearRange{From: 2030, Until: 2040}}
+	if r, est, _ := Readiness(&w, 0, 2026); r != cellar.Hold || est {
 		t.Errorf("own window: %s %v", r, est)
 	}
 	w.DrinkWindow = nil
-	if r, est, basis := Readiness(&w, 0, 2026); r != decant.PastPrime || !est || basis != "colour: red" {
+	if r, est, basis := Readiness(&w, 0, 2026); r != cellar.PastPrime || !est || basis != "colour: red" {
 		t.Errorf("estimate: %s %v %s", r, est, basis)
 	}
-	if r, _, _ := Readiness(&decant.Wine{}, 0, 2026); r != decant.ReadinessUnknown {
+	if r, _, _ := Readiness(&cellar.Wine{}, 0, 2026); r != cellar.ReadinessUnknown {
 		t.Errorf("no basis: %s", r)
 	}
 }

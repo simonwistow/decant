@@ -8,12 +8,12 @@ package build
 import (
 	"fmt"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 // Builder accumulates producers, wines and bottles.
 type Builder struct {
-	c          *decant.Cellar
+	c          *cellar.Cellar
 	producers  map[string]string // folded name -> ID
 	wines      map[string]string // caller's key -> ID
 	folded     map[string]string // name -> Fold(name): exports repeat the same names on every row
@@ -22,19 +22,19 @@ type Builder struct {
 
 // New returns an empty Builder.
 func New() *Builder {
-	return &Builder{c: decant.New(), producers: map[string]string{}, wines: map[string]string{}, folded: map[string]string{}}
+	return &Builder{c: cellar.New(), producers: map[string]string{}, wines: map[string]string{}, folded: map[string]string{}}
 }
 
 // Cellar returns the cellar built so far.
-func (b *Builder) Cellar() *decant.Cellar { return b.c }
+func (b *Builder) Cellar() *cellar.Cellar { return b.c }
 
-// Fold is [decant.FoldName].
-func Fold(s string) string { return decant.FoldName(s) }
+// Fold is [cellar.FoldName].
+func Fold(s string) string { return cellar.FoldName(s) }
 
 // Producer returns the ID of the producer with p's name, adding it if new.
 // Empty fields of an existing producer are filled from p. An empty name
 // returns "".
-func (b *Builder) Producer(p decant.Producer) (string, error) {
+func (b *Builder) Producer(p cellar.Producer) (string, error) {
 	key := b.fold(p.Name)
 	if key == "" {
 		return "", nil
@@ -69,13 +69,13 @@ func (b *Builder) fold(s string) string {
 
 // WineKey is [WineKey] with folded names remembered, for use while
 // building.
-func (b *Builder) WineKey(producer, name string, v decant.Vintage) string {
+func (b *Builder) WineKey(producer, name string, v cellar.Vintage) string {
 	return b.fold(producer) + "\x00" + b.fold(name) + "\x00" + v.String()
 }
 
 // WineKey is the usual identity of a wine in an app export: producer, name
 // and vintage, folded.
-func WineKey(producer, name string, v decant.Vintage) string {
+func WineKey(producer, name string, v cellar.Vintage) string {
 	return Fold(producer) + "\x00" + Fold(name) + "\x00" + v.String()
 }
 
@@ -83,7 +83,7 @@ func WineKey(producer, name string, v decant.Vintage) string {
 // is new. For an existing wine, empty fields are filled from w and
 // conflicting values are left alone; conflict, if non-nil, is called with
 // the field name for each disagreement.
-func (b *Builder) Wine(key string, w decant.Wine, conflict func(field string)) (string, error) {
+func (b *Builder) Wine(key string, w cellar.Wine, conflict func(field string)) (string, error) {
 	if id, ok := b.wines[key]; ok {
 		Fill(b.c.Wine(id), &w, conflict)
 		return id, nil
@@ -101,8 +101,8 @@ func (b *Builder) Wine(key string, w decant.Wine, conflict func(field string)) (
 func (b *Builder) LookupWine(key string) string { return b.wines[key] }
 
 // Bottles adds n copies of bt.
-func (b *Builder) Bottles(bt decant.Bottle, n int) ([]*decant.Bottle, error) {
-	out := make([]*decant.Bottle, 0, n)
+func (b *Builder) Bottles(bt cellar.Bottle, n int) ([]*cellar.Bottle, error) {
+	out := make([]*cellar.Bottle, 0, n)
 	for range n {
 		b.nb++
 		bt.ID = fmt.Sprintf("b%04d", b.nb)
@@ -117,7 +117,7 @@ func (b *Builder) Bottles(bt decant.Bottle, n int) ([]*decant.Bottle, error) {
 
 // Fill copies src's fields into dst's empty ones. conflict, if non-nil, is
 // called for each field where both are set and differ.
-func Fill(dst, src *decant.Wine, conflict func(field string)) {
+func Fill(dst, src *cellar.Wine, conflict func(field string)) {
 	str := func(name string, d *string, s string) {
 		if *d == "" {
 			*d = s
@@ -181,7 +181,7 @@ func merge(dst, src map[string]string) map[string]string {
 
 // hasRating reports whether rs already holds r, so that a rating repeated on
 // every row of an export is kept once.
-func hasRating(rs []decant.Rating, r decant.Rating) bool {
+func hasRating(rs []cellar.Rating, r cellar.Rating) bool {
 	for _, x := range rs {
 		if x.Source == r.Source && x.Score == r.Score && x.Max == r.Max && x.Label == r.Label && x.Note == r.Note {
 			return true

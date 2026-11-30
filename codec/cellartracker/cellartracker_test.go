@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 	"github.com/simonwistow/decant/internal/codectest"
 )
 
-func decode(t *testing.T, names ...string) (*decant.Cellar, *codec.Report) {
+func decode(t *testing.T, names ...string) (*cellar.Cellar, *codec.Report) {
 	t.Helper()
 	c, rep, err := Codec{}.Decode(codectest.Files(t, "testdata", names...))
 	if err != nil {
@@ -18,7 +18,7 @@ func decode(t *testing.T, names ...string) (*decant.Cellar, *codec.Report) {
 	return c, rep
 }
 
-func wineByCT(c *decant.Cellar, id string) *decant.Wine {
+func wineByCT(c *cellar.Cellar, id string) *cellar.Wine {
 	for _, w := range c.Wines() {
 		if w.ExternalIDs["cellartracker"] == id {
 			return w
@@ -48,7 +48,7 @@ func TestDecodeDetails(t *testing.T) {
 	if w.MarketValue == nil || w.MarketValue.String() != "120.00 USD" {
 		t.Errorf("valuation from the list = %v", w.MarketValue)
 	}
-	scores := map[string]decant.Rating{}
+	scores := map[string]cellar.Rating{}
 	for _, r := range w.Ratings {
 		scores[r.Source] = r
 	}
@@ -56,7 +56,7 @@ func TestDecodeDetails(t *testing.T) {
 		t.Errorf("ratings = %+v", w.Ratings)
 	}
 	nv := wineByCT(c, "900002")
-	if nv.Vintage != decant.NonVintage || nv.Colour != decant.ColourWhite || nv.Style != decant.StyleSparkling || nv.Origin.Subregion != "" {
+	if nv.Vintage != cellar.NonVintage || nv.Colour != cellar.ColourWhite || nv.Style != cellar.StyleSparkling || nv.Origin.Subregion != "" {
 		t.Errorf("NV wine = %v %v %v %+v", nv.Vintage, nv.Colour, nv.Style, nv.Origin)
 	}
 	rosato := wineByCT(c, "900003")
@@ -82,14 +82,14 @@ func TestDecodeDetails(t *testing.T) {
 			}
 		case "0100000003":
 			r := b.Removal
-			if r == nil || r.Reason != decant.RemovalDrunk || r.Date.String() != "2026-11-28" || r.Note != "Birthday" {
+			if r == nil || r.Reason != cellar.RemovalDrunk || r.Date.String() != "2026-11-28" || r.Note != "Birthday" {
 				t.Errorf("removal = %+v", r)
 			}
 			if b.Extras["cellartracker:ConsumptionType"] != "Drank from my cellar" {
 				t.Errorf("raw consumption type not kept: %v", b.Extras)
 			}
 		case "0100000004":
-			if b.Removal.Reason != decant.RemovalSold || b.Removal.Revenue.String() != "40.00 USD" {
+			if b.Removal.Reason != cellar.RemovalSold || b.Removal.Revenue.String() != "40.00 USD" {
 				t.Errorf("sale = %+v", b.Removal)
 			}
 		case "0100000005":
@@ -150,7 +150,7 @@ func TestEncodeThenDecode(t *testing.T) {
 		}
 	}
 	for _, b := range back.Bottles() {
-		if b.Removal != nil && b.Removal.Reason == decant.RemovalSold && b.Removal.Revenue.String() != "40.00 USD" {
+		if b.Removal != nil && b.Removal.Reason == cellar.RemovalSold && b.Removal.Revenue.String() != "40.00 USD" {
 			t.Errorf("sale revenue lost: %+v", b.Removal)
 		}
 	}
@@ -170,7 +170,7 @@ func TestTypes(t *testing.T) {
 			t.Errorf("%s -> %s", in, back)
 		}
 	}
-	if c, s := parseType("", "White", "Sparkling"); c != decant.ColourWhite || s != decant.StyleSparkling {
+	if c, s := parseType("", "White", "Sparkling"); c != cellar.ColourWhite || s != cellar.StyleSparkling {
 		t.Errorf("Color/Category fallback = %s %s", c, s)
 	}
 }
@@ -194,14 +194,14 @@ func TestRealExports(t *testing.T) {
 
 func TestHundredPointScale(t *testing.T) {
 	cases := []struct {
-		r    decant.Rating
+		r    cellar.Rating
 		want string
 		ok   bool
 	}{
-		{decant.Rating{Score: 4.5, Max: 5}, "90", true},
-		{decant.Rating{Score: 17, Max: 20}, "85", true},
-		{decant.Rating{Score: 93}, "93", true},
-		{decant.Rating{Label: "Loved"}, "", false},
+		{cellar.Rating{Score: 4.5, Max: 5}, "90", true},
+		{cellar.Rating{Score: 17, Max: 20}, "85", true},
+		{cellar.Rating{Score: 93}, "93", true},
+		{cellar.Rating{Label: "Loved"}, "", false},
 	}
 	for _, c := range cases {
 		got, ok := hundred(c.r)
@@ -214,11 +214,11 @@ func TestHundredPointScale(t *testing.T) {
 // A consumption type CellarTracker wrote is written back unchanged while
 // the reason still matches it, and replaced once the reason has changed.
 func TestConsumptionTypeRoundTrip(t *testing.T) {
-	c := decant.New()
-	w, _ := c.AddWine(decant.Wine{Name: "W", Vintage: 2020})
+	c := cellar.New()
+	w, _ := c.AddWine(cellar.Wine{Name: "W", Vintage: 2020})
 	raw := map[string]string{"cellartracker:ConsumptionType": "Drank away from home"}
-	c.AddBottle(decant.Bottle{WineID: w.ID, Removal: &decant.Removal{Reason: decant.RemovalDrunk}, Extras: raw})
-	c.AddBottle(decant.Bottle{WineID: w.ID, Removal: &decant.Removal{Reason: decant.RemovalGifted}, Extras: raw})
+	c.AddBottle(cellar.Bottle{WineID: w.ID, Removal: &cellar.Removal{Reason: cellar.RemovalDrunk}, Extras: raw})
+	c.AddBottle(cellar.Bottle{WineID: w.ID, Removal: &cellar.Removal{Reason: cellar.RemovalGifted}, Extras: raw})
 	files, _, err := Codec{}.Encode(c)
 	if err != nil {
 		t.Fatal(err)

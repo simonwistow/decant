@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/store"
 	"github.com/simonwistow/decant/store/file"
 	"github.com/simonwistow/decant/store/storetest"
@@ -39,8 +39,8 @@ func TestAtomicWriteLeavesNoTempFiles(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "cellar.json")
 	s, _ := store.Open(path)
-	c := decant.New()
-	c.AddWine(decant.Wine{Name: "X"})
+	c := cellar.New()
+	c.AddWine(cellar.Wine{Name: "X"})
 	for range 3 {
 		if err := s.Save(context.Background(), c); err != nil {
 			t.Fatal(err)
@@ -110,7 +110,7 @@ func TestClosed(t *testing.T) {
 	if _, err := s.Load(context.Background()); err == nil {
 		t.Error("Load after Close")
 	}
-	if err := s.Save(context.Background(), decant.New()); err == nil {
+	if err := s.Save(context.Background(), cellar.New()); err == nil {
 		t.Error("Save after Close")
 	}
 }

@@ -1,4 +1,4 @@
-package decant
+package cellar
 
 // Colour is a wine's colour. Apps disagree about how to name wine types, so
 // colour and [Style] are kept separate: InVintory's "rose_sparkling" is

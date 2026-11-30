@@ -4,15 +4,15 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 type fake struct{ name string }
 
 func (f fake) Name() string                                 { return f.name }
 func (fake) Detect([]File) []Match                          { return nil }
-func (fake) Decode([]File) (*decant.Cellar, *Report, error) { return nil, nil, nil }
-func (fake) Encode(*decant.Cellar) ([]File, *Report, error) { return nil, nil, nil }
+func (fake) Decode([]File) (*cellar.Cellar, *Report, error) { return nil, nil, nil }
+func (fake) Encode(*cellar.Cellar) ([]File, *Report, error) { return nil, nil, nil }
 
 func TestRegistry(t *testing.T) {
 	Register(fake{"zz-test"})

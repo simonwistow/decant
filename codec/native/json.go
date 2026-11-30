@@ -11,7 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 )
 
@@ -61,7 +61,7 @@ func (JSON) Detect(files []codec.File) []codec.Match {
 }
 
 // Decode implements [codec.Codec]. It expects exactly one file.
-func (JSON) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
+func (JSON) Decode(files []codec.File) (*cellar.Cellar, *codec.Report, error) {
 	if len(files) != 1 {
 		return nil, nil, fmt.Errorf("native json: want 1 file, got %d", len(files))
 	}
@@ -73,7 +73,7 @@ func (JSON) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
 }
 
 // Encode implements [codec.Codec]. The single file is named "cellar.json".
-func (JSON) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
+func (JSON) Encode(c *cellar.Cellar) ([]codec.File, *codec.Report, error) {
 	data, err := EncodeJSON(c)
 	if err != nil {
 		return nil, nil, err
@@ -82,7 +82,7 @@ func (JSON) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
 }
 
 // EncodeJSON returns c as an indented native JSON document.
-func EncodeJSON(c *decant.Cellar) ([]byte, error) {
+func EncodeJSON(c *cellar.Cellar) ([]byte, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func EncodeJSON(c *decant.Cellar) ([]byte, error) {
 }
 
 // DecodeJSON parses a native JSON document.
-func DecodeJSON(data []byte) (*decant.Cellar, error) {
+func DecodeJSON(data []byte) (*cellar.Cellar, error) {
 	var e envelope
 	dec := json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(data, utf8BOM)))
 	dec.DisallowUnknownFields()
@@ -114,7 +114,7 @@ func DecodeJSON(data []byte) (*decant.Cellar, error) {
 	if e.Version < 1 || e.Version > JSONVersion {
 		return nil, fmt.Errorf("native json: unsupported version %d (this build reads up to %d)", e.Version, JSONVersion)
 	}
-	c := decant.New()
+	c := cellar.New()
 	if len(e.Cellar) > 0 {
 		if err := c.UnmarshalJSON(e.Cellar); err != nil {
 			return nil, fmt.Errorf("native json: %w", err)

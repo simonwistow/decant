@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/text/encoding/unicode"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec/native"
 )
 
@@ -129,10 +129,10 @@ func TestScriptAndPolicy(t *testing.T) {
 // A cellar too big for one VinoCell file comes back as several files and
 // a zip of them all, offered first.
 func TestZipOfSplitOutput(t *testing.T) {
-	c := decant.New()
+	c := cellar.New()
 	for i := range 501 {
-		w, _ := c.AddWine(decant.Wine{Name: fmt.Sprintf("Wine %d", i), Vintage: 2020})
-		c.AddBottle(decant.Bottle{WineID: w.ID})
+		w, _ := c.AddWine(cellar.Wine{Name: fmt.Sprintf("Wine %d", i), Vintage: 2020})
+		c.AddBottle(cellar.Bottle{WineID: w.ID})
 	}
 	data, err := native.EncodeJSON(c)
 	if err != nil {

@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 	"github.com/simonwistow/decant/internal/codectest"
 )
 
 var all = []string{"by-bottle.csv", "by-label.csv", "past-by-bottle.csv", "past-by-label.csv"}
 
-func decode(t *testing.T, names ...string) (*decant.Cellar, *codec.Report) {
+func decode(t *testing.T, names ...string) (*cellar.Cellar, *codec.Report) {
 	t.Helper()
 	c, rep, err := Codec{}.Decode(codectest.Files(t, "testdata", names...))
 	if err != nil {
@@ -32,7 +32,7 @@ func TestDecodeDetails(t *testing.T) {
 	if n, in := len(c.Bottles()), len(c.InCellar()); n != 7 || in != 4 {
 		t.Fatalf("bottles %d, in cellar %d; want 7, 4", n, in)
 	}
-	var riesling, cremant *decant.Wine
+	var riesling, cremant *cellar.Wine
 	for _, w := range c.Wines() {
 		switch w.Name {
 		case "Riesling Grand Cru":
@@ -50,7 +50,7 @@ func TestDecodeDetails(t *testing.T) {
 	if riesling.MarketValue == nil || riesling.MarketValue.String() != "55.00 USD" {
 		t.Errorf("market value %v", riesling.MarketValue)
 	}
-	if cremant.Vintage != decant.NonVintage || cremant.Colour != decant.ColourRose || cremant.Style != decant.StyleSparkling {
+	if cremant.Vintage != cellar.NonVintage || cremant.Colour != cellar.ColourRose || cremant.Style != cellar.StyleSparkling {
 		t.Errorf("crémant = %v %v %v", cremant.Vintage, cremant.Colour, cremant.Style)
 	}
 	if cremant.MarketValue != nil {
@@ -70,7 +70,7 @@ func TestDecodeDetails(t *testing.T) {
 				t.Errorf("path %v", b.Location.Path)
 			}
 		case "100003":
-			if b.SizeML != 1500 || strings.Join(b.Location.Path, "/") != "Tall Fridge/Rack A" || *b.Location.Grid != (decant.Grid{Row: 2, Column: 3, Depth: 1}) {
+			if b.SizeML != 1500 || strings.Join(b.Location.Path, "/") != "Tall Fridge/Rack A" || *b.Location.Grid != (cellar.Grid{Row: 2, Column: 3, Depth: 1}) {
 				t.Errorf("magnum bottle = %d %v %+v", b.SizeML, b.Location.Path, b.Location.Grid)
 			}
 			if b.Notes != "Bought for\na party" || strings.Join(b.Tags, "|") != "party|fizz" {
@@ -81,18 +81,18 @@ func TestDecodeDetails(t *testing.T) {
 			}
 		case "000111":
 			r := b.Removal
-			if r == nil || r.Reason != decant.RemovalDrunk || r.Date.String() != "2026-11-22" || !strings.HasPrefix(r.Note, "With friends") {
+			if r == nil || r.Reason != cellar.RemovalDrunk || r.Date.String() != "2026-11-22" || !strings.HasPrefix(r.Note, "With friends") {
 				t.Errorf("removal = %+v", r)
 			}
 			if len(b.Tastings) != 1 || b.Tastings[0].Rating.Label != "Loved" || b.Tastings[0].Rating.Note != "Would buy again" || b.Tastings[0].Note != "Lime, petrol" {
 				t.Errorf("tasting = %+v", b.Tastings)
 			}
 		case "000112":
-			if b.Removal.Reason != decant.RemovalGifted {
+			if b.Removal.Reason != cellar.RemovalGifted {
 				t.Errorf("reason %q", b.Removal.Reason)
 			}
 		case "000113":
-			if b.Removal.Reason != decant.RemovalOther || !strings.Contains(b.Removal.Note, "Poured down the sink") {
+			if b.Removal.Reason != cellar.RemovalOther || !strings.Contains(b.Removal.Note, "Poured down the sink") {
 				t.Errorf("unknown reason not kept: %+v", b.Removal)
 			}
 		}
@@ -125,7 +125,7 @@ func TestEncodeGolden(t *testing.T) {
 	Now = func() time.Time { return time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC) }
 	defer func() { Now = time.Now }()
 	c, _ := decode(t, all...)
-	c.AddBottle(decant.Bottle{WineID: c.Bottles()[0].WineID, Removal: &decant.Removal{}}) // removed, no date
+	c.AddBottle(cellar.Bottle{WineID: c.Bottles()[0].WineID, Removal: &cellar.Removal{}}) // removed, no date
 	files, rep, err := Codec{}.Encode(c)
 	if err != nil {
 		t.Fatal(err)
@@ -161,7 +161,7 @@ func TestEncodeThenDecode(t *testing.T) {
 	for _, b := range back.Bottles() {
 		if b.Location.Grid != nil {
 			grids++
-			if *b.Location.Grid != (decant.Grid{Row: 2, Column: 3, Depth: 1}) || strings.Join(b.Location.Path, "/") != "Tall Fridge/Rack A" {
+			if *b.Location.Grid != (cellar.Grid{Row: 2, Column: 3, Depth: 1}) || strings.Join(b.Location.Path, "/") != "Tall Fridge/Rack A" {
 				t.Errorf("grid round trip: %v %+v", b.Location.Path, b.Location.Grid)
 			}
 		}
@@ -180,7 +180,7 @@ func TestTypeMapping(t *testing.T) {
 			t.Errorf("%s -> %v/%v -> %q -> %v/%v", s, c, st, back, c2, st2)
 		}
 	}
-	if c, s := parseType("sparkling"); c != decant.ColourWhite || s != decant.StyleSparkling {
+	if c, s := parseType("sparkling"); c != cellar.ColourWhite || s != cellar.StyleSparkling {
 		t.Errorf("sparkling = %v %v", c, s)
 	}
 }
@@ -202,7 +202,7 @@ func TestRealExports(t *testing.T) {
 	}
 	nv := 0
 	for _, b := range c.InCellar() {
-		if c.Wine(b.WineID).Vintage == decant.NonVintage {
+		if c.Wine(b.WineID).Vintage == cellar.NonVintage {
 			nv++
 		}
 	}

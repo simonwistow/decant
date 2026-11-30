@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 )
 
@@ -36,9 +36,9 @@ func (CSV) Name() string { return "csv" }
 
 // row is the entities one CSV line describes. Any may be nil.
 type row struct {
-	p *decant.Producer
-	w *decant.Wine
-	b *decant.Bottle
+	p *cellar.Producer
+	w *cellar.Wine
+	b *cellar.Bottle
 }
 
 type entity int
@@ -72,11 +72,11 @@ var columns = []column{
 	{"wine_id", wineCol, func(r row) (string, error) { return r.w.ID, nil }, func(r row, s string) error { r.w.ID = s; return nil }},
 	{"wine_name", wineCol, func(r row) (string, error) { return r.w.Name, nil }, func(r row, s string) error { r.w.Name = s; return nil }},
 	{"vintage", wineCol, func(r row) (string, error) { return r.w.Vintage.String(), nil }, func(r row, s string) (err error) {
-		r.w.Vintage, err = decant.ParseVintage(s)
+		r.w.Vintage, err = cellar.ParseVintage(s)
 		return err
 	}},
-	{"colour", wineCol, func(r row) (string, error) { return string(r.w.Colour), nil }, func(r row, s string) error { r.w.Colour = decant.Colour(s); return nil }},
-	{"style", wineCol, func(r row) (string, error) { return string(r.w.Style), nil }, func(r row, s string) error { r.w.Style = decant.Style(s); return nil }},
+	{"colour", wineCol, func(r row) (string, error) { return string(r.w.Colour), nil }, func(r row, s string) error { r.w.Colour = cellar.Colour(s); return nil }},
+	{"style", wineCol, func(r row) (string, error) { return string(r.w.Style), nil }, func(r row, s string) error { r.w.Style = cellar.Style(s); return nil }},
 	{"varietals", wineCol, func(r row) (string, error) { return formatVarietals(r.w.Varietals), nil }, func(r row, s string) (err error) {
 		r.w.Varietals, err = parseVarietals(s)
 		return err
@@ -138,7 +138,7 @@ var columns = []column{
 	}},
 	{"removal_date", bottleCol, func(r row) (string, error) { return dateCell(removal(r.b).Date), nil }, func(r row, s string) error { return setDate(&ensureRemoval(r.b).Date, s) }},
 	{"removal_reason", bottleCol, func(r row) (string, error) { return string(removal(r.b).Reason), nil }, func(r row, s string) error {
-		ensureRemoval(r.b).Reason = decant.RemovalReason(s)
+		ensureRemoval(r.b).Reason = cellar.RemovalReason(s)
 		return nil
 	}},
 	{"recipient", bottleCol, func(r row) (string, error) { return removal(r.b).Recipient, nil }, func(r row, s string) error { ensureRemoval(r.b).Recipient = s; return nil }},
@@ -183,7 +183,7 @@ func (CSV) Detect(files []codec.File) []codec.Match {
 }
 
 // Encode implements [codec.Codec]. The single file is named "cellar.csv".
-func (CSV) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
+func (CSV) Encode(c *cellar.Cellar) ([]codec.File, *codec.Report, error) {
 	data, err := EncodeCSV(c)
 	if err != nil {
 		return nil, nil, err
@@ -192,7 +192,7 @@ func (CSV) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
 }
 
 // EncodeCSV returns c as a native CSV document.
-func EncodeCSV(c *decant.Cellar) ([]byte, error) {
+func EncodeCSV(c *cellar.Cellar) ([]byte, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
@@ -247,7 +247,7 @@ func EncodeCSV(c *decant.Cellar) ([]byte, error) {
 }
 
 // Decode implements [codec.Codec]. It expects exactly one file.
-func (CSV) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
+func (CSV) Decode(files []codec.File) (*cellar.Cellar, *codec.Report, error) {
 	if len(files) != 1 {
 		return nil, nil, fmt.Errorf("native csv: want 1 file, got %d", len(files))
 	}
@@ -262,7 +262,7 @@ func (CSV) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
 // DecodeCSV parses a native CSV document. Inconsistencies that don't stop
 // the import, such as a wine described differently on two rows, are
 // returned as warnings.
-func DecodeCSV(data []byte) (*decant.Cellar, []codec.Warning, error) {
+func DecodeCSV(data []byte) (*cellar.Cellar, []codec.Warning, error) {
 	rep := &codec.Report{}
 	c, err := decodeCSV("", data, rep)
 	if err != nil {
@@ -271,7 +271,7 @@ func DecodeCSV(data []byte) (*decant.Cellar, []codec.Warning, error) {
 	return c, rep.Warnings, nil
 }
 
-func decodeCSV(name string, data []byte, rep *codec.Report) (*decant.Cellar, error) {
+func decodeCSV(name string, data []byte, rep *codec.Report) (*cellar.Cellar, error) {
 	fail := func(line int, format string, args ...any) error {
 		prefix := "native csv"
 		if name != "" {
@@ -318,9 +318,9 @@ func decodeCSV(name string, data []byte, rep *codec.Report) (*decant.Cellar, err
 	// that a wine's producer exists before the wine is added whatever the
 	// row order.
 	var producers, wines, bottles []string
-	pByID := map[string]*decant.Producer{}
-	wByID := map[string]*decant.Wine{}
-	bByID := map[string]*decant.Bottle{}
+	pByID := map[string]*cellar.Producer{}
+	wByID := map[string]*cellar.Wine{}
+	bByID := map[string]*cellar.Bottle{}
 	first := map[string]string{} // entity ID -> its encoded columns on first sight, to spot conflicts
 
 	for line := 2; ; line++ {
@@ -342,13 +342,13 @@ func decodeCSV(name string, data []byte, rep *codec.Report) (*decant.Cellar, err
 		}
 		var cur row
 		if cell("producer_id") != "" {
-			cur.p = &decant.Producer{}
+			cur.p = &cellar.Producer{}
 		}
 		if cell("wine_id") != "" {
-			cur.w = &decant.Wine{}
+			cur.w = &cellar.Wine{}
 		}
 		if cell("bottle_id") != "" {
-			cur.b = &decant.Bottle{}
+			cur.b = &cellar.Bottle{}
 		}
 		if cur.b != nil && cur.w == nil {
 			return nil, fail(line, "bottle %q has no wine_id", cell("bottle_id"))
@@ -405,7 +405,7 @@ func decodeCSV(name string, data []byte, rep *codec.Report) (*decant.Cellar, err
 		}
 	}
 
-	c := decant.New()
+	c := cellar.New()
 	for _, id := range producers {
 		if _, err := c.AddProducer(*pByID[id]); err != nil {
 			return nil, fail(0, "%v", err)
@@ -432,10 +432,10 @@ func idColumn(e entity) string {
 // represents "not recorded". A CSV row can't tell the two apart.
 func normalise(r row) {
 	if b := r.b; b != nil {
-		if b.Purchase != nil && *b.Purchase == (decant.Purchase{}) {
+		if b.Purchase != nil && *b.Purchase == (cellar.Purchase{}) {
 			b.Purchase = nil
 		}
-		if g := b.Location.Grid; g != nil && *g == (decant.Grid{}) {
+		if g := b.Location.Grid; g != nil && *g == (cellar.Grid{}) {
 			b.Location.Grid = nil
 		}
 	}
@@ -460,7 +460,7 @@ func formatFloat(f float64) string {
 	return strconv.FormatFloat(f, 'f', -1, 64)
 }
 
-func rangeEnd(r *decant.YearRange, from bool) string {
+func rangeEnd(r *cellar.YearRange, from bool) string {
 	if r == nil {
 		return ""
 	}
@@ -474,13 +474,13 @@ func rangeEnd(r *decant.YearRange, from bool) string {
 	return strconv.Itoa(v)
 }
 
-func setRangeEnd(r **decant.YearRange, from bool, s string) error {
+func setRangeEnd(r **cellar.YearRange, from bool, s string) error {
 	n, err := strconv.Atoi(s)
 	if err != nil {
 		return err
 	}
 	if *r == nil {
-		*r = &decant.YearRange{}
+		*r = &cellar.YearRange{}
 	}
 	if from {
 		(*r).From = n
@@ -490,14 +490,14 @@ func setRangeEnd(r **decant.YearRange, from bool, s string) error {
 	return nil
 }
 
-func moneyAmount(m *decant.Money) string {
+func moneyAmount(m *cellar.Money) string {
 	if m == nil {
 		return ""
 	}
 	return m.Amount()
 }
 
-func moneyCurrency(m *decant.Money) string {
+func moneyCurrency(m *cellar.Money) string {
 	if m == nil {
 		return ""
 	}
@@ -507,12 +507,12 @@ func moneyCurrency(m *decant.Money) string {
 // setMoneyAmount and setMoneyCurrency can arrive in either order; the amount
 // is reparsed once the currency is known, because the currency decides how
 // many decimal places it has.
-func setMoneyAmount(m **decant.Money, s string) error {
+func setMoneyAmount(m **cellar.Money, s string) error {
 	cur := ""
 	if *m != nil {
 		cur = (*m).Currency
 	}
-	v, err := decant.ParseMoney(s, cur)
+	v, err := cellar.ParseMoney(s, cur)
 	if err != nil {
 		return err
 	}
@@ -520,11 +520,11 @@ func setMoneyAmount(m **decant.Money, s string) error {
 	return nil
 }
 
-func setMoneyCurrency(m **decant.Money, s string) error {
+func setMoneyCurrency(m **cellar.Money, s string) error {
 	if *m == nil {
 		return fmt.Errorf("currency %q without an amount", s)
 	}
-	v, err := decant.ParseMoney((*m).Amount(), s)
+	v, err := cellar.ParseMoney((*m).Amount(), s)
 	if err != nil {
 		return err
 	}
@@ -532,15 +532,15 @@ func setMoneyCurrency(m **decant.Money, s string) error {
 	return nil
 }
 
-func dateCell(d *decant.Date) string {
+func dateCell(d *cellar.Date) string {
 	if d == nil {
 		return ""
 	}
 	return d.String()
 }
 
-func setDate(d **decant.Date, s string) error {
-	v, err := decant.ParseDate(s)
+func setDate(d **cellar.Date, s string) error {
+	v, err := cellar.ParseDate(s)
 	if err != nil {
 		return err
 	}
@@ -549,39 +549,39 @@ func setDate(d **decant.Date, s string) error {
 }
 
 var (
-	noPurchase decant.Purchase
-	noRemoval  decant.Removal
+	noPurchase cellar.Purchase
+	noRemoval  cellar.Removal
 )
 
-func purchase(b *decant.Bottle) *decant.Purchase {
+func purchase(b *cellar.Bottle) *cellar.Purchase {
 	if b.Purchase == nil {
 		return &noPurchase
 	}
 	return b.Purchase
 }
 
-func ensurePurchase(b *decant.Bottle) *decant.Purchase {
+func ensurePurchase(b *cellar.Bottle) *cellar.Purchase {
 	if b.Purchase == nil {
-		b.Purchase = &decant.Purchase{}
+		b.Purchase = &cellar.Purchase{}
 	}
 	return b.Purchase
 }
 
-func removal(b *decant.Bottle) *decant.Removal {
+func removal(b *cellar.Bottle) *cellar.Removal {
 	if b.Removal == nil {
 		return &noRemoval
 	}
 	return b.Removal
 }
 
-func ensureRemoval(b *decant.Bottle) *decant.Removal {
+func ensureRemoval(b *cellar.Bottle) *cellar.Removal {
 	if b.Removal == nil {
-		b.Removal = &decant.Removal{}
+		b.Removal = &cellar.Removal{}
 	}
 	return b.Removal
 }
 
-func gridPart(b *decant.Bottle, i int) string {
+func gridPart(b *cellar.Bottle, i int) string {
 	g := b.Location.Grid
 	if g == nil {
 		return ""
@@ -593,13 +593,13 @@ func gridPart(b *decant.Bottle, i int) string {
 	return strconv.Itoa(v)
 }
 
-func setGridPart(b *decant.Bottle, i int, s string) error {
+func setGridPart(b *cellar.Bottle, i int, s string) error {
 	n, err := strconv.Atoi(s)
 	if err != nil {
 		return err
 	}
 	if b.Location.Grid == nil {
-		b.Location.Grid = &decant.Grid{}
+		b.Location.Grid = &cellar.Grid{}
 	}
 	switch i {
 	case 0:
@@ -644,7 +644,7 @@ func splitList(s string) []string {
 	return append(out, cur.String())
 }
 
-func formatVarietals(vs []decant.Varietal) string {
+func formatVarietals(vs []cellar.Varietal) string {
 	items := make([]string, len(vs))
 	for i, v := range vs {
 		items[i] = v.Grape
@@ -655,10 +655,10 @@ func formatVarietals(vs []decant.Varietal) string {
 	return joinList(items)
 }
 
-func parseVarietals(s string) ([]decant.Varietal, error) {
-	var out []decant.Varietal
+func parseVarietals(s string) ([]cellar.Varietal, error) {
+	var out []cellar.Varietal
 	for _, item := range splitList(s) {
-		v := decant.Varietal{Grape: strings.TrimSpace(item)}
+		v := cellar.Varietal{Grape: strings.TrimSpace(item)}
 		if strings.HasSuffix(v.Grape, "%)") {
 			if open := strings.LastIndex(v.Grape, " ("); open >= 0 {
 				pct, err := strconv.ParseFloat(v.Grape[open+2:len(v.Grape)-2], 64)

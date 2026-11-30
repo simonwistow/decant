@@ -24,16 +24,16 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 // Store loads and saves one cellar.
 type Store interface {
 	// Load returns the stored cellar. A store that doesn't exist yet loads
 	// as an empty cellar.
-	Load(ctx context.Context) (*decant.Cellar, error)
+	Load(ctx context.Context) (*cellar.Cellar, error)
 	// Save replaces the stored cellar with c, atomically.
-	Save(ctx context.Context, c *decant.Cellar) error
+	Save(ctx context.Context, c *cellar.Cellar) error
 	// Close releases any resources. The store can't be used afterwards.
 	Close() error
 }

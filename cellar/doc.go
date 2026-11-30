@@ -1,4 +1,4 @@
-// Package decant models a personal wine collection.
+// Package cellar models a personal wine collection.
 //
 // The model has three entities:
 //
@@ -18,4 +18,4 @@
 // mistakes.
 //
 // A Cellar is not safe for concurrent use.
-package decant
+package cellar

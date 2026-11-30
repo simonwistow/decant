@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/store"
 
 	_ "modernc.org/sqlite" // registers the "sqlite" database/sql driver
@@ -148,14 +148,14 @@ func (s *Store) migrate(ctx context.Context) error {
 func (s *Store) DB() *sql.DB { return s.db }
 
 // Load implements [store.Store].
-func (s *Store) Load(ctx context.Context) (*decant.Cellar, error) {
+func (s *Store) Load(ctx context.Context) (*cellar.Cellar, error) {
 	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback()
 
-	c := decant.New()
+	c := cellar.New()
 	for _, table := range []string{"producers", "wines", "bottles"} {
 		rows, err := tx.QueryContext(ctx, "SELECT data FROM "+table+" ORDER BY seq")
 		if err != nil {
@@ -182,7 +182,7 @@ func (s *Store) Load(ctx context.Context) (*decant.Cellar, error) {
 	return c, nil
 }
 
-func add(c *decant.Cellar, table, data string) error {
+func add(c *cellar.Cellar, table, data string) error {
 	strict := func(v any) error {
 		dec := json.NewDecoder(strings.NewReader(data))
 		dec.DisallowUnknownFields()
@@ -190,21 +190,21 @@ func add(c *decant.Cellar, table, data string) error {
 	}
 	switch table {
 	case "producers":
-		var p decant.Producer
+		var p cellar.Producer
 		if err := strict(&p); err != nil {
 			return err
 		}
 		_, err := c.AddProducer(p)
 		return err
 	case "wines":
-		var w decant.Wine
+		var w cellar.Wine
 		if err := strict(&w); err != nil {
 			return err
 		}
 		_, err := c.AddWine(w)
 		return err
 	default:
-		var b decant.Bottle
+		var b cellar.Bottle
 		if err := strict(&b); err != nil {
 			return err
 		}
@@ -217,7 +217,7 @@ func add(c *decant.Cellar, table, data string) error {
 }
 
 // Save implements [store.Store].
-func (s *Store) Save(ctx context.Context, c *decant.Cellar) error {
+func (s *Store) Save(ctx context.Context, c *cellar.Cellar) error {
 	if err := c.Validate(); err != nil {
 		return err
 	}

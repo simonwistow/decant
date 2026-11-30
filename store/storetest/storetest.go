@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/internal/testcellar"
 	"github.com/simonwistow/decant/store"
 )
@@ -87,8 +87,8 @@ func Run(t *testing.T, opts Options, open func(t *testing.T) (first, reopen func
 		if err := s.Save(ctx, testcellar.Full()); err != nil {
 			t.Fatal(err)
 		}
-		small := decant.New()
-		small.AddWine(decant.Wine{ID: "w", Name: "Only"})
+		small := cellar.New()
+		small.AddWine(cellar.Wine{ID: "w", Name: "Only"})
 		if err := s.Save(ctx, small); err != nil {
 			t.Fatal(err)
 		}

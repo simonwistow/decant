@@ -28,7 +28,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 	_ "github.com/simonwistow/decant/codec/all"
 	"github.com/simonwistow/decant/enrich/lwin"
@@ -140,7 +140,7 @@ func (a *app) flags(name, synopsis string) *flag.FlagSet {
 }
 
 // withCellar loads the cellar, runs fn, and saves if fn reports a change.
-func (a *app) withCellar(fn func(c *decant.Cellar) (changed bool, err error)) error {
+func (a *app) withCellar(fn func(c *cellar.Cellar) (changed bool, err error)) error {
 	s, err := store.Open(a.cellarPath)
 	if err != nil {
 		return err
@@ -159,7 +159,7 @@ func (a *app) withCellar(fn func(c *decant.Cellar) (changed bool, err error)) er
 }
 
 // resolve finds an entity by exact ID or unique ID prefix.
-func resolve(c *decant.Cellar, id string) (any, error) {
+func resolve(c *cellar.Cellar, id string) (any, error) {
 	if b := c.Bottle(id); b != nil {
 		return b, nil
 	}
@@ -198,7 +198,7 @@ func resolve(c *decant.Cellar, id string) (any, error) {
 	return nil, fmt.Errorf("%q matches several IDs: %s", id, strings.Join(ids, ", "))
 }
 
-func label(c *decant.Cellar, w *decant.Wine) string {
+func label(c *cellar.Cellar, w *cellar.Wine) string {
 	parts := []string{}
 	if p := c.Producer(w.ProducerID); p != nil {
 		parts = append(parts, p.Name)
@@ -241,26 +241,26 @@ func (a *app) add(args []string) error {
 	if *n < 1 {
 		return usageErr("-n must be at least 1")
 	}
-	v, err := decant.ParseVintage(*vintage)
+	v, err := cellar.ParseVintage(*vintage)
 	if err != nil {
 		return usageErr("%v", err)
 	}
-	ml, err := decant.ParseSize(*size)
+	ml, err := cellar.ParseSize(*size)
 	if err != nil {
 		return usageErr("%v", err)
 	}
-	var purchase *decant.Purchase
+	var purchase *cellar.Purchase
 	if *price != "" || *bought != "" || *from != "" {
-		purchase = &decant.Purchase{Source: *from}
+		purchase = &cellar.Purchase{Source: *from}
 		if *price != "" {
-			m, err := decant.ParseMoney(*price, *currency)
+			m, err := cellar.ParseMoney(*price, *currency)
 			if err != nil {
 				return usageErr("%v", err)
 			}
 			purchase.Price = &m
 		}
 		if *bought != "" {
-			d, err := decant.ParseDate(*bought)
+			d, err := cellar.ParseDate(*bought)
 			if err != nil {
 				return usageErr("%v", err)
 			}
@@ -273,47 +273,47 @@ func (a *app) add(args []string) error {
 			path = append(path, part)
 		}
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		pid := ""
 		if strings.TrimSpace(*producer) != "" {
 			for _, p := range c.Producers() {
-				if decant.FoldName(p.Name) == decant.FoldName(*producer) {
+				if cellar.FoldName(p.Name) == cellar.FoldName(*producer) {
 					pid = p.ID
 				}
 			}
 			if pid == "" {
-				p, err := c.AddProducer(decant.Producer{Name: strings.TrimSpace(*producer), Country: *country})
+				p, err := c.AddProducer(cellar.Producer{Name: strings.TrimSpace(*producer), Country: *country})
 				if err != nil {
 					return false, err
 				}
 				pid = p.ID
 			}
 		}
-		var wine *decant.Wine
+		var wine *cellar.Wine
 		for _, w := range c.Wines() {
-			if w.ProducerID == pid && decant.FoldName(w.Name) == decant.FoldName(*name) && w.Vintage == v {
+			if w.ProducerID == pid && cellar.FoldName(w.Name) == cellar.FoldName(*name) && w.Vintage == v {
 				wine = w
 			}
 		}
 		if wine == nil {
-			var vs []decant.Varietal
+			var vs []cellar.Varietal
 			for _, g := range strings.Split(*grapes, ",") {
 				if g = strings.TrimSpace(g); g != "" {
-					vs = append(vs, decant.Varietal{Grape: g})
+					vs = append(vs, cellar.Varietal{Grape: g})
 				}
 			}
-			wine, err = c.AddWine(decant.Wine{
+			wine, err = c.AddWine(cellar.Wine{
 				ProducerID: pid, Name: strings.TrimSpace(*name), Vintage: v,
-				Colour: decant.Colour(*colour), Style: decant.Style(*style), Varietals: vs,
-				Origin: decant.Origin{Country: *country, Region: *region, Appellation: *appellation},
+				Colour: cellar.Colour(*colour), Style: cellar.Style(*style), Varietals: vs,
+				Origin: cellar.Origin{Country: *country, Region: *region, Appellation: *appellation},
 			})
 			if err != nil {
 				return false, err
 			}
 		}
-		today := decant.DateOf(now())
-		bottles, err := c.AddBottles(decant.Bottle{
-			WineID: wine.ID, SizeML: ml, Location: decant.Location{Path: path},
+		today := cellar.DateOf(now())
+		bottles, err := c.AddBottles(cellar.Bottle{
+			WineID: wine.ID, SizeML: ml, Location: cellar.Location{Path: path},
 			Purchase: purchase, Notes: *notes, AddedOn: &today,
 		}, *n)
 		if err != nil {
@@ -335,7 +335,7 @@ func (a *app) list(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		tw := tabwriter.NewWriter(a.out, 0, 4, 2, ' ', 0)
 		defer tw.Flush()
 		if *bottles {
@@ -404,7 +404,7 @@ func (a *app) show(args []string) error {
 	if fs.NArg() != 1 {
 		return usageErr("give one ID")
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		e, err := resolve(c, fs.Arg(0))
 		if err != nil {
 			return false, err
@@ -430,27 +430,27 @@ func (a *app) remove(args []string) error {
 	if (*wineID == "") == (fs.NArg() == 0) {
 		return usageErr("name bottle IDs, or use -wine")
 	}
-	r := decant.Removal{Reason: decant.RemovalReason(*reason), Note: *note, Recipient: *to}
+	r := cellar.Removal{Reason: cellar.RemovalReason(*reason), Note: *note, Recipient: *to}
 	switch *date {
 	case "none":
 	case "":
-		d := decant.DateOf(now())
+		d := cellar.DateOf(now())
 		r.Date = &d
 	default:
-		d, err := decant.ParseDate(*date)
+		d, err := cellar.ParseDate(*date)
 		if err != nil {
 			return usageErr("%v", err)
 		}
 		r.Date = &d
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
-		var targets []*decant.Bottle
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
+		var targets []*cellar.Bottle
 		if *wineID != "" {
 			e, err := resolve(c, *wineID)
 			if err != nil {
 				return false, err
 			}
-			w, ok := e.(*decant.Wine)
+			w, ok := e.(*cellar.Wine)
 			if !ok {
 				return false, fmt.Errorf("%s is not a wine", *wineID)
 			}
@@ -468,7 +468,7 @@ func (a *app) remove(args []string) error {
 			if err != nil {
 				return false, err
 			}
-			b, ok := e.(*decant.Bottle)
+			b, ok := e.(*cellar.Bottle)
 			if !ok {
 				return false, fmt.Errorf("%s is not a bottle; use -wine to remove bottles of a wine", id)
 			}
@@ -493,13 +493,13 @@ func (a *app) restore(args []string) error {
 	if fs.NArg() == 0 {
 		return usageErr("name the bottles to restore")
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		for _, id := range fs.Args() {
 			e, err := resolve(c, id)
 			if err != nil {
 				return false, err
 			}
-			b, ok := e.(*decant.Bottle)
+			b, ok := e.(*cellar.Bottle)
 			if !ok {
 				return false, fmt.Errorf("%s is not a bottle", id)
 			}
@@ -520,20 +520,20 @@ func (a *app) delete(args []string) error {
 	if fs.NArg() == 0 {
 		return usageErr("name what to delete")
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		for _, id := range fs.Args() {
 			e, err := resolve(c, id)
 			if err != nil {
 				return false, err
 			}
 			switch v := e.(type) {
-			case *decant.Bottle:
+			case *cellar.Bottle:
 				err = c.DeleteBottle(v.ID)
 				id = v.ID
-			case *decant.Wine:
+			case *cellar.Wine:
 				err = c.DeleteWine(v.ID)
 				id = v.ID
-			case *decant.Producer:
+			case *cellar.Producer:
 				err = c.DeleteProducer(v.ID)
 				id = v.ID
 			}
@@ -560,7 +560,7 @@ func readFiles(paths []string) ([]codec.File, error) {
 
 // decodeFiles reads app exports, using format if given and autodetection
 // otherwise, and prints the decoder's warnings.
-func (a *app) decodeFiles(format string, paths []string) (*decant.Cellar, codec.Codec, error) {
+func (a *app) decodeFiles(format string, paths []string) (*cellar.Cellar, codec.Codec, error) {
 	files, err := readFiles(paths)
 	if err != nil {
 		return nil, nil, err
@@ -614,7 +614,7 @@ func (a *app) importCmd(args []string) error {
 	if err != nil {
 		return err
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		empty := len(c.Producers())+len(c.Wines())+len(c.Bottles()) == 0
 		switch {
 		case *replace || empty:
@@ -678,7 +678,7 @@ func (a *app) export(args []string) error {
 	if err != nil {
 		return err
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		files, rep, err := cd.Encode(c)
 		if err != nil {
 			return false, err
@@ -757,7 +757,7 @@ func (a *app) formats(args []string) error {
 }
 
 // readinessOrder is the order drink lists statuses in: most urgent first.
-var readinessOrder = []decant.Readiness{decant.PastPrime, decant.DrinkSoon, decant.Peak, decant.Ready, decant.Hold, decant.ReadinessUnknown}
+var readinessOrder = []cellar.Readiness{cellar.PastPrime, cellar.DrinkSoon, cellar.Peak, cellar.Ready, cellar.Hold, cellar.ReadinessUnknown}
 
 func (a *app) drink(args []string) error {
 	fs := a.flags("drink", "[-year YEAR] [-status LIST]")
@@ -766,21 +766,21 @@ func (a *app) drink(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	want := map[decant.Readiness]bool{}
+	want := map[cellar.Readiness]bool{}
 	for _, s := range strings.Split(*only, ",") {
 		if s = strings.TrimSpace(s); s != "" {
-			want[decant.Readiness(s)] = true
+			want[cellar.Readiness(s)] = true
 		}
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		type line struct {
-			w         *decant.Wine
+			w         *cellar.Wine
 			n         int
-			r         decant.Readiness
+			r         cellar.Readiness
 			estimated bool
 			basis     string
 		}
-		groups := map[decant.Readiness][]line{}
+		groups := map[cellar.Readiness][]line{}
 		for _, w := range c.Wines() {
 			n, bought := 0, 0
 			for _, b := range c.BottlesOf(w.ID) {
@@ -788,7 +788,7 @@ func (a *app) drink(args []string) error {
 					continue
 				}
 				n++
-				var d *decant.Date
+				var d *cellar.Date
 				if b.Purchase != nil && b.Purchase.Date != nil {
 					d = b.Purchase.Date
 				} else if b.AddedOn != nil {
@@ -844,7 +844,7 @@ func (a *app) verticals(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		vs := c.Verticals(!*all)
 		if len(vs) == 0 {
 			fmt.Fprintln(a.out, "No verticals: no wine is held in more than one vintage.")
@@ -879,7 +879,7 @@ func (a *app) enrich(args []string) error {
 	if err != nil {
 		return err
 	}
-	return a.withCellar(func(c *decant.Cellar) (bool, error) {
+	return a.withCellar(func(c *cellar.Cellar) (bool, error) {
 		ps := db.Propose(c)
 		for _, p := range ps {
 			fmt.Fprintf(a.out, "%s  %s\n    = %s (score %.2f)\n    %s\n", p.WineID, label(c, c.Wine(p.WineID)), p.Match.DisplayName, p.Match.Score, strings.Join(p.Changes, "; "))

@@ -1,8 +1,8 @@
 # Design (draft)
 
 Status: draft, 2026-11-27. It is based on the research in `docs/research/`.
-The data model and add/remove (step 4) are implemented in the root package
-`decant`. Where the code and this document differ, the code wins and this
+The data model and add/remove (step 4) are implemented in package
+`cellar`. Where the code and this document differ, the code wins and this
 document should be updated.
 
 ## Core split: Codec vs Store

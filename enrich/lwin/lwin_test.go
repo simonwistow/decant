@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/internal/codectest"
 	"github.com/simonwistow/decant/internal/xlsx/xlsxtest"
 )
@@ -31,36 +31,36 @@ var records = []Record{
 	{LWIN: "1000011", Producer: "Porto Velho", Wine: "Fine Tawny Port", Country: "Portugal", Region: "Douro", Type: "Fortified Wine", SubType: "Port"},
 }
 
-func wine(name string, v decant.Vintage, country string, c decant.Colour) *decant.Wine {
-	return &decant.Wine{Name: name, Vintage: v, Colour: c, Origin: decant.Origin{Country: country}}
+func wine(name string, v cellar.Vintage, country string, c cellar.Colour) *cellar.Wine {
+	return &cellar.Wine{Name: name, Vintage: v, Colour: c, Origin: cellar.Origin{Country: country}}
 }
 
 func TestMatch(t *testing.T) {
 	db := New(records)
 	cases := []struct {
 		producer string
-		w        *decant.Wine
+		w        *cellar.Wine
 		want     string // "" = no match
 	}{
 		// Matches.
-		{"Domaine Exemple", wine("Riesling", 2018, "France", decant.ColourWhite), "1000001"},
-		{"Coastal Ridge Winery", wine("Bobcat Ridge Vineyard Pinot Noir", 2019, "United States", decant.ColourRed), "1000004"},
+		{"Domaine Exemple", wine("Riesling", 2018, "France", cellar.ColourWhite), "1000001"},
+		{"Coastal Ridge Winery", wine("Bobcat Ridge Vineyard Pinot Noir", 2019, "United States", cellar.ColourRed), "1000004"},
 		{"Mario Rossi", wine("Rossi Vigna Santa Chiara Barbera d’Alba", 2018, "Italy", ""), "1000009"},
 		{"Château Fictif", wine("Pomerol", 2019, "", ""), "1000010"},
-		{"Porto Velho", wine("Fine Tawny Porto", decant.NonVintage, "", ""), "1000011"},
+		{"Porto Velho", wine("Fine Tawny Porto", cellar.NonVintage, "", ""), "1000011"},
 		// Single-vineyard or named cuvée must not match the generic wine.
-		{"Coastal Ridge", wine("Heron Creek Pinot Noir", 2016, "United States", decant.ColourRed), ""},
-		{"Coastal Ridge", wine("The Captain Pinot Noir", 2016, "United States", decant.ColourRed), ""},
+		{"Coastal Ridge", wine("Heron Creek Pinot Noir", 2016, "United States", cellar.ColourRed), ""},
+		{"Coastal Ridge", wine("The Captain Pinot Noir", 2016, "United States", cellar.ColourRed), ""},
 		// A different appellation's wine with the same cuvée word.
-		{"Bollicine", wine("Il Frizzante", decant.NonVintage, "Italy", ""), ""},
+		{"Bollicine", wine("Il Frizzante", cellar.NonVintage, "Italy", ""), ""},
 		// A shared word in the producer name, on another continent.
 		{"Harbour Grove", wine("Pinot Grigio", 2017, "United States", ""), ""},
 		// A shared word in the producer name, too little agreement.
 		{"River Bend Crossing", wine("Riesling", 2013, "United States", ""), ""},
 		// LWIN names a blend; ours names a grape.
-		{"Granite Hill", wine("Cellar Selection Pinot Noir", 2018, "United States", decant.ColourRed), ""},
+		{"Granite Hill", wine("Cellar Selection Pinot Noir", 2018, "United States", cellar.ColourRed), ""},
 		// Wrong colour.
-		{"Domaine Exemple", wine("Riesling", 2018, "France", decant.ColourRed), ""},
+		{"Domaine Exemple", wine("Riesling", 2018, "France", cellar.ColourRed), ""},
 		// Vintage before the wine existed.
 		{"Chateau Fictif", wine("Pomerol", 1990, "France", ""), ""},
 		// Two records fit equally well: too ambiguous to pick one.
@@ -93,11 +93,11 @@ func describe(cs []Candidate) string {
 
 func TestProposeAndApply(t *testing.T) {
 	db := New(records)
-	c := decant.New()
-	p, _ := c.AddProducer(decant.Producer{Name: "Domaine Exemple"})
-	w, _ := c.AddWine(decant.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: 2018})
-	nv, _ := c.AddWine(decant.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: decant.NonVintage})
-	done, _ := c.AddWine(decant.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: 2019, ExternalIDs: map[string]string{"lwin": "9999999"}})
+	c := cellar.New()
+	p, _ := c.AddProducer(cellar.Producer{Name: "Domaine Exemple"})
+	w, _ := c.AddWine(cellar.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: 2018})
+	nv, _ := c.AddWine(cellar.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: cellar.NonVintage})
+	done, _ := c.AddWine(cellar.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: 2019, ExternalIDs: map[string]string{"lwin": "9999999"}})
 	before := codectest.JSON(t, c)
 
 	ps := db.Propose(c)
@@ -116,16 +116,16 @@ func TestProposeAndApply(t *testing.T) {
 	if err := Apply(c, ps); err != nil {
 		t.Fatal(err)
 	}
-	if got := c.Wine(w.ID); got.ExternalIDs["lwin"] != "10000012018" || got.Origin.Region != "Alsace" || got.Colour != decant.ColourWhite {
+	if got := c.Wine(w.ID); got.ExternalIDs["lwin"] != "10000012018" || got.Origin.Region != "Alsace" || got.Colour != cellar.ColourWhite {
 		t.Errorf("applied = %+v", got)
 	}
 	if c.Wine(nv.ID).ExternalIDs["lwin"] != "1000001" || c.Wine(done.ID).ExternalIDs["lwin"] != "9999999" {
 		t.Error("NV or pre-existing LWIN wrong")
 	}
 	// Apply doesn't overwrite values the wine already had.
-	c2 := decant.New()
-	p2, _ := c2.AddProducer(decant.Producer{Name: "Domaine Exemple"})
-	w2, _ := c2.AddWine(decant.Wine{ProducerID: p2.ID, Name: "Riesling", Vintage: 2018, Origin: decant.Origin{Region: "Elsass"}})
+	c2 := cellar.New()
+	p2, _ := c2.AddProducer(cellar.Producer{Name: "Domaine Exemple"})
+	w2, _ := c2.AddWine(cellar.Wine{ProducerID: p2.ID, Name: "Riesling", Vintage: 2018, Origin: cellar.Origin{Region: "Elsass"}})
 	Apply(c2, db.Propose(c2))
 	if c2.Wine(w2.ID).Origin.Region != "Elsass" {
 		t.Error("existing region overwritten")

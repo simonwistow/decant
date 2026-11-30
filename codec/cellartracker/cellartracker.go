@@ -30,7 +30,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 	"github.com/simonwistow/decant/codec/internal/build"
 	"github.com/simonwistow/decant/codec/internal/tabular"
@@ -95,7 +95,7 @@ func (Codec) Detect(files []codec.File) []codec.Match {
 }
 
 // Decode implements [codec.Codec].
-func (Codec) Decode(files []codec.File) (*decant.Cellar, *codec.Report, error) {
+func (Codec) Decode(files []codec.File) (*cellar.Cellar, *codec.Report, error) {
 	if len(files) == 0 {
 		return nil, nil, fmt.Errorf("cellartracker: no files")
 	}
@@ -153,14 +153,14 @@ func warner(r *tabular.Row, rep *codec.Report, field string) func(string, ...any
 	return func(format string, args ...any) { r.Warnf(rep, field, format, args...) }
 }
 
-func parseVintage(r *tabular.Row, rep *codec.Report, s string) decant.Vintage {
+func parseVintage(r *tabular.Row, rep *codec.Report, s string) cellar.Vintage {
 	switch s {
 	case nvSentinel:
-		return decant.NonVintage
+		return cellar.NonVintage
 	case unknownSentinel, "":
-		return decant.UnknownVintage
+		return cellar.UnknownVintage
 	}
-	v, err := decant.ParseVintage(s)
+	v, err := cellar.ParseVintage(s)
 	if err != nil {
 		r.Warnf(rep, "Vintage", "%v; treated as unknown", err)
 	}
@@ -169,7 +169,7 @@ func parseVintage(r *tabular.Row, rep *codec.Report, s string) decant.Vintage {
 
 // parseType reads "White - Sparkling" from Type, falling back to the
 // separate Color and Category columns.
-func parseType(typ, color, category string) (decant.Colour, decant.Style) {
+func parseType(typ, color, category string) (cellar.Colour, cellar.Style) {
 	colourPart, stylePart, _ := strings.Cut(typ, " - ")
 	if colourPart == "" {
 		colourPart = color
@@ -177,38 +177,38 @@ func parseType(typ, color, category string) (decant.Colour, decant.Style) {
 	if stylePart == "" {
 		stylePart = category
 	}
-	var c decant.Colour
+	var c cellar.Colour
 	switch strings.ToLower(strings.TrimSpace(colourPart)) {
 	case "red":
-		c = decant.ColourRed
+		c = cellar.ColourRed
 	case "white":
-		c = decant.ColourWhite
+		c = cellar.ColourWhite
 	case "rosé", "rose":
-		c = decant.ColourRose
+		c = cellar.ColourRose
 	case "orange", "amber":
-		c = decant.ColourOrange
+		c = cellar.ColourOrange
 	}
-	var s decant.Style
+	var s cellar.Style
 	switch k := strings.ToLower(stylePart); {
 	case strings.Contains(k, "sparkling"):
-		s = decant.StyleSparkling
+		s = cellar.StyleSparkling
 	case strings.Contains(k, "fortified"):
-		s = decant.StyleFortified
+		s = cellar.StyleFortified
 	case strings.Contains(k, "sweet"), strings.Contains(k, "dessert"):
-		s = decant.StyleDessert
+		s = cellar.StyleDessert
 	case strings.Contains(k, "spirit"):
-		s = decant.StyleSpirit
+		s = cellar.StyleSpirit
 	case strings.Contains(k, "sake"):
-		s = decant.StyleSake
+		s = cellar.StyleSake
 	case k == "dry", k == "" && c != "":
-		s = decant.StyleStill
+		s = cellar.StyleStill
 	}
 	return c, s
 }
 
-func formatType(c decant.Colour, s decant.Style) string {
-	colour := map[decant.Colour]string{decant.ColourRed: "Red", decant.ColourWhite: "White", decant.ColourRose: "Rosé", decant.ColourOrange: "Orange"}[c]
-	style := map[decant.Style]string{decant.StyleSparkling: "Sparkling", decant.StyleFortified: "Fortified", decant.StyleDessert: "Sweet/Dessert"}[s]
+func formatType(c cellar.Colour, s cellar.Style) string {
+	colour := map[cellar.Colour]string{cellar.ColourRed: "Red", cellar.ColourWhite: "White", cellar.ColourRose: "Rosé", cellar.ColourOrange: "Orange"}[c]
+	style := map[cellar.Style]string{cellar.StyleSparkling: "Sparkling", cellar.StyleFortified: "Fortified", cellar.StyleDessert: "Sweet/Dessert"}[s]
 	switch {
 	case colour != "" && style != "":
 		return colour + " - " + style
@@ -225,16 +225,16 @@ func consumeYear(s string) int {
 	return vocab.Year(s)
 }
 
-func parseScore(source, s string) (decant.Rating, bool) {
+func parseScore(source, s string) (cellar.Rating, bool) {
 	s = strings.TrimSpace(s)
 	if s == "" || s == "0" {
-		return decant.Rating{}, false
+		return cellar.Rating{}, false
 	}
 	max := critics[source]
 	if max == 0 {
 		max = 100
 	}
-	r := decant.Rating{Source: source, Max: max}
+	r := cellar.Rating{Source: source, Max: max}
 	// Ranges such as "92-94" (barrel scores) keep their text as the label.
 	if f, err := strconv.ParseFloat(strings.TrimSuffix(s, "+"), 64); err == nil {
 		r.Score = f
@@ -249,7 +249,7 @@ func (d *decoder) wine(r *tabular.Row) (string, error) {
 	producerName := r.GetHTML("Producer")
 	full := r.GetHTML("Wine")
 	v := parseVintage(r, d.rep, r.Get("Vintage"))
-	pid, err := d.b.Producer(decant.Producer{Name: producerName, SortName: r.GetHTML("SortProducer")})
+	pid, err := d.b.Producer(cellar.Producer{Name: producerName, SortName: r.GetHTML("SortProducer")})
 	if err != nil {
 		return "", err
 	}
@@ -259,13 +259,13 @@ func (d *decoder) wine(r *tabular.Row) (string, error) {
 		region = "" // CellarTracker repeats the country when there's no region
 	}
 	colour, style := parseType(r.Get("Type"), r.Get("Color"), r.Get("Category"))
-	w := decant.Wine{
+	w := cellar.Wine{
 		ProducerID: pid,
 		Name:       vocab.StripProducer(full, producerName),
 		Vintage:    v,
 		Colour:     colour,
 		Style:      style,
-		Origin: decant.Origin{
+		Origin: cellar.Origin{
 			Country:     country,
 			Region:      region,
 			Subregion:   vocab.Clean(r.GetHTML("SubRegion")),
@@ -279,7 +279,7 @@ func (d *decoder) wine(r *tabular.Row) (string, error) {
 		w.Name = full
 	}
 	if g := vocab.Clean(r.GetHTML("Varietal")); g != "" {
-		w.Varietals = []decant.Varietal{{Grape: g}}
+		w.Varietals = []cellar.Varietal{{Grape: g}}
 	}
 	cur := r.Get("Currency")
 	for _, col := range []string{"Valuation", "Value"} {
@@ -332,11 +332,11 @@ func (d *decoder) bottles(t *tabular.Table) error {
 
 // bottle reads the bottle columns shared by bottle-level exports and the
 // bulk-import layout. It returns the bottle and how many copies to add.
-func (d *decoder) bottle(r *tabular.Row, wid string) (decant.Bottle, int) {
+func (d *decoder) bottle(r *tabular.Row, wid string) (cellar.Bottle, int) {
 	warn := func(col string) func(string, ...any) { return warner(r, d.rep, col) }
-	b := decant.Bottle{WineID: wid, SizeML: decant.Standard}
+	b := cellar.Bottle{WineID: wid, SizeML: cellar.Standard}
 	if s := r.Get("BottleSize"); s != "" {
-		if ml, err := decant.ParseSize(s); err == nil {
+		if ml, err := cellar.ParseSize(s); err == nil {
 			b.SizeML = ml
 		} else {
 			r.Warnf(d.rep, "BottleSize", "%v; assumed 750ml", err)
@@ -347,14 +347,14 @@ func (d *decoder) bottle(r *tabular.Row, wid string) (decant.Bottle, int) {
 			b.Location.Path = append(b.Location.Path, v)
 		}
 	}
-	p := decant.Purchase{
+	p := cellar.Purchase{
 		Date:         vocab.DatePtr(r.Get("PurchaseDate"), warn("PurchaseDate")),
 		DeliveryDate: vocab.DatePtr(r.Get("DeliveryDate"), warn("DeliveryDate")),
 		Price:        vocab.Money(r.Get("BottleCost"), r.Get("BottleCostCurrency"), warn("BottleCost")),
 		Source:       vocab.Clean(r.GetHTML("Store")),
 		Note:         r.GetHTML("PurchaseNote"),
 	}
-	if p != (decant.Purchase{}) {
+	if p != (cellar.Purchase{}) {
 		b.Purchase = &p
 	}
 	b.Notes = r.GetHTML("BottleNote")
@@ -363,7 +363,7 @@ func (d *decoder) bottle(r *tabular.Row, wid string) (decant.Bottle, int) {
 	}
 	switch state := r.Get("BottleState"); state {
 	case "0":
-		rem := &decant.Removal{
+		rem := &cellar.Removal{
 			Date:    vocab.DatePtr(r.Get("ConsumptionDate"), warn("ConsumptionDate")),
 			Note:    r.GetHTML("ConsumptionNote"),
 			Revenue: vocab.Money(r.Get("ConsumptionRevenue"), r.Get("ConsumptionRevenueCurrency"), warn("ConsumptionRevenue")),
@@ -384,14 +384,14 @@ func (d *decoder) bottle(r *tabular.Row, wid string) (decant.Bottle, int) {
 		r.Warnf(d.rep, "BottleState", "unknown state %q; treated as in the cellar", state)
 	}
 	if note := r.GetHTML("TastingNotes"); note != "" || r.Get("Rating") != "" {
-		t := decant.Tasting{Note: note}
+		t := cellar.Tasting{Note: note}
 		if rt, ok := parseScore("me", r.Get("Rating")); ok {
 			t.Rating = &rt
 		}
 		if b.Removal != nil {
 			t.Date = b.Removal.Date
 		}
-		b.Tastings = []decant.Tasting{t}
+		b.Tastings = []cellar.Tasting{t}
 	}
 	n := 1
 	if q := r.Get("Quantity"); q != "" {
@@ -422,9 +422,9 @@ func (d *decoder) list(t *tabular.Table, expand bool) error {
 			continue
 		}
 		pending, _ := strconv.Atoi(r.Get("Pending"))
-		b := decant.Bottle{WineID: wid, SizeML: decant.Standard}
+		b := cellar.Bottle{WineID: wid, SizeML: cellar.Standard}
 		if s := r.Get("Size"); s != "" {
-			if ml, err := decant.ParseSize(s); err == nil {
+			if ml, err := cellar.ParseSize(s); err == nil {
 				b.SizeML = ml
 			}
 		}
@@ -434,7 +434,7 @@ func (d *decoder) list(t *tabular.Table, expand bool) error {
 			}
 		}
 		if m := vocab.Money(r.Get("Price"), r.Get("Currency"), warner(r, d.rep, "Price")); m != nil {
-			b.Purchase = &decant.Purchase{Price: m}
+			b.Purchase = &cellar.Purchase{Price: m}
 		}
 		b.Extras = tabular.Extras(nil, Name, r.Unused())
 		if _, err := d.b.Bottles(b, n); err != nil {
@@ -458,14 +458,14 @@ func (d *decoder) importRows(t *tabular.Table) error {
 		producerName := r.Get("UserWine1")
 		name := r.Get("UserWine2")
 		v := parseVintage(r, d.rep, r.Get("Vintage"))
-		pid, err := d.b.Producer(decant.Producer{Name: producerName})
+		pid, err := d.b.Producer(cellar.Producer{Name: producerName})
 		if err != nil {
 			return err
 		}
 		colour, style := parseType(r.Get("UserWine6"), "", "")
-		w := decant.Wine{
+		w := cellar.Wine{
 			ProducerID: pid, Name: name, Vintage: v, Colour: colour, Style: style,
-			Origin: decant.Origin{
+			Origin: cellar.Origin{
 				Appellation: r.Get("UserWine3"), Region: r.Get("UserWine4"), Country: r.Get("UserWine5"),
 			},
 			Varietals:   vocab.Varietals(r.Get("UserWine7")),
@@ -502,35 +502,35 @@ func (d *decoder) importRows(t *tabular.Table) error {
 	return nil
 }
 
-func parseReason(typ, short string) decant.RemovalReason {
+func parseReason(typ, short string) cellar.RemovalReason {
 	k := strings.ToLower(typ + " " + short)
 	switch {
 	case strings.TrimSpace(k) == "":
 		return ""
 	case strings.Contains(k, "drank"), strings.Contains(k, "drunk"), strings.Contains(k, "drink"):
-		return decant.RemovalDrunk
+		return cellar.RemovalDrunk
 	case strings.Contains(k, "gave"), strings.Contains(k, "gift"):
-		return decant.RemovalGifted
+		return cellar.RemovalGifted
 	case strings.Contains(k, "sold"):
-		return decant.RemovalSold
+		return cellar.RemovalSold
 	case strings.Contains(k, "spoil"), strings.Contains(k, "defect"), strings.Contains(k, "cork"):
-		return decant.RemovalSpoiled
+		return cellar.RemovalSpoiled
 	case strings.Contains(k, "missing"), strings.Contains(k, "lost"), strings.Contains(k, "broke"):
-		return decant.RemovalLost
+		return cellar.RemovalLost
 	}
-	return decant.RemovalOther
+	return cellar.RemovalOther
 }
 
 // consumptionTypes are written for each removal reason. Only "Drank from my
 // cellar" has been seen in a real export; the others follow
 // CellarTracker's wording as best known and are for staff to read.
-var consumptionTypes = map[decant.RemovalReason]string{
-	decant.RemovalDrunk:   "Drank from my cellar",
-	decant.RemovalGifted:  "Gave away",
-	decant.RemovalSold:    "Sold",
-	decant.RemovalSpoiled: "Spoiled",
-	decant.RemovalLost:    "Missing",
-	decant.RemovalOther:   "Other",
+var consumptionTypes = map[cellar.RemovalReason]string{
+	cellar.RemovalDrunk:   "Drank from my cellar",
+	cellar.RemovalGifted:  "Gave away",
+	cellar.RemovalSold:    "Sold",
+	cellar.RemovalSpoiled: "Spoiled",
+	cellar.RemovalLost:    "Missing",
+	cellar.RemovalOther:   "Other",
 	"":                    "Other",
 }
 
@@ -546,7 +546,7 @@ var ImportHeader = []string{
 
 // Encode implements [codec.Codec]. It writes "cellartracker-import.csv" in
 // the bulk-import layout, merging bottles that give identical rows.
-func (Codec) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
+func (Codec) Encode(c *cellar.Cellar) ([]codec.File, *codec.Report, error) {
 	if err := c.Validate(); err != nil {
 		return nil, nil, err
 	}
@@ -570,9 +570,9 @@ func (Codec) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
 
 		set("BottleState", "1")
 		switch {
-		case w.Vintage == decant.NonVintage:
+		case w.Vintage == cellar.NonVintage:
 			set("Vintage", nvSentinel)
-		case w.Vintage == decant.UnknownVintage:
+		case w.Vintage == cellar.UnknownVintage:
 			lost.Add("vintages (unknown; CellarTracker requires one)", w.ID)
 		default:
 			set("Vintage", w.Vintage.String())
@@ -630,7 +630,7 @@ func (Codec) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
 			set("ConsumptionNote", strings.TrimSpace(strings.Join(nonEmpty(r.Note, recipient(r.Recipient)), "\n")))
 			set("ConsumptionRevenue", vocab.Amount(r.Revenue))
 			set("ConsumptionRevenueCurrency", vocab.Currency(r.Revenue))
-			if r.Reason == decant.RemovalSpoiled {
+			if r.Reason == cellar.RemovalSpoiled {
 				set("Defective", "1")
 			}
 		}
@@ -697,7 +697,7 @@ func (Codec) Encode(c *decant.Cellar) ([]codec.File, *codec.Report, error) {
 }
 
 // hundred converts a numeric rating to CellarTracker's 100-point scale.
-func hundred(r decant.Rating) (string, bool) {
+func hundred(r cellar.Rating) (string, bool) {
 	if r.Score == 0 {
 		return "", false
 	}

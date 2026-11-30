@@ -1,4 +1,4 @@
-package decant
+package cellar
 
 // Readiness says whether a wine is ready to drink in a given year.
 type Readiness string

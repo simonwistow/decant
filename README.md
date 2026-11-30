@@ -80,16 +80,18 @@ import (
 
 files := []codec.File{{Name: "export.csv", Data: data}}
 from, _, err := codec.Resolve(files)    // which app made these?
-cellar, report, err := from.Decode(files)
+c, report, err := from.Decode(files)
 to, _ := codec.Lookup("cellartracker")
-out, report, err := to.Encode(cellar)   // report lists what was left out
+out, report, err := to.Encode(c)   // report lists what was left out
 ```
 
 ```go
-c := decant.New()
-p, _ := c.AddProducer(decant.Producer{Name: "Domaine Exemple"})
-w, _ := c.AddWine(decant.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: 2018})
-b, _ := c.AddBottle(decant.Bottle{WineID: w.ID, Location: decant.Location{Path: []string{"Fridge"}}})
+import "github.com/simonwistow/decant/cellar"
+
+c := cellar.New()
+p, _ := c.AddProducer(cellar.Producer{Name: "Domaine Exemple"})
+w, _ := c.AddWine(cellar.Wine{ProducerID: p.ID, Name: "Riesling", Vintage: 2018})
+b, _ := c.AddBottle(cellar.Bottle{WineID: w.ID, Location: cellar.Location{Path: []string{"Fridge"}}})
 c.RemoveBottle(b.ID, nil) // drunk, gifted, or just gone: the reason is optional
 ```
 
@@ -107,6 +109,19 @@ defer s.Close()
 s.Save(ctx, c)
 c, _ = s.Load(ctx)
 ```
+
+## Layout
+
+| Directory | What it holds |
+| --- | --- |
+| `cellar/` | The model: producers, wines, bottles, vintages, drinking windows |
+| `codec/` | Import and export for each app (`codec/all` registers them all) |
+| `store/` | Saving a cellar: JSON or CSV files, SQLite |
+| `enrich/`, `estimate/` | LWIN enrichment; fallback drinking windows |
+| `cmd/decant/` | The command-line tool |
+| `cellarport/` | The web converter, a separate Go module |
+| `internal/` | Shared helpers, not part of the API |
+| `docs/` | Design and research notes |
 
 Run the tests with `go test ./...`. To regenerate the golden JSON in
 `testdata/`, run `go test -update` and review the diff.

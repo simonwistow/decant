@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
 )
 
@@ -54,7 +54,7 @@ func Golden(t *testing.T, path string, got []byte) {
 }
 
 // JSON renders a cellar as indented JSON for golden comparison.
-func JSON(t *testing.T, c *decant.Cellar) []byte {
+func JSON(t *testing.T, c *cellar.Cellar) []byte {
 	t.Helper()
 	b, err := json.MarshalIndent(c, "", "  ")
 	if err != nil {

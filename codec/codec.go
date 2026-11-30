@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 )
 
 // File is a named blob of bytes. Codecs handle the raw bytes themselves,
@@ -94,10 +94,10 @@ type Codec interface {
 	Detect(files []File) []Match
 	// Decode builds a cellar from files. Problems that lose a value but not
 	// the collection go in the Report; an error means nothing usable came out.
-	Decode(files []File) (*decant.Cellar, *Report, error)
+	Decode(files []File) (*cellar.Cellar, *Report, error)
 	// Encode writes c in this format. The Report lists anything the format
 	// couldn't hold.
-	Encode(c *decant.Cellar) ([]File, *Report, error)
+	Encode(c *cellar.Cellar) ([]File, *Report, error)
 }
 
 // ErrUnknownCodec is returned by [Lookup] for a name that isn't registered.

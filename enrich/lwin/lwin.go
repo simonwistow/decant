@@ -20,7 +20,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/internal/xlsx"
 )
 
@@ -191,7 +191,7 @@ var synonyms = map[string]string{"porto": "port", "rosado": "rose", "rosato": "r
 
 func tokens(s string, stop map[string]bool) []string {
 	var out []string
-	for _, t := range strings.Fields(decant.FoldName(s)) {
+	for _, t := range strings.Fields(cellar.FoldName(s)) {
 		if v, ok := synonyms[t]; ok {
 			t = v
 		}
@@ -233,7 +233,7 @@ const (
 
 // Candidates returns the records that could be w, best first. producer is
 // the wine's producer name.
-func (db *DB) Candidates(producer string, w *decant.Wine) []Candidate {
+func (db *DB) Candidates(producer string, w *cellar.Wine) []Candidate {
 	pt := producerTokens(producer)
 	if len(pt) == 0 {
 		return nil
@@ -260,7 +260,7 @@ func (db *DB) Candidates(producer string, w *decant.Wine) []Candidate {
 	return out
 }
 
-func score(pt []string, producer string, w *decant.Wine, r *Record) (Candidate, bool) {
+func score(pt []string, producer string, w *cellar.Wine, r *Record) (Candidate, bool) {
 	ps := dice(pt, producerTokens(r.Producer))
 	// 0.6 accepts "Mario Rossi" for "Rossi" (0.67) but not "River Bend
 	// Crossing" for "River Winery" (0.5).
@@ -269,7 +269,7 @@ func score(pt []string, producer string, w *decant.Wine, r *Record) (Candidate, 
 	}
 	// Producers that share only part of a name ("Harbour Grove", "The Grove")
 	// are often on different continents.
-	if w.Origin.Country != "" && r.Country != "" && decant.FoldName(w.Origin.Country) != decant.FoldName(r.Country) {
+	if w.Origin.Country != "" && r.Country != "" && cellar.FoldName(w.Origin.Country) != cellar.FoldName(r.Country) {
 		return Candidate{}, false
 	}
 	// Compare names with the producer's words removed from both sides,
@@ -299,7 +299,7 @@ func score(pt []string, producer string, w *decant.Wine, r *Record) (Candidate, 
 	if c := colour(r.Colour); c != "" && w.Colour != "" && c != w.Colour {
 		s -= 0.3
 	}
-	if (r.SubType == "Sparkling") != (w.Style == decant.StyleSparkling) && w.Style != "" {
+	if (r.SubType == "Sparkling") != (w.Style == cellar.StyleSparkling) && w.Style != "" {
 		s -= 0.2
 	}
 	if y, ok := w.Vintage.Year(); ok {
@@ -372,20 +372,20 @@ func nameScore(ours []string, theirs map[string]bool, theirsShort []string) (flo
 	return 2 * recall * precision / (recall + precision + 1e-9), true
 }
 
-func colour(s string) decant.Colour {
+func colour(s string) cellar.Colour {
 	switch strings.ToLower(s) {
 	case "red":
-		return decant.ColourRed
+		return cellar.ColourRed
 	case "white":
-		return decant.ColourWhite
+		return cellar.ColourWhite
 	case "rose":
-		return decant.ColourRose
+		return cellar.ColourRose
 	}
 	return ""
 }
 
 // Match returns the record w confidently matches, if any.
-func (db *DB) Match(producer string, w *decant.Wine) (Candidate, bool) {
+func (db *DB) Match(producer string, w *cellar.Wine) (Candidate, bool) {
 	cs := db.Candidates(producer, w)
 	if len(cs) == 0 || cs[0].Score < MinScore {
 		return Candidate{}, false
@@ -402,12 +402,12 @@ type Proposal struct {
 	Match   Candidate
 	LWIN    string   // LWIN-11 for a vintage wine, LWIN-7 otherwise
 	Changes []string // human-readable, e.g. "region: Bordeaux"
-	apply   func(w *decant.Wine)
+	apply   func(w *cellar.Wine)
 }
 
 // Propose matches every wine in c that doesn't already have an LWIN and
 // describes what applying the match would change. It changes nothing.
-func (db *DB) Propose(c *decant.Cellar) []Proposal {
+func (db *DB) Propose(c *cellar.Cellar) []Proposal {
 	var out []Proposal
 	for _, w := range c.Wines() {
 		if w.ExternalIDs["lwin"] != "" {
@@ -426,28 +426,28 @@ func (db *DB) Propose(c *decant.Cellar) []Proposal {
 			p.LWIN = fmt.Sprintf("%s%04d", m.LWIN, y)
 		}
 		p.Changes = append(p.Changes, "lwin: "+p.LWIN)
-		var setters []func(*decant.Wine)
-		fill := func(name string, get func(*decant.Wine) *string, val string) {
+		var setters []func(*cellar.Wine)
+		fill := func(name string, get func(*cellar.Wine) *string, val string) {
 			if val != "" && *get(w) == "" {
 				p.Changes = append(p.Changes, name+": "+val)
-				setters = append(setters, func(x *decant.Wine) { *get(x) = val })
+				setters = append(setters, func(x *cellar.Wine) { *get(x) = val })
 			}
 		}
-		fill("country", func(x *decant.Wine) *string { return &x.Origin.Country }, m.Country)
-		fill("region", func(x *decant.Wine) *string { return &x.Origin.Region }, m.Region)
-		fill("subregion", func(x *decant.Wine) *string { return &x.Origin.Subregion }, m.SubRegion)
-		fill("vineyard", func(x *decant.Wine) *string { return &x.Origin.Vineyard }, m.Site)
-		fill("classification", func(x *decant.Wine) *string { return &x.Origin.Classification }, m.Classification)
+		fill("country", func(x *cellar.Wine) *string { return &x.Origin.Country }, m.Country)
+		fill("region", func(x *cellar.Wine) *string { return &x.Origin.Region }, m.Region)
+		fill("subregion", func(x *cellar.Wine) *string { return &x.Origin.Subregion }, m.SubRegion)
+		fill("vineyard", func(x *cellar.Wine) *string { return &x.Origin.Vineyard }, m.Site)
+		fill("classification", func(x *cellar.Wine) *string { return &x.Origin.Classification }, m.Classification)
 		if c := colour(m.Colour); c != "" && w.Colour == "" {
 			p.Changes = append(p.Changes, "colour: "+string(c))
-			setters = append(setters, func(x *decant.Wine) { x.Colour = c })
+			setters = append(setters, func(x *cellar.Wine) { x.Colour = c })
 		}
 		if s := style(m.Record); s != "" && w.Style == "" {
 			p.Changes = append(p.Changes, "style: "+string(s))
-			setters = append(setters, func(x *decant.Wine) { x.Style = s })
+			setters = append(setters, func(x *cellar.Wine) { x.Style = s })
 		}
 		lwin := p.LWIN
-		p.apply = func(x *decant.Wine) {
+		p.apply = func(x *cellar.Wine) {
 			if x.ExternalIDs == nil {
 				x.ExternalIDs = map[string]string{}
 			}
@@ -461,24 +461,24 @@ func (db *DB) Propose(c *decant.Cellar) []Proposal {
 	return out
 }
 
-func style(r *Record) decant.Style {
+func style(r *Record) cellar.Style {
 	switch {
 	case r.SubType == "Sparkling":
-		return decant.StyleSparkling
+		return cellar.StyleSparkling
 	case r.Type == "Fortified Wine":
-		return decant.StyleFortified
+		return cellar.StyleFortified
 	case r.Type == "Spirit":
-		return decant.StyleSpirit
+		return cellar.StyleSpirit
 	case r.SubType == "Sake":
-		return decant.StyleSake
+		return cellar.StyleSake
 	case r.Type == "Wine" && r.SubType == "Still":
-		return decant.StyleStill
+		return cellar.StyleStill
 	}
 	return ""
 }
 
 // Apply makes the proposed changes to c's wines.
-func Apply(c *decant.Cellar, proposals []Proposal) error {
+func Apply(c *cellar.Cellar, proposals []Proposal) error {
 	for _, p := range proposals {
 		w := c.Wine(p.WineID)
 		if w == nil {

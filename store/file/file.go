@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/simonwistow/decant"
+	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec/native"
 	"github.com/simonwistow/decant/store"
 )
@@ -53,7 +53,7 @@ func New(path string, format Format) (*Store, error) {
 func (s *Store) Path() string { return s.path }
 
 // Load implements [store.Store]. A missing file loads as an empty cellar.
-func (s *Store) Load(ctx context.Context) (*decant.Cellar, error) {
+func (s *Store) Load(ctx context.Context) (*cellar.Cellar, error) {
 	if s.closed {
 		return nil, errors.New("file store: closed")
 	}
@@ -62,7 +62,7 @@ func (s *Store) Load(ctx context.Context) (*decant.Cellar, error) {
 	}
 	data, err := os.ReadFile(s.path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return decant.New(), nil
+		return cellar.New(), nil
 	}
 	if err != nil {
 		return nil, err
@@ -88,7 +88,7 @@ func (s *Store) Load(ctx context.Context) (*decant.Cellar, error) {
 }
 
 // Save implements [store.Store].
-func (s *Store) Save(ctx context.Context, c *decant.Cellar) error {
+func (s *Store) Save(ctx context.Context, c *cellar.Cellar) error {
 	if s.closed {
 		return errors.New("file store: closed")
 	}
