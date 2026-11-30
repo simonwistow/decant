@@ -6,7 +6,7 @@ name = "cellarport"
 description = "Convert wine cellar exports between apps"
 authors = []
 language = "go"
-service_id = ""
+service_id = "GagyV7hAB3DckuBspQpmZY"
 
 [scripts]
   build = "cd ../.. && V=${VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo dev)} && go build -trimpath -ldflags=\"-s -w -X main.version=$V -X main.theme=${THEME:-spill}\" -o deploy/fastly/bin/main.wasm ./cmd/edge"
