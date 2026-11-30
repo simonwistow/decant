@@ -7,6 +7,7 @@
 <title>{{.}}</title>
 <link rel="stylesheet" href="/static/common.css">
 <link rel="stylesheet" href="/static/spill.css">
+<script src="/static/app.js" defer></script>
 </head>
 <body class="spill">
 {{end}}
@@ -24,9 +25,9 @@
 {{define "bottle"}}
 <svg class="bottle{{if .}} small{{end}}" viewBox="0 0 420 700" aria-hidden="true" focusable="false">
   <path class="w" d="M44 223 C 22 234, 9 258, 7 296 C 5 360, 9 410, 6 470 C 3 540, 9 610, 4 700 L 30 700 C 26 620, 31 545, 27 470 C 24 410, 29 350, 31 310 C 34 284, 46 266, 64 257 Z"/>
-  <path class="wl" d="M40 236 C 26 250, 19 272, 17 300 C 15 360, 19 420, 16 480 C 14 540, 18 600, 16 650" fill="none" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
-  <ellipse class="wl" cx="17" cy="648" rx="46" ry="8" fill="none" stroke-width="3" opacity="0.8"/>
-  <ellipse class="wl" cx="17" cy="652" rx="78" ry="12" fill="none" stroke-width="2" opacity="0.45"/>
+  <path class="wl flow" d="M40 236 C 26 250, 19 272, 17 300 C 15 360, 19 420, 16 480 C 14 540, 18 600, 16 650" fill="none" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <ellipse class="wl ripple" cx="17" cy="648" rx="46" ry="8" fill="none" stroke-width="3" opacity="0.8"/>
+  <ellipse class="wl ripple outer" cx="17" cy="652" rx="78" ry="12" fill="none" stroke-width="2" opacity="0.45"/>
   <circle class="w" cx="-14" cy="628" r="5"/>
   <circle class="w" cx="50" cy="622" r="4"/>
   <circle class="w" cx="38" cy="604" r="3"/>
@@ -44,8 +45,10 @@
 {{/* The surface of the pool: paper above the wave, wine below. */}}
 {{define "edge"}}
 <svg class="edge" viewBox="0 0 1280 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-  <path class="w" d="M0 80 C 140 40, 260 120, 400 80 S 620 30, 760 70 S 1000 80, 1120 60 S 1240 50, 1280 60 L1280 160 L0 160 Z"/>
-  <path class="wl" d="M0 112 C 150 82, 270 146, 410 116 S 630 74, 770 104" fill="none" stroke-width="3" opacity="0.5"/>
+  <g class="surface">
+    <path class="w" d="M0 80 C 140 40, 260 120, 400 80 S 620 30, 760 70 S 1000 80, 1120 60 S 1240 50, 1280 60 L1280 260 L0 260 Z"/>
+    <path class="wl" d="M0 112 C 150 82, 270 146, 410 116 S 630 74, 770 104" fill="none" stroke-width="3" opacity="0.5"/>
+  </g>
   <ellipse cx="300" cy="138" rx="120" ry="12" fill="#A3274A" opacity="0.7"/>
 </svg>
 {{end}}

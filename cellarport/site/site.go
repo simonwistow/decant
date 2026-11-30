@@ -13,6 +13,7 @@
 package site
 
 import (
+	"archive/zip"
 	"bytes"
 	"embed"
 	"encoding/base64"
@@ -180,6 +181,7 @@ func New(opts Options) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.index)
 	mux.HandleFunc("POST /convert", s.convert)
+	mux.HandleFunc("POST /detect", s.detect)
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok\n") })
 	mux.Handle("GET /static/", http.FileServerFS(staticFS))
 	return s.middleware(mux)
@@ -205,7 +207,7 @@ func (s *server) middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Frame-Options", "DENY")
@@ -242,6 +244,7 @@ func (s *server) index(w http.ResponseWriter, r *http.Request) {
 
 // download is one converted file, embedded in the page.
 type download struct {
+	All  bool // a zip of all the other files
 	Name string
 	Ext  string       // "CSV", "JSON": shown on the file icon
 	URL  template.URL // data: URL
@@ -442,9 +445,42 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 			Size: humanSize(len(f.Data)),
 		})
 	}
+	if len(out) > 1 {
+		// Several files (VinoCell splits large cellars): offer them together
+		// too, first, so one click gets everything.
+		z, err := zipFiles(out)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		name := strings.TrimSuffix(out[0].Name, fileExt(out[0].Name))
+		name = strings.TrimRight(name, "-0123456789") + ".zip"
+		all := download{All: true, Name: name, Ext: "ZIP", Size: humanSize(len(z)),
+			URL: template.URL("data:application/zip;base64," + base64.StdEncoding.EncodeToString(z))}
+		res.Downloads = append([]download{all}, res.Downloads...)
+	}
 	// The page carries the user's collection: never cache it anywhere.
 	w.Header().Set("Cache-Control", "no-store")
 	s.render(w, http.StatusOK, "result.html", res)
+}
+
+// zipFiles packs files into one zip, in memory.
+func zipFiles(files []codec.File) ([]byte, error) {
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, f := range files {
+		w, err := zw.Create(f.Name)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := w.Write(f.Data); err != nil {
+			return nil, err
+		}
+	}
+	if err := zw.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
 
 func fileExt(name string) string {

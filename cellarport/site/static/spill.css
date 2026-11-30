@@ -78,3 +78,18 @@ body.spill { background: var(--wine); color: var(--ink); }
   .spill .bottle { display: none; }
   .spill .edge { height: 90px; }
 }
+
+/* --- Motion (app.js): the pour flows, the pool rises with the upload --- */
+.spill .detected.good { background: #FBEFF2; color: #5C0F25; }
+.spill .detected.bad { background: #FFF4E0; color: #6B4A00; }
+.spill .bottle { transition: transform 0.4s ease; transform-origin: 85% 15%; }
+.spill .surface { transition: transform 0.25s ease-out; transform: translateY(calc(var(--level, 0) * -46px)); }
+.spill.busy .flow { stroke-dasharray: 22 16; animation: flow 0.6s linear infinite; }
+.spill.busy .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 1s ease-out infinite; }
+.spill.busy .ripple.outer { animation-delay: 0.5s; }
+.spill.landed .ripple { transform-box: fill-box; transform-origin: center; animation: splash 0.35s ease-out forwards; }
+.spill.dragging .bottle { transform: rotate(-7deg); }
+.spill.dragging .drop { border-color: var(--wine); background: #FBEFF2; }
+@keyframes flow { to { stroke-dashoffset: -38; } }
+@keyframes ripple { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes splash { to { transform: scale(2.4); opacity: 0; } }

@@ -18,6 +18,7 @@
         <strong>Your export files</strong>
         <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
         <span class="note">Include every file the app gave you, such as current and past bottles.</span>
+        <output class="detected" hidden aria-live="polite"></output>
       </label>
       <div class="controls">
         <label class="field">Pour it into
@@ -36,7 +37,7 @@
             </select>
           </label>
         </details>
-        <button class="pour" type="submit">Pour</button>
+        <button class="pour" type="submit"><span class="btn-label">Pour</span></button>
         <p class="note">Nothing you upload is kept.</p>
       </div>
     </form>

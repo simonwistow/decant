@@ -44,3 +44,18 @@ details.source .field { margin-top: 10px; }
 .files { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; }
 .files li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid; overflow-wrap: anywhere; }
 .site-foot { font-size: 14px; padding-block: 24px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+/* --- Enhancements (app.js); harmless when the script doesn't run --- */
+.detected { display: block; text-align: left; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.detected ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.detected li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; overflow-wrap: anywhere; }
+.detected li small { flex: none; opacity: 0.8; }
+/* The submit button fills from left to right with the upload. */
+button[type=submit] { position: relative; overflow: hidden; }
+button[type=submit]:disabled { cursor: progress; }
+.busy button[type=submit]::before { content: ""; position: absolute; inset: 0; width: var(--progress, 0%); background: rgba(255, 255, 255, 0.22); transition: width 0.2s ease-out; }
+.btn-label { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.drop .detected strong { font: 600 14px Inter, system-ui, sans-serif; }

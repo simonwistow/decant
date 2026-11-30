@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- cellarport gains optional JavaScript (the page works the same without it).
+  Choosing files detects the app from their header lines alone. Files can be
+  dropped anywhere. Uploads run in the background, animating with the real
+  progress (Spill's pool rises; Rack's bottles leave the rack), with reduced
+  motion respected. Downloads become in-memory files, and the last target is
+  remembered. Split VinoCell output also comes as one zip. The CSP adds
+  script-src and connect-src 'self'.
+
 - cellarport has a new look, and a choice of two: Spill (default), a bottle
   pouring a pool of wine, and Rack, a wine rack at night with the form as a
   label. Set CELLARPORT_THEME, or THEME at build time on Fastly. Fonts are

@@ -65,3 +65,15 @@ body.rack { background: var(--night); color: var(--cream); }
 .rack .losses dd, .rack .files small { color: var(--soft); }
 .rack details.read summary { cursor: pointer; font-weight: 600; }
 .rack .again { margin-top: 24px; font-weight: 600; }
+
+/* --- Motion (app.js): bottles leave the rack with the upload, and the
+   new rack fills when the result arrives --- */
+.rack .detected.good { background: #EFE5D3; color: var(--label-ink); }
+.rack .detected.bad { background: #F6DDE3; color: #6E1430; }
+.rack .slot { transition: transform 0.35s ease-in, opacity 0.35s ease-in; }
+.rack .slot.moving { transform: translateX(40px) scale(0.5); opacity: 0; }
+.rack .slot.arriving { animation: arrive 0.4s ease-out both; }
+.rack.dragging .slot.e { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(217, 164, 65, 0.55); animation: glow 1s ease-in-out infinite alternate; }
+.rack.dragging .drop { border-color: var(--wine); background: #FFFBF3; }
+@keyframes arrive { from { transform: translateX(-40px) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glow { from { box-shadow: 0 0 0 2px var(--gold); } to { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(217, 164, 65, 0.7); } }

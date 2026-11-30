@@ -18,6 +18,23 @@ environment variables, the theme is fixed at build time:
 and Young Serif, all SIL Open Font License) are self-hosted, so visitors'
 browsers contact no third party.
 
+A little JavaScript (`site/static/app.js`, no framework) improves the page
+where it runs, and the page works the same without it:
+
+- **Detection on choosing files:** the page reads each file's first line
+  and sends only those header lines to `/detect`. It then says which app
+  made the files and steers the target away from that app.
+- **Drag and drop:** files can be dropped anywhere on the page.
+- **Background upload with animation:** the form uploads in the
+  background, and the theme animates with the real upload progress: Spill's
+  pool rises, and Rack's bottles leave the rack. Visitors who ask for reduced
+  motion get no animation.
+- **In-memory downloads:** results become Blob links.
+- **The last target app is remembered** in the browser.
+
+When VinoCell splits a large cellar into several files, the result also
+offers a zip of them all, with or without JavaScript.
+
 It stores nothing: files are read into memory, converted, and returned
 inside the response page as download links. Logs record only the request
 line, status and timing.

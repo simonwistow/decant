@@ -13,6 +13,7 @@
             <strong>Add your export</strong>
             <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
             <span class="note">Every file the app gave you, current and past bottles alike.</span>
+            <output class="detected" hidden aria-live="polite"></output>
           </label>
           <div class="bottled">
             <label for="to">Bottled for</label>
@@ -31,7 +32,7 @@
               </select>
             </label>
           </details>
-          <button class="go" type="submit">Convert</button>
+          <button class="go" type="submit"><span class="btn-label">Convert</span></button>
           <div class="fine">Converted in memory · nothing kept</div>
         </div>
       </form>

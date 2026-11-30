@@ -3,6 +3,7 @@ package site
 import (
 	"bytes"
 	"encoding/base64"
+	"html"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -95,7 +96,7 @@ func TestConvert(t *testing.T) {
 	if m[1] != "text/csv;charset=utf-8" {
 		t.Errorf("type %q", m[1])
 	}
-	data, err := base64.StdEncoding.DecodeString(m[2])
+	data, err := base64.StdEncoding.DecodeString(html.UnescapeString(m[2])) // the template writes + as &#43;
 	if err != nil {
 		t.Fatal(err)
 	}
