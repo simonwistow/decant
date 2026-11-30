@@ -126,6 +126,8 @@ c, _ = s.Load(ctx)
 Run the tests with `go test ./...`. To regenerate the golden JSON in
 `testdata/`, run `go test -update` and review the diff.
 
+- [Developing](DEVELOPING.md): tests, golden files, real data, adding a codec
+- [Deploying](DEPLOYING.md): cellarport on Fastly and other platforms
 - [Design draft](docs/design.md)
 - Research: [apps and formats](docs/research/apps.md),
   [InVintory export](docs/research/invintory.md),

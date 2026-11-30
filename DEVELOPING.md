@@ -1,0 +1,113 @@
+# Developing
+
+## Requirements
+
+- Go 1.26.
+- Optional: the Fastly CLI, to run cellarport under Viceroy; Docker, to
+  build the container image.
+
+The repository holds two Go modules: the library and CLI at the root, and
+cellarport in `cellarport/`, which builds against the library beside it
+(`replace ../`). The README's [layout table](README.md#layout) says what
+each directory holds.
+
+## Build and test
+
+```sh
+go build ./...
+go test ./...                 # library, codecs, stores, CLI
+go test -short ./...          # skips the slow LWIN database test
+make -C cellarport test       # vet, race tests, the Fastly (wasip1) build,
+                              # and the allocation budget
+make -C cellarport run        # http://localhost:8080
+CELLARPORT_THEME=rack make -C cellarport run
+go run ./cmd/decant             # usage and commands
+```
+
+## Golden files
+
+The codec tests and `cellar` compare output with golden files in each
+package's `testdata/`. After an intended change, rewrite them and review the
+diff before committing:
+
+```sh
+go test ./cellar ./codec/cellartracker ./codec/invintory ./codec/vinocell -update
+git diff -- '*/testdata/*'
+```
+
+## Real exports: `data/`
+
+`data/` is git-ignored and holds real exports from a personal cellar. Tests
+that use it find it through `codectest.RealData` or `RealFiles` and skip
+when a file is missing, so everything passes without it.
+
+```
+data/
+  invintory/      by-bottle.csv, by-label.csv, past-bottles-by-*.csv, import-template.csv
+  cellartracker/  bottle-level.csv, bottles.csv
+  vinocell/       export-wines.csv, export-bottles-stored.csv, export-bottles-gone.csv, export-ratings.csv
+  lwin/           lwin-database.xlsx (Liv-ex's free download), regressions.json
+```
+
+`lwin/regressions.json` lists real wines the LWIN matcher must match, or
+must not match. It is a list of `{"Producer", "Name", "Country", "Match"}`
+objects.
+
+## No real data in committed files
+
+The repository is public. Nothing from a real export goes into code, tests,
+fixtures, docs or commit messages. That covers producer and wine names,
+vineyards, cuvées, bottle codes, barcodes, notes, shops and storage
+locations.
+
+- Use invented names: Domaine Exemple, Maison Fictive, Chateau Fictif, Old
+  Vineyard, Cool Room, Tall Fridge.
+- Don't make test names by tweaking real ones. A real surname or
+  distinctive word left inside an invented name still identifies the wine.
+- Real-cellar regression cases go in git-ignored files under `data/`.
+- Before committing, search the staged files for distinctive words from the
+  exports, ignoring case and accents. Search for single words as well as
+  whole names. Some fixtures aren't UTF-8 (the apps export UTF-16 and
+  Windows-1252), so search bytes, not just text.
+
+## Adding a codec
+
+1. Make a package under `codec/` that implements `codec.Codec`: `Name`,
+   `Detect`, `Decode` and `Encode`.
+2. `Detect` must be cheap and must never fail. Return `Certain` only for a
+   signature no other format shares. `/detect` in cellarport sees only the
+   files' header lines.
+3. `Decode` keeps going past bad values and records each one in the
+   `Report`. Return an error only when nothing usable came out.
+4. `Encode` writes what the app's importer accepts, and reports in the
+   `Report` everything the format can't hold.
+5. Register it in `init` with `codec.Register` and import it from
+   `codec/all`.
+6. Add invented fixtures and golden files in `testdata/`. Add a
+   `TestRealExports` that reads `data/<app>/` through
+   `codectest.RealFiles`, and add the files to
+   `codec/all`'s `TestRealExportsHaveExactlyOneOwner`.
+7. Write the format up in `docs/research/`, including which details are
+   guesses.
+
+Stores work the same way: `store.Register` with a key and an `Opener`.
+`store/storetest` holds the shared conformance tests.
+
+## cellarport
+
+- The page works without JavaScript. `site/static/app.js` only enhances it.
+- The CSP allows nothing from other origins and no inline styles or
+  scripts. `TestThemes` fails on an inline `style=` or an external resource.
+- Memory matters on Fastly, where each request has a fixed heap.
+  `TestAllocationBudget` converts a 20,000-bottle export and fails if
+  allocations grow past the budget. It is skipped under `-race` and
+  `-short`, and `make test` runs it separately.
+- Themes live in `site/templates/<theme>/` and `site/static/<theme>.css`.
+  Fonts are self-hosted under `site/static/fonts/` with their licences.
+
+Deployment is in [DEPLOYING.md](DEPLOYING.md).
+
+## Changes
+
+Add each user-visible change to `CHANGELOG.md` under "Unreleased", and update
+the README or `docs/` in the same commit.

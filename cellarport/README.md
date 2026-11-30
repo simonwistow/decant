@@ -54,6 +54,9 @@ make -C cellarport docker-build  # container image
 
 ## Deploy
 
+[DEPLOYING.md](../DEPLOYING.md) covers each platform, credentials, rollback
+and post-deploy checks. In brief:
+
 The same handler runs as an ordinary server (`cmd/server`) and on Fastly
 Compute (`cmd/edge`). Platform tokens and names go in
 `cellarport/secrets/deploy` (git-ignored, `KEY=VALUE`). cellarport has no
