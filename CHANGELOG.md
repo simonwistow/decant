@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Container builds (Fly, Cloud Run, Railway, Render) no longer send `data/`,
+  `secrets/` or `.git` to the builder: a `.dockerignore` keeps them out of
+  the build context, and a test guards it.
+
 - The model moved from the repository root into package `cellar`: import
   `github.com/simonwistow/decant/cellar` and write `cellar.New()`,
   `cellar.Bottle` and so on where it was `decant.…`. The root now holds only

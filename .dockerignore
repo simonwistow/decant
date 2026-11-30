@@ -1,0 +1,14 @@
+# The image build context is the repository root (see
+# cellarport/deploy/docker/Dockerfile). Keep personal data, credentials and
+# build output out of it: Fly's remote builder uploads whatever is left.
+.git
+/data/
+/secrets/
+/cellarport/secrets/
+/bin/
+/cellarport/bin/
+/cellarport/deploy/fastly/bin/
+/cellarport/deploy/fastly/pkg/
+/resume
+coverage.out
+.DS_Store
