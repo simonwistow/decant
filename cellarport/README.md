@@ -71,12 +71,13 @@ other settings and needs no database, volume, store or backend.
 | Render | a Blueprint with file path `cellarport/deploy/render/render.yaml` | nothing |
 | Cloud Run | `make -C cellarport/deploy/cloudrun setup deploy` | `GCP_PROJECT`, `GCP_REGION` |
 
-Uploads are limited to 20 MB, or 4 MB on Fastly Compute, where memory per
-request is capped. Nothing uploaded is decompressed, and a file may ask for
-at most 200,000 bottles, whatever its quantity columns say. Under Viceroy, a minimal Go program already uses about
-37 MiB of WebAssembly heap and cellarport idles at 40.5 MiB. A 2.7 MB export
-(20,000 bottles) peaks at 71.5 MiB, and a 5.4 MB one (40,000 bottles) at
-101 MiB. 4 MB is about 30,000 bottles.
+Uploads are limited to 4 MB (about 30,000 bottles) on every platform, and a
+file may ask for at most 50,000 bottles, whatever its quantity columns say.
+Nothing uploaded is decompressed. Memory sets the limit: a 4 MB upload peaks
+at about 36 MiB more heap on a server, where 20 MB peaked at 135-190 MiB. On
+Fastly Compute, under Viceroy, a minimal Go program already uses about 37 MiB
+of WebAssembly heap and cellarport idles at 40.5 MiB; a 2.7 MB export (20,000
+bottles) peaks at 71.5 MiB, and a 5.4 MB one (40,000 bottles) at 101 MiB.
 
 The first Fastly deploy creates the service: put the service ID it prints
 into `deploy/fastly/fastly.toml`.

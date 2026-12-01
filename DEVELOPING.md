@@ -103,8 +103,12 @@ Stores work the same way: `store.Register` with a key and an `Opener`.
   allocations grow past the budget. It is skipped under `-race` and
   `-short`, and `make test` runs it separately.
 - Uploads are untrusted. Nothing in cellarport decompresses them, and a
-  decode may create at most `build.MaxBottles` bottles, however large the
-  quantities in the file. `bomb_test.go` checks both with allocation limits.
+  decode may create at most `codec.MaxBottles` bottles (200,000 by default;
+  cellarport lowers it to 50,000), however large the quantities in the file.
+  `bomb_test.go` checks both with allocation limits.
+- Uploads are limited to 4 MB, `site.MaxBody`, because of memory:
+  `TestUploadLimitFitsSmallServers` fails if the largest allowed upload
+  allocates more than 100 MiB.
 - Themes live in `site/templates/<theme>/` and `site/static/<theme>.css`.
   Fonts are self-hosted under `site/static/fonts/` with their licences.
 

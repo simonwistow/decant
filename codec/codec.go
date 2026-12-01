@@ -100,6 +100,18 @@ type Codec interface {
 	Encode(c *cellar.Cellar) ([]File, *Report, error)
 }
 
+// MaxBottles is the most bottles one Decode may create. Exports give
+// quantities as numbers, so a few bytes can ask for any number of bottles;
+// without a limit, one row saying "1000000000" exhausts memory. The default
+// is ten times the largest real cellar seen. A program decoding untrusted
+// files with little memory may lower it before it starts decoding; it must
+// not change while decodes run.
+var MaxBottles = 200_000
+
+// ErrTooManyBottles is returned by Decode for files that ask for more than
+// [MaxBottles].
+var ErrTooManyBottles = errors.New("too many bottles")
+
 // ErrUnknownCodec is returned by [Lookup] for a name that isn't registered.
 var ErrUnknownCodec = errors.New("codec: unknown codec")
 

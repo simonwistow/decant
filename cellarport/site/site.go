@@ -27,21 +27,29 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/simonwistow/decant/codec"
 	_ "github.com/simonwistow/decant/codec/all"
 )
 
+// lowerBottleLimit lowers codec.MaxBottles once, before any decode.
+var lowerBottleLimit sync.Once
+
 // Limits on what one conversion may upload.
 const (
-	MaxBody  = 20 << 20 // the whole request, by default
+	// MaxBody is the whole request, about 30,000 bottles. Memory sets it:
+	// a 4 MB upload peaks at about 36 MiB more heap, and a 20 MB one at
+	// 135-190 MiB, too much for two at once on a 256 MB server. On Fastly
+	// Compute, under Viceroy, a Go program starts at about 37 MiB of
+	// WebAssembly heap and a 2.7 MB export (20,000 bottles) peaks at 71.5 MiB.
+	MaxBody  = 4 << 20
 	MaxFiles = 20
-	// EdgeMaxBody is the limit on Fastly Compute, where memory per request is
-	// capped. Measured under Viceroy: a Go program starts at about 37 MiB of
-	// WebAssembly heap, cellarport idles at 40.5 MiB, and a 2.7 MB export
-	// (20,000 bottles) peaks at 71.5 MiB. 4 MB is about 30,000 bottles.
-	EdgeMaxBody = 4 << 20
+	// MaxBottles is what any upload may ask for, however large its quantity
+	// columns; about 25 MiB of bottles. A 4 MB upload holds no more than
+	// about 30,000 bottles one per row. [New] lowers [codec.MaxBottles] to it.
+	MaxBottles = 50_000
 )
 
 //go:embed templates
@@ -177,6 +185,11 @@ func New(opts Options) http.Handler {
 	if opts.MaxBody == 0 {
 		opts.MaxBody = MaxBody
 	}
+	lowerBottleLimit.Do(func() {
+		if codec.MaxBottles > MaxBottles {
+			codec.MaxBottles = MaxBottles
+		}
+	})
 	s := &server{opts: opts, pages: pages}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.index)

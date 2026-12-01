@@ -74,3 +74,32 @@ func TestAllocationBudget(t *testing.T) {
 		t.Errorf("allocated %.1f MiB in %d allocations; budget is 48 MiB and 540,000", got, allocs)
 	}
 }
+
+// TestUploadLimitFitsSmallServers ties MaxBody to memory: the largest upload
+// allowed must convert within a budget that leaves room for a second one on
+// a 256 MB server. At the old 20 MB limit a conversion peaked at 135-190 MiB
+// of heap; raising MaxBody that far now also trips MaxBottles.
+func TestUploadLimitFitsSmallServers(t *testing.T) {
+	if testing.Short() || raceEnabled {
+		t.Skip("allocation budget: skipped in -short and -race runs")
+	}
+	sample := bigExport(t, 1000)
+	n := int(float64(MaxBody-64<<10) / float64(len(sample)) * 1000)
+	data := bigExport(t, n)
+	if len(data) > MaxBody {
+		t.Fatalf("test export is %d bytes, over MaxBody", len(data))
+	}
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	rec := convertRequest(t, data, "vinocell")
+	runtime.ReadMemStats(&after)
+	if rec.Code != 200 {
+		t.Fatalf("a %d-byte upload: status %d", len(data), rec.Code)
+	}
+	got := float64(after.TotalAlloc-before.TotalAlloc) / (1 << 20)
+	t.Logf("%d bottles in %.1f MB: %.1f MiB allocated", n, float64(len(data))/1e6, got)
+	if got > 100 {
+		t.Errorf("the largest allowed upload allocated %.0f MiB; budget is 100 MiB", got)
+	}
+}

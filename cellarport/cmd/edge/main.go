@@ -29,5 +29,5 @@ func main() {
 	if !site.ValidTheme(theme) {
 		theme = "" // a bad build flag falls back to the default rather than serving nothing
 	}
-	fsthttp.Serve(fsthttp.Adapt(site.New(site.Options{Logger: log, Version: version, MaxBody: site.EdgeMaxBody, Theme: theme})))
+	fsthttp.Serve(fsthttp.Adapt(site.New(site.Options{Logger: log, Version: version, Theme: theme})))
 }

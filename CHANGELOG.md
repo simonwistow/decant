@@ -2,9 +2,12 @@
 
 ## Unreleased
 
-- Imports refuse files that ask for more than 200,000 bottles. A quantity
+- Imports refuse files that ask for more than 200,000 bottles
+  (`codec.MaxBottles`), and cellarport for more than 50,000. A quantity
   column is just a number, so before this a 390-byte file asking for a
-  billion bottles could exhaust a server's memory. cellarport never
+  billion bottles could exhaust a server's memory. cellarport's upload limit
+  is now 4 MB on every platform, not 20 MB: a 20 MB conversion peaked at up
+  to 190 MiB, so two at once could exhaust a 256 MB server. cellarport never
   decompresses uploads (zip, gzip, or a gzip-encoded request body), and tests
   now check that compressed uploads stay small and that quantity bombs are
   refused.

@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -125,7 +126,8 @@ func TestGzipRequestBodyIsNotDecoded(t *testing.T) {
 	}
 }
 
-// One row asking for a billion bottles is refused before any are made.
+// One row asking for a billion bottles is refused before any are made, and so
+// is one asking for more than cellarport's own lower limit.
 func TestQuantityBomb(t *testing.T) {
 	src, err := os.ReadFile("../../codec/invintory/testdata/by-label.csv")
 	if err != nil {
@@ -140,23 +142,25 @@ func TestQuantityBomb(t *testing.T) {
 			q = i
 		}
 	}
-	// The fixture's first row has no quoted commas before Quantity.
-	cells := strings.Split(row, ",")
-	cells[q] = "1000000000"
-	data := []byte(header + "\n" + strings.Join(cells, ",") + "\n")
+	for _, qty := range []string{"1000000000", strconv.Itoa(MaxBottles + 10_000)} {
+		// The fixture's first row has no quoted commas before Quantity.
+		cells := strings.Split(row, ",")
+		cells[q] = qty
+		data := []byte(header + "\n" + strings.Join(cells, ",") + "\n")
 
-	body, ct := multipartBody("by-label.csv", data)
-	var rec *httptest.ResponseRecorder
-	mib := allocMiB(func() {
-		r := httptest.NewRequest("POST", "/convert", body)
-		r.Header.Set("Content-Type", ct)
-		rec = httptest.NewRecorder()
-		New(Options{}).ServeHTTP(rec, r)
-	})
-	if rec.Code != 422 || !strings.Contains(rec.Body.String(), "too many bottles") {
-		t.Errorf("status %d; want 422 saying too many bottles", rec.Code)
-	}
-	if mib > 16 {
-		t.Errorf("a %d-byte file allocated %.0f MiB", len(data), mib)
+		body, ct := multipartBody("by-label.csv", data)
+		var rec *httptest.ResponseRecorder
+		mib := allocMiB(func() {
+			r := httptest.NewRequest("POST", "/convert", body)
+			r.Header.Set("Content-Type", ct)
+			rec = httptest.NewRecorder()
+			New(Options{}).ServeHTTP(rec, r)
+		})
+		if rec.Code != 422 || !strings.Contains(rec.Body.String(), "too many bottles") {
+			t.Errorf("quantity %s: status %d; want 422 saying too many bottles", qty, rec.Code)
+		}
+		if mib > 16 {
+			t.Errorf("quantity %s: a %d-byte file allocated %.0f MiB", qty, len(data), mib)
+		}
 	}
 }
