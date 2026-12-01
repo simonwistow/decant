@@ -102,6 +102,9 @@ Stores work the same way: `store.Register` with a key and an `Opener`.
   `TestAllocationBudget` converts a 20,000-bottle export and fails if
   allocations grow past the budget. It is skipped under `-race` and
   `-short`, and `make test` runs it separately.
+- Uploads are untrusted. Nothing in cellarport decompresses them, and a
+  decode may create at most `build.MaxBottles` bottles, however large the
+  quantities in the file. `bomb_test.go` checks both with allocation limits.
 - Themes live in `site/templates/<theme>/` and `site/static/<theme>.css`.
   Fonts are self-hosted under `site/static/fonts/` with their licences.
 

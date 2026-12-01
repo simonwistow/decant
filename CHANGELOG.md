@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Imports refuse files that ask for more than 200,000 bottles. A quantity
+  column is just a number, so before this a 390-byte file asking for a
+  billion bottles could exhaust a server's memory. cellarport never
+  decompresses uploads (zip, gzip, or a gzip-encoded request body), and tests
+  now check that compressed uploads stay small and that quantity bombs are
+  refused.
+
 - cellarport is deployed on Fly, exe.dev and Railway as well as Fastly.
   Railway deploys now upload a `git archive` of HEAD rather than the working
   directory, and `railway.json` is gone: Railway no longer reads it, so the

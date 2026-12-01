@@ -72,7 +72,8 @@ other settings and needs no database, volume, store or backend.
 | Cloud Run | `make -C cellarport/deploy/cloudrun setup deploy` | `GCP_PROJECT`, `GCP_REGION` |
 
 Uploads are limited to 20 MB, or 4 MB on Fastly Compute, where memory per
-request is capped. Under Viceroy, a minimal Go program already uses about
+request is capped. Nothing uploaded is decompressed, and a file may ask for
+at most 200,000 bottles, whatever its quantity columns say. Under Viceroy, a minimal Go program already uses about
 37 MiB of WebAssembly heap and cellarport idles at 40.5 MiB. A 2.7 MB export
 (20,000 bottles) peaks at 71.5 MiB, and a 5.4 MB one (40,000 bottles) at
 101 MiB. 4 MB is about 30,000 bottles.

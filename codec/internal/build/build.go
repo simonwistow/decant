@@ -6,10 +6,21 @@
 package build
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/simonwistow/decant/cellar"
 )
+
+// MaxBottles is the most bottles one Builder will create. Exports give
+// quantities as numbers, so a few bytes can ask for any number of bottles;
+// without a limit, one row saying "1000000000" exhausts memory. It is ten
+// times the largest real cellar seen, and more than the 20 MB cellarport
+// accepts could hold as one row per bottle.
+const MaxBottles = 200_000
+
+// ErrTooManyBottles is returned when a file asks for more than [MaxBottles].
+var ErrTooManyBottles = errors.New("too many bottles")
 
 // Builder accumulates producers, wines and bottles.
 type Builder struct {
@@ -102,6 +113,12 @@ func (b *Builder) LookupWine(key string) string { return b.wines[key] }
 
 // Bottles adds n copies of bt.
 func (b *Builder) Bottles(bt cellar.Bottle, n int) ([]*cellar.Bottle, error) {
+	if n < 0 {
+		return nil, fmt.Errorf("build: negative quantity %d", n)
+	}
+	if n > MaxBottles-b.nb { // checked before anything is allocated
+		return nil, fmt.Errorf("%w: %d more would take the total past %d", ErrTooManyBottles, n, MaxBottles)
+	}
 	out := make([]*cellar.Bottle, 0, n)
 	for range n {
 		b.nb++
