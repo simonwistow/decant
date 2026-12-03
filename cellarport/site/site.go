@@ -570,7 +570,7 @@ func downloadURL(name string, data []byte) template.URL {
 	case ".zip":
 		typ = "application/zip"
 	}
-	return template.URL("data:" + typ + ";base64," + base64.StdEncoding.EncodeToString(data))
+	return template.URL("data:" + typ + ";base64," + base64.StdEncoding.EncodeToString(data)) //nolint:gosec // G203: constant media type and base64 content only; see above and TestDownloadURLs
 }
 
 func fileExt(name string) string {
