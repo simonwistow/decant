@@ -2,6 +2,8 @@ module github.com/simonwistow/decant/cellarport
 
 go 1.26.0
 
+toolchain go1.26.11
+
 require github.com/simonwistow/decant v0.0.0
 
 require (

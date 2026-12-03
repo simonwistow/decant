@@ -139,6 +139,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ### Security
 
+- Go toolchain raised to 1.26.11 (`toolchain` in both go.mod files; the minimum stays Go 1.26). Builds made with Go 1.26.0 carried standard-library vulnerabilities that govulncheck finds reachable: in `encoding/xml` through decant's XLSX reader, and in `net/http`, `crypto/tls`, `crypto/x509` and `net/textproto` in cellarport's server, including GO-2026-6859, which could crash an HTTP/1 server.
+
 - Imports refuse files that ask for more than 200,000 bottles
   (`codec.MaxBottles`), and cellarport for more than 50,000. A quantity
   column is just a number, so before this a 390-byte file asking for a

@@ -2,6 +2,8 @@ module github.com/simonwistow/decant
 
 go 1.26.0
 
+toolchain go1.26.11
+
 require (
 	golang.org/x/text v0.44.0
 	modernc.org/sqlite v1.63.0
