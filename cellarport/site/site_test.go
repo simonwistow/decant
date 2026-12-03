@@ -290,3 +290,27 @@ func TestParseLoss(t *testing.T) {
 		}
 	}
 }
+
+// downloadURL's output reaches the page unescaped, as a template.URL, so it
+// must never contain anything from the upload but base64.
+func TestDownloadURLs(t *testing.T) {
+	safe := regexp.MustCompile(`^data:(text/csv;charset=utf-8|application/json|application/zip|application/octet-stream);base64,[A-Za-z0-9+/=]*$`)
+	hostile := []byte(`"><script>alert(1)</script>` + "\x00\xff")
+	for _, tc := range []struct{ name, typ string }{
+		{"cellar.csv", "text/csv;charset=utf-8"},
+		{"CELLAR.CSV", "text/csv;charset=utf-8"},
+		{"cellar.json", "application/json"},
+		{"cellar.zip", "application/zip"},
+		{"cellar.xlsx", "application/octet-stream"},
+		{`x" onclick="alert(1).csv`, "text/csv;charset=utf-8"},
+		{"<script>", "application/octet-stream"},
+	} {
+		u := string(downloadURL(tc.name, hostile))
+		if !safe.MatchString(u) {
+			t.Errorf("downloadURL(%q) = %q: not a constant type and base64", tc.name, u)
+		}
+		if !strings.HasPrefix(u, "data:"+tc.typ+";base64,") {
+			t.Errorf("downloadURL(%q) = %.60q, want type %s", tc.name, u, tc.typ)
+		}
+	}
+}

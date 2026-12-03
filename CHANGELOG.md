@@ -123,6 +123,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ### Changed
 
+- `decant export` and `decant convert` write files only you can read (0600), and create the output directory as 0750: an export is your whole collection. Files are written through an `os.Root`, so none can land outside the directory given.
 - The code is linted with go-webapp-template's golangci-lint configuration (`.github/golangci.yml`, British spelling). The SQLite store closes rows with `defer`, and a phonetic-hint error in an XLSX file is now reported instead of ignored.
 
 - The model moved from the repository root into package `cellar`: import

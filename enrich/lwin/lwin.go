@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -61,7 +62,7 @@ var required = []string{"LWIN", "STATUS", "DISPLAY_NAME", "PRODUCER_TITLE", "PRO
 
 // LoadFile reads the LWIN database from Liv-ex's XLSX download.
 func LoadFile(path string) (*DB, error) {
-	f, err := os.Open(path)
+	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}

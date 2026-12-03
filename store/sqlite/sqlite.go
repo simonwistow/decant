@@ -156,17 +156,23 @@ func (s *Store) Load(ctx context.Context) (*cellar.Cellar, error) {
 	defer func() { _ = tx.Rollback() }() // ErrTxDone after Commit; nothing to undo
 
 	c := cellar.New()
-	for _, table := range []string{"producers", "wines", "bottles"} {
-		if err := loadTable(ctx, tx, c, table); err != nil {
+	// Producers before wines before bottles, as each refers to the last.
+	for _, t := range []struct{ table, query string }{
+		{"producers", "SELECT data FROM producers ORDER BY seq"},
+		{"wines", "SELECT data FROM wines ORDER BY seq"},
+		{"bottles", "SELECT data FROM bottles ORDER BY seq"},
+	} {
+		if err := loadTable(ctx, tx, c, t.table, t.query); err != nil {
 			return nil, err
 		}
 	}
 	return c, nil
 }
 
-// loadTable adds every row of one table to c, in the order they were saved.
-func loadTable(ctx context.Context, tx *sql.Tx, c *cellar.Cellar, table string) error {
-	rows, err := tx.QueryContext(ctx, "SELECT data FROM "+table+" ORDER BY seq")
+// loadTable adds every row query returns from table to c, in the order they
+// were saved.
+func loadTable(ctx context.Context, tx *sql.Tx, c *cellar.Cellar, table, query string) error {
+	rows, err := tx.QueryContext(ctx, query)
 	if err != nil {
 		return err
 	}
@@ -230,8 +236,9 @@ func (s *Store) Save(ctx context.Context, c *cellar.Cellar) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }() // ErrTxDone after Commit; nothing to undo
-	for _, table := range []string{"bottles", "wines", "producers"} {
-		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table); err != nil {
+	// Bottles before wines before producers, as each refers to the next.
+	for _, query := range []string{"DELETE FROM bottles", "DELETE FROM wines", "DELETE FROM producers"} {
+		if _, err := tx.ExecContext(ctx, query); err != nil {
 			return err
 		}
 	}

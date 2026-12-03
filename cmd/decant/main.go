@@ -571,7 +571,7 @@ func (a *app) delete(args []string) error {
 func readFiles(paths []string) ([]codec.File, error) {
 	var files []codec.File
 	for _, p := range paths {
-		data, err := os.ReadFile(p)
+		data, err := os.ReadFile(filepath.Clean(p))
 		if err != nil {
 			return nil, err
 		}
@@ -672,17 +672,24 @@ func (a *app) writeOutputs(files []codec.File, dir string, force bool) error {
 			return fmt.Errorf("%s exists; use -force to overwrite it", p)
 		}
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	// Exports hold someone's collection, so only they (and their group, for
+	// the directory) can read them. Writing through a Root keeps every file
+	// inside dir, whatever name an encoder gives it.
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return err
 	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
 	for _, f := range files {
-		p := filepath.Join(dir, f.Name)
-		if err := os.WriteFile(p, f.Data, 0o644); err != nil {
+		if err := root.WriteFile(f.Name, f.Data, 0o600); err != nil {
 			return err
 		}
-		fmt.Fprintf(a.err, "wrote %s\n", p)
+		fmt.Fprintf(a.err, "wrote %s\n", filepath.Join(dir, f.Name))
 	}
-	return nil
+	return root.Close()
 }
 
 func (a *app) export(args []string) error {

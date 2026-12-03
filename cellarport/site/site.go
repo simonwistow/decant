@@ -508,17 +508,10 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	for _, f := range out {
-		typ := "application/octet-stream"
-		switch strings.ToLower(fileExt(f.Name)) {
-		case ".csv":
-			typ = "text/csv;charset=utf-8"
-		case ".json":
-			typ = "application/json"
-		}
 		res.Downloads = append(res.Downloads, download{
 			Name: f.Name,
 			Ext:  strings.ToUpper(strings.TrimPrefix(fileExt(f.Name), ".")),
-			URL:  template.URL("data:" + typ + ";base64," + base64.StdEncoding.EncodeToString(f.Data)),
+			URL:  downloadURL(f.Name, f.Data),
 			Size: humanSize(len(f.Data)),
 		})
 	}
@@ -533,7 +526,7 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimSuffix(out[0].Name, fileExt(out[0].Name))
 		name = strings.TrimRight(name, "-0123456789") + ".zip"
 		all := download{All: true, Name: name, Ext: "ZIP", Size: humanSize(len(z)),
-			URL: template.URL("data:application/zip;base64," + base64.StdEncoding.EncodeToString(z))}
+			URL: downloadURL(name, z)}
 		res.Downloads = append([]download{all}, res.Downloads...)
 	}
 	// The page carries the user's collection: never cache it anywhere.
@@ -558,6 +551,26 @@ func zipFiles(files []codec.File) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// downloadURL is a data: URL carrying a converted file, for a download
+// link: cellarport stores nothing, so the page carries the files itself.
+// html/template drops data: URLs given as strings, so this has to be a
+// template.URL. That is safe because nothing in it comes from the upload
+// as text: the media type is one of four constants, chosen by extension,
+// and the content is base64, whose alphabet (A-Z a-z 0-9 + / =) cannot end
+// the attribute or start markup. TestDownloadURLs holds it to that.
+func downloadURL(name string, data []byte) template.URL {
+	typ := "application/octet-stream"
+	switch strings.ToLower(fileExt(name)) {
+	case ".csv":
+		typ = "text/csv;charset=utf-8"
+	case ".json":
+		typ = "application/json"
+	case ".zip":
+		typ = "application/zip"
+	}
+	return template.URL("data:" + typ + ";base64," + base64.StdEncoding.EncodeToString(data))
 }
 
 func fileExt(name string) string {

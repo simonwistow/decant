@@ -14,10 +14,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"mime/multipart"
 	"net/http"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -341,7 +341,7 @@ func (r *run) static() error {
 }
 
 func (r *run) fixture(name string) ([]byte, error) {
-	return os.ReadFile(filepath.Join(r.o.Fixtures, name))
+	return fs.ReadFile(os.DirFS(r.o.Fixtures), name)
 }
 
 var exports = []string{"by-bottle.csv", "past-by-bottle.csv"}

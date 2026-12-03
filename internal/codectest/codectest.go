@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,12 +21,13 @@ import (
 // go test ./codec/... -update
 var Update = flag.Bool("update", false, "rewrite golden files")
 
-// Files reads the named files from dir.
+// Files reads the named files from dir. A name may not leave dir.
 func Files(t *testing.T, dir string, names ...string) []codec.File {
 	t.Helper()
+	fsys := os.DirFS(dir)
 	var out []codec.File
 	for _, n := range names {
-		data, err := os.ReadFile(filepath.Join(dir, n))
+		data, err := fs.ReadFile(fsys, n)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -39,12 +41,12 @@ func Files(t *testing.T, dir string, names ...string) []codec.File {
 func Golden(t *testing.T, path string, got []byte) {
 	t.Helper()
 	if *Update {
-		if err := os.WriteFile(path, got, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Clean(path), got, 0o600); err != nil {
 			t.Fatal(err)
 		}
 		return
 	}
-	want, err := os.ReadFile(path)
+	want, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatalf("%v (run with -update to create it)", err)
 	}
@@ -106,7 +108,7 @@ func RealFiles(t *testing.T, rels ...string) []codec.File {
 	var out []codec.File
 	for _, r := range rels {
 		p := RealData(t, r)
-		data, err := os.ReadFile(p)
+		data, err := os.ReadFile(filepath.Clean(p))
 		if err != nil {
 			t.Fatal(err)
 		}

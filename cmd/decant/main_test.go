@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/simonwistow/decant/codec"
 	"github.com/simonwistow/decant/internal/xlsx/xlsxtest"
 )
 
@@ -259,4 +260,38 @@ func TestVersion(t *testing.T) {
 		}
 	}
 	version = ""
+}
+
+// Exports hold someone's collection: only they may read the files, and an
+// encoder's file name cannot put one outside the directory asked for.
+func TestExportsArePrivateAndStayInTheirDirectory(t *testing.T) {
+	dir := t.TempDir()
+	cellar := filepath.Join(dir, "cellar.json")
+	ok(t, cli(t, cellar, "import", "../../codec/invintory/testdata/by-bottle.csv"))
+
+	out := filepath.Join(dir, "out")
+	ok(t, cli(t, cellar, "export", "-format", "vinocell", "-out", out))
+	fi, err := os.Stat(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := fi.Mode().Perm(); perm&^0o750 != 0 {
+		t.Errorf("export directory is %v, want 0750 or less", perm)
+	}
+	fi, err = os.Stat(filepath.Join(out, "vinocell-import.csv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := fi.Mode().Perm(); perm&^0o600 != 0 {
+		t.Errorf("export file is %v, want 0600 or less", perm)
+	}
+
+	a := &app{out: &bytes.Buffer{}, err: &bytes.Buffer{}}
+	escape := []codec.File{{Name: "../escaped.csv", Data: []byte("x\n")}}
+	if err := a.writeOutputs(escape, out, true); err == nil {
+		t.Error("writeOutputs wrote a file named ../escaped.csv")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "escaped.csv")); err == nil {
+		t.Error("a file escaped the export directory")
+	}
 }
