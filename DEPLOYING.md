@@ -181,14 +181,24 @@ If the VM already exists, skip `create` and make it public directly:
 
 ## After deploying
 
-These checks use the invented test fixtures, never real exports:
+Run the smoke test, which checks every deployment at both its platform's
+own address and its cellarport.wine name (eight sites, listed in
+`cellarport/smoke/smoke.go`):
 
 ```sh
-U=https://violently-humorous-seahorse.edgecompute.app
-curl -s $U/readyz                                         # ok
-curl -sI $U/ | grep -i content-security-policy            # present
-curl -s -F to=cellartracker -F files=@codec/invintory/testdata/by-bottle.csv \
-  $U/convert | grep -o 'download="[^"]*"'                 # cellartracker-import.csv
+make -C cellarport smoke                       # every site
+make -C cellarport smoke EXPECT=$(git rev-parse --short HEAD)   # and require this version
+make -C cellarport smoke SITES=http://localhost:8080             # just these
 ```
+
+For each site it reports the version served and how many days the
+certificate has left (it fails under 14), then checks: `/readyz`; the home
+and a pair page (security headers, canonical URL, structured data, the
+target preselected); `robots.txt`, `sitemap.xml` and `llms.txt`; the icons,
+share image, script, styles and a font; `/detect`; a conversion (download
+offered, `no-store`, `noindex`); and that a bad target, a quantity bomb, an
+upload over 4 MB and an unknown path are refused. It uploads only the
+invented fixtures in `codec/invintory/testdata`. Its own tests run every
+check against the handler, and break the handler to see each check fail.
 
 Then open the page in a browser, convert a file, and download the result.

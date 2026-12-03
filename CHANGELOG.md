@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `make -C cellarport smoke` checks every deployed site, at its platform's
+  own address and its cellarport.wine name: health, security headers,
+  canonical URLs and structured data, the pair pages, robots.txt,
+  sitemap.xml, llms.txt, icons, detection, a conversion, the refusals (bad
+  target, quantity bomb, oversized upload, unknown path), the version
+  served and the certificate's expiry. The checks are tested against the
+  handler itself.
+
 - cellarport is ready for search engines, answer engines and LLMs. Each move
   between two apps has its own page (such as `/cellartracker-to-invintory`)
   with the target app chosen, the steps from export to import, what the
