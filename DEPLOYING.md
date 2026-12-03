@@ -4,7 +4,7 @@ Only **cellarport**, the web converter, is deployed. The `decant` library
 and CLI are installed with `go install` from the public repository and need
 no deployment.
 
-cellarport is live on four platforms:
+cellarport is live on five platforms:
 
 | Platform | URL |
 |---|---|
@@ -12,14 +12,15 @@ cellarport is live on four platforms:
 | Fly | <https://fly.cellarport.wine> (also <https://cellarport.fly.dev>) |
 | exe.dev | <https://exe.cellarport.wine> (also <https://cellarport.exe.xyz>) |
 | Railway | <https://railway.cellarport.wine> (also <https://cellarport-production.up.railway.app>) |
+| Render | <https://render.cellarport.wine> (also <https://cellarport.onrender.com>) |
 
 The `cellarport.wine` names are CNAMEs (A and AAAA records for Fly) at the
 DNS host. Each platform also has the name registered so it can issue the
 certificate: `flyctl certs add`, `ssh exe.dev domain add <vm> <name>`, and a
 custom domain on the Railway service.
 
-The Render and Cloud Run configurations are written but have never been used
-against the real platforms.
+The Cloud Run configuration is written but has never been used against the
+real platform.
 
 ## What gets deployed
 
@@ -70,7 +71,7 @@ not print them.
 | Fly | `FLY_API_TOKEN`, `FLY_ORGANISATION`, `FLY_APP_NAME`, `FLY_REGION` |
 | exe.dev | none: your ssh key registered with exe.dev; optionally `EXE_DOMAIN` |
 | Railway | `RAILWAY_TOKEN`: a project token; optionally `RAILWAY_SERVICE_NAME` (default `cellarport`) |
-| Render | none: set up in Render's dashboard |
+| Render | `RENDER_API_KEY`, `RENDER_SERVICE_NAME`; optionally `RENDER_OWNER_ID` (only needed if the key sees more than one workspace) |
 | Cloud Run | `GCP_PROJECT`, `GCP_REGION`, with `gcloud` logged in |
 
 ## Before deploying
@@ -157,8 +158,17 @@ reads `railway.json`, so set the service up once by hand:
 Until step 3 is done, Railway's own builder finds `go.mod` at the root and
 builds the `decant` CLI instead of cellarport.
 
-**Render**: create a Blueprint in the dashboard with the file path
-`cellarport/deploy/render/render.yaml`. It deploys on each push.
+**Render** builds from the GitHub repository (Render must have access to
+it) and deploys each push to `main`; there is no deploy command. The
+service was created once through Render's API with the settings in
+`cellarport/deploy/render/render.yaml` (Docker, free plan, `/readyz`,
+`CELLARPORT_THEME=spill`); a Blueprint pointing at that file does the same
+from the dashboard. Render passes no build arguments, so the image says
+`dev` and the server shows the first seven characters of
+`RENDER_GIT_COMMIT` instead. The free plan sleeps when idle, so the first
+request after a while can take up to a minute. `render.cellarport.wine` is
+a custom domain on the service (a CNAME to `cellarport.onrender.com`); a
+workspace without a payment method gets only two custom domains in all.
 
 ## exe.dev
 
@@ -182,7 +192,7 @@ If the VM already exists, skip `create` and make it public directly:
 ## After deploying
 
 Run the smoke test, which checks every deployment at both its platform's
-own address and its cellarport.wine name (eight sites, listed in
+own address and its cellarport.wine name (ten sites, listed in
 `cellarport/smoke/smoke.go`):
 
 ```sh

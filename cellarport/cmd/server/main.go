@@ -2,7 +2,10 @@
 // platforms (Fly, Railway, Render, Cloud Run) and VMs (exe.dev).
 //
 // It listens on APP_ADDR if set, else on :$PORT (default 8080).
-// CELLARPORT_THEME picks the look: spill (the default) or rack.
+// CELLARPORT_THEME picks the look: spill (the default) or rack. The footer
+// shows the version built in, or on Render, which builds the image from the
+// repository without build arguments, the commit it deployed
+// (RENDER_GIT_COMMIT).
 package main
 
 import (
@@ -21,6 +24,18 @@ import (
 // version is set at build time with -ldflags "-X main.version=…".
 var version = "dev"
 
+// versionOf is the version to show: the one built in, else the commit a
+// platform says it deployed, shortened as git rev-parse --short does.
+func versionOf(built string, getenv func(string) string) string {
+	if built != "" && built != "dev" {
+		return built
+	}
+	if c := getenv("RENDER_GIT_COMMIT"); len(c) >= 7 {
+		return c[:7]
+	}
+	return built
+}
+
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	addr := os.Getenv("APP_ADDR")
@@ -31,6 +46,7 @@ func main() {
 		}
 		addr = ":" + port
 	}
+	version := versionOf(version, os.Getenv)
 	theme := os.Getenv("CELLARPORT_THEME")
 	if !site.ValidTheme(theme) {
 		log.Error("unknown CELLARPORT_THEME", "theme", theme, "themes", site.Themes())

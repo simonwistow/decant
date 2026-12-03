@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- cellarport is deployed on Render too (https://render.cellarport.wine,
+  also https://cellarport.onrender.com),
+  building from GitHub on each push to `main`. The server shows the commit
+  Render deployed (`RENDER_GIT_COMMIT`) when no version was built in, and
+  the smoke test checks Render as well.
+
 - `make -C cellarport smoke` checks every deployed site, at its platform's
   own address and its cellarport.wine name: health, security headers,
   canonical URLs and structured data, the pair pages, robots.txt,

@@ -43,11 +43,13 @@ var Sites = []Site{
 	{"exe.dev (domain)", "https://exe.cellarport.wine"},
 	{"Railway", "https://cellarport-production.up.railway.app"},
 	{"Railway (domain)", "https://railway.cellarport.wine"},
+	{"Render", "https://cellarport.onrender.com"},
+	{"Render (domain)", "https://render.cellarport.wine"},
 }
 
 // Options configure a run.
 type Options struct {
-	Client *http.Client // nil means a client with a 30-second timeout
+	Client *http.Client // nil means a client with a 90-second timeout
 	// Fixtures is the directory holding InVintory's invented test exports
 	// (by-bottle.csv, past-by-bottle.csv, by-label.csv).
 	Fixtures string
@@ -91,7 +93,8 @@ type run struct {
 // Run checks the cellarport at base, such as https://www.cellarport.wine.
 func Run(ctx context.Context, base string, o Options) Report {
 	if o.Client == nil {
-		o.Client = &http.Client{Timeout: 30 * time.Second}
+		// Render's free plan can take most of a minute to wake.
+		o.Client = &http.Client{Timeout: 90 * time.Second}
 	}
 	rep := &Report{CertDays: -1}
 	r := &run{ctx: ctx, base: strings.TrimRight(base, "/"), o: o, rep: rep}
