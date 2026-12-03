@@ -241,3 +241,22 @@ func TestEnrich(t *testing.T) {
 		t.Errorf("missing -lwin: %+v", r)
 	}
 }
+
+func TestVersion(t *testing.T) {
+	for _, tc := range []struct {
+		built string
+		args  []string
+		want  string
+	}{
+		{"", []string{"version"}, "decant dev\n"}, // a test binary has no module version
+		{"v1.2.3", []string{"version"}, "decant v1.2.3\n"},
+		{"v1.2.3", []string{"-version"}, "decant v1.2.3\n"},
+	} {
+		version = tc.built
+		var out, errOut strings.Builder
+		if code := run(tc.args, &out, &errOut); code != 0 || out.String() != tc.want {
+			t.Errorf("%q built %q: exit %d, %q (stderr %q); want %q", tc.args, tc.built, code, out.String(), errOut.String(), tc.want)
+		}
+	}
+	version = ""
+}

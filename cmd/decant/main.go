@@ -22,6 +22,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -40,6 +41,21 @@ import (
 
 // now is replaced in tests.
 var now = time.Now
+
+// version is set when building a release, with -ldflags "-X main.version=…".
+var version = ""
+
+// versionString is the version built in, else the module version a
+// "go install …@vX.Y.Z" build records, else "dev".
+func versionString() string {
+	if version != "" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return "dev"
+}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -73,6 +89,7 @@ Commands:
   convert   convert app exports to another format without touching the cellar
   detect    say which app produced some files
   formats   list supported formats and storage
+  version   print decant's version
 
 The cellar file is -cellar, else $DECANT_CELLAR, else cellar.json. Its
 extension picks the storage: .json, .csv, .db or .sqlite.
@@ -90,11 +107,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	a := &app{out: stdout, err: stderr}
 	global.StringVar(&a.cellarPath, "cellar", def, "cellar file")
+	showVersion := global.Bool("version", false, "print decant's version")
 	if err := global.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
 		return 2
+	}
+	if *showVersion || global.Arg(0) == "version" {
+		fmt.Fprintln(stdout, "decant", versionString())
+		return 0
 	}
 	if global.NArg() == 0 {
 		fmt.Fprint(stderr, usage)
