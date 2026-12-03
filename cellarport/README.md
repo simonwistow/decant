@@ -30,10 +30,36 @@ where it runs, and the page works the same without it:
   pool rises, and Rack's bottles leave the rack. Visitors who ask for reduced
   motion get no animation.
 - **In-memory downloads:** results become Blob links.
-- **The last target app is remembered** in the browser.
+- **The last target app is remembered** in the browser, except on a pair's
+  page, which chooses the target itself.
 
 When VinoCell splits a large cellar into several files, the result also
 offers a zip of them all, with or without JavaScript.
+
+## Pages for search engines and LLMs
+
+Besides the home page, each move between two apps has a page of its own,
+such as `/cellartracker-to-invintory` (six in all). It has the form with the
+target chosen, the steps from exporting to importing, what the target app
+can't hold, and questions and answers.
+
+Everything search engines, answer engines and LLMs read is in one place,
+`site/seo.go`, shared by both themes through `site/templates/shared/`:
+
+- page titles, descriptions, the canonical URL (`SiteURL`,
+  https://www.cellarport.wine, whichever host serves the page) and Open
+  Graph tags, with a share image (`site/static/og.png`) and icons;
+- structured data (schema.org JSON-LD): WebSite, WebApplication and an
+  FAQPage on the home page; HowTo, FAQPage and BreadcrumbList on each pair's
+  page. The visible questions and steps come from the same data, and tests
+  check that the page shows what its structured data claims;
+- what each app's import can't hold (`Drops` on each format), which a test
+  keeps in step with what its codec reports losing;
+- `/robots.txt` (everything allowed), `/sitemap.xml` and `/llms.txt`, a
+  Markdown summary for language models (see llmstxt.org).
+
+Result and error pages are marked `noindex`. Change the wording in
+`seo.go`, and the pages, structured data and llms.txt all follow.
 
 It stores nothing: files are read into memory, converted, and returned
 inside the response page as download links. Logs record only the request

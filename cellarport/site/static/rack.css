@@ -77,3 +77,13 @@ body.rack { background: var(--night); color: var(--cream); }
 .rack.dragging .drop { border-color: var(--wine); background: #FFFBF3; }
 @keyframes arrive { from { transform: translateX(-40px) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes glow { from { box-shadow: 0 0 0 2px var(--gold); } to { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(217, 164, 65, 0.7); } }
+
+/* Sections below the form (templates/shared). */
+.rack .more { margin-top: 56px; }
+.rack .stage + .more { margin-top: 0; }
+.rack .more h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 30px; margin-bottom: 18px; }
+.rack .qa p, .rack .drops > p, .rack .guide li { color: var(--soft); }
+.rack .drops li { border-color: var(--slot); }
+.rack .more .steps li::before { border-color: var(--soft); color: var(--cream); }
+.rack .moves a { border-color: var(--slot); background: var(--shelf); color: var(--cream); }
+.rack .moves a:hover { border-color: var(--gold); color: var(--cream); }

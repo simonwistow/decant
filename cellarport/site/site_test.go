@@ -242,7 +242,7 @@ func TestThemes(t *testing.T) {
 				t.Errorf("%s/%s: inline style attribute, which the CSP blocks", theme, name)
 			}
 			for _, m := range external.FindAllString(body, -1) {
-				if !strings.Contains(m, "github.com/simonwistow/decant") { // a plain link, not a resource
+				if !strings.Contains(m, "github.com/simonwistow/decant") && !strings.Contains(m, `"`+SiteURL) { // a plain link, not a resource
 					t.Errorf("%s/%s: loads from another site: %s", theme, name, m)
 				}
 			}

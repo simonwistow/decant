@@ -59,3 +59,15 @@ button[type=submit]:disabled { cursor: progress; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .drop .detected strong { font: 600 14px Inter, system-ui, sans-serif; }
+
+/* Sections below the form, shared by every theme (templates/shared). */
+.more ul { margin: 0; padding: 0; list-style: none; }
+.more h3 { font-size: 17px; margin-bottom: 6px; }
+.guide .steps { max-width: 46em; }
+.drops > p { max-width: 42em; }
+.drops ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 32px; margin-top: 14px; }
+.drops li { padding: 8px 0; border-top: 1px solid; font-size: 15px; }
+.qas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px 40px; }
+.qa p { font-size: 15px; }
+.moves ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.moves a { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1.5px solid; text-decoration: none; font-weight: 600; font-size: 15px; }

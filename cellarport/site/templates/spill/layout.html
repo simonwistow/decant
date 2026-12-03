@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>{{.}}</title>
+{{template "meta" .}}
 <link rel="stylesheet" href="/static/common.css">
 <link rel="stylesheet" href="/static/spill.css">
 <script src="/static/app.js" defer></script>
@@ -55,7 +55,7 @@
 
 {{define "foot"}}
 <footer class="wrap site-foot">
-  <span>cellarport converts in memory and keeps nothing you upload.</span>
+  <span>cellarport converts in memory and keeps nothing you upload. It is independent, and not affiliated with CellarTracker, InVintory or VinoCell.</span>
   <span>Built on <a href="https://github.com/simonwistow/decant">decant</a> · MIT licence{{if .}} · {{.}}{{end}}</span>
 </footer>
 </body>

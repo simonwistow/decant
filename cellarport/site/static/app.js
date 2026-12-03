@@ -7,7 +7,8 @@
 //  - the form uploads in the background, and the theme animates with the
 //    real upload progress (Spill's pool rises; Rack's bottles leave);
 //  - downloads become in-memory files (blob: links);
-//  - the last target app is remembered in this browser.
+//  - the last target app is remembered in this browser (except on a pair's
+//    page, such as /cellartracker-to-invintory, which chooses it).
 (() => {
   "use strict";
 
@@ -216,7 +217,7 @@
     if (!form) return;
     const input = form.querySelector("input[type=file]");
     const to = form.querySelector("select[name=to]");
-    if (to && remembered() && [...to.options].some((o) => o.value === remembered())) to.value = remembered();
+    if (to && !form.hasAttribute("data-fixed-to") && remembered() && [...to.options].some((o) => o.value === remembered())) to.value = remembered();
     to?.addEventListener("change", () => remember(to.value));
     input?.addEventListener("change", () => detect(form, input));
     form.addEventListener("submit", (e) => submit(form, e));

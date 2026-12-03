@@ -93,3 +93,12 @@ body.spill { background: var(--wine); color: var(--ink); }
 @keyframes flow { to { stroke-dashoffset: -38; } }
 @keyframes ripple { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
 @keyframes splash { to { transform: scale(2.4); opacity: 0; } }
+
+/* Sections below the form (templates/shared), in the pool. */
+.spill .more { margin-top: 56px; }
+.spill .more h2 { font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; font-size: 32px; margin-bottom: 18px; }
+.spill .qa p, .spill .drops > p, .spill .guide li { color: #F1DCE2; }
+.spill .drops li { border-color: rgba(251, 243, 234, 0.25); }
+.spill .more .steps li::before { border-color: var(--paper); color: var(--paper); }
+.spill .moves a { border-color: rgba(251, 243, 234, 0.45); color: var(--paper); }
+.spill .moves a:hover { background: var(--paper); color: var(--wine); }

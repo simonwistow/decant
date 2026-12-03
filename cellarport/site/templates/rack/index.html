@@ -1,11 +1,16 @@
-{{template "head" "cellarport: restack your cellar in a different app"}}
+{{template "head" .Page}}
 {{template "masthead"}}
 <main class="wrap">
   <div class="stage">
     <div class="lead">
+      {{with .Pair}}
+      <h1>Restack your {{.From.Label}} cellar in {{.To.Label}}.</h1>
+      <p class="lede">{{.Lede}}</p>
+      {{else}}
       <h1>Restack your cellar in a different app.</h1>
       <p class="lede">Every bottle, every shelf, carried from CellarTracker, InVintory or VinoCell to the next one. Nothing you upload is kept.</p>
-      <form class="label" method="post" action="/convert" enctype="multipart/form-data">
+      {{end}}
+      <form class="label" method="post" action="/convert" enctype="multipart/form-data"{if .Pair} data-fixed-to{end}>
         <div class="label-inner">
           <div class="small-caps">Grand Cru Conversion</div>
           {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
@@ -18,7 +23,7 @@
           <div class="bottled">
             <label for="to">Bottled for</label>
             <select id="to" name="to" required>
-              {{range .Formats}}<option value="{{.Codec}}"{{if .Default}} selected{{end}}>{{.Label}}</option>
+              {{range .Formats}}<option value="{{.Codec}}"{{if $.Pair}}{{if eq .Codec $.Pair.To.Codec}} selected{{end}}{{else if .Default}} selected{{end}}>{{.Label}}</option>
               {{end}}
             </select>
           </div>
@@ -40,6 +45,7 @@
     {{template "rack"}}
   </div>
 
+  {{with .Pair}}{{template "guide" .}}{{else}}
   <section class="export" id="export">
     <h2>What to export</h2>
     <div class="apps">
@@ -48,5 +54,8 @@
     {{end}}{{end}}
     </div>
   </section>
+  {{end}}
+  {{template "faq" .FAQ}}
+  {{template "moves" .}}
 </main>
 {{template "foot" .Version}}

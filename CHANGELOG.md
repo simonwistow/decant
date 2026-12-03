@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- cellarport is ready for search engines, answer engines and LLMs. Each move
+  between two apps has its own page (such as `/cellartracker-to-invintory`)
+  with the target app chosen, the steps from export to import, what the
+  target can't hold, and questions and answers. Every page has a title with
+  the app names, a description, a canonical URL on www.cellarport.wine,
+  Open Graph tags with a share image, icons, and schema.org structured data
+  (WebApplication, FAQPage, HowTo, BreadcrumbList). The site serves
+  `/robots.txt`, `/sitemap.xml`, `/llms.txt` and `/favicon.ico`. The
+  wording lives in one file (`cellarport/site/seo.go`), shared by both
+  themes. Result and error pages are `noindex`. The home page gains
+  questions and answers and links to every move, and the footer says
+  cellarport is independent of the apps it converts between.
+
 - Imports refuse files that ask for more than 200,000 bottles
   (`codec.MaxBottles`), and cellarport for more than 50,000. A quantity
   column is just a number, so before this a 390-byte file asking for a

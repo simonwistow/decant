@@ -63,12 +63,13 @@ const DefaultTheme = "spill"
 
 // themes maps each theme's name to its parsed pages. A theme is a folder
 // under templates/ holding layout.html, index.html and result.html, plus
-// static/<name>.css.
+// static/<name>.css. Every theme also gets templates/shared: the head's
+// metadata and the sections whose words come from seo.go.
 var themes = func() map[string]*template.Template {
 	funcs := template.FuncMap{"label": label, "rack": rackSlots}
 	out := map[string]*template.Template{}
 	for _, name := range []string{"spill", "rack"} {
-		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/"+name+"/*.html"))
+		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/shared/*.html", "templates/"+name+"/*.html"))
 	}
 	return out
 }()
@@ -108,6 +109,7 @@ type format struct {
 	App     bool     // a cellar app, as opposed to decant's own formats
 	Export  string   // how to export from the app
 	Steps   []string // how to import a converted file into the app
+	Drops   []drop   // what the app's import has no place for (seo.go)
 	Default bool
 }
 
@@ -119,6 +121,16 @@ var formats = []format{
 			"Their staff match each wine by hand, which takes a day or two.",
 			"Check the matches they send back, then import.",
 		},
+		Drops: []drop{
+			{"all but the latest tasting note", "All but the latest tasting note on each bottle"},
+			{"ratings other than WA, WS and WE", "Critic scores other than Wine Advocate, Wine Spectator and Wine Enthusiast"},
+			{"ratings without a numeric score", "Your ratings that have no numeric score, such as \u201cLoved\u201d"},
+			{"peak windows", "Peak drinking windows (the drinking window itself comes across)"},
+			{"tags", "Bottle tags"},
+			{"purchase addresses and order numbers", "Purchase addresses and order numbers"},
+			{"vintages (unknown; CellarTracker requires one)", "Unknown vintages (CellarTracker requires one)"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
+		},
 		Default: true},
 	{Codec: "invintory", Label: "InVintory", App: true,
 		Export: "Collection, Download CSV, grouped by bottle. Do the same from Past bottles to include what you've drunk.",
@@ -126,6 +138,19 @@ var formats = []format{
 			"On app.invintory.com open Bottles, Import, Import spreadsheet.",
 			"Upload this file and submit it.",
 			"InVintory's team matches the wines, which can take up to a week.",
+		},
+		Drops: []drop{
+			{"tasting notes and ratings", "Tasting notes and your ratings of them"},
+			{"wine ratings", "Critic and community ratings"},
+			{"wine notes", "Notes about a wine"},
+			{"drinking windows (InVintory supplies its own)", "Drinking windows (InVintory supplies its own)"},
+			{"country, region and appellation (InVintory matches wines itself)", "Country, region and appellation (InVintory matches each wine itself)"},
+			{"removal reasons and notes", "Why a bottle left the cellar, and notes about it"},
+			{"purchase addresses, notes, order numbers and delivery dates", "Purchase addresses, notes, order numbers and delivery dates"},
+			{"tags", "Bottle tags"},
+			{"removed bottles with no removal date (dated today, because InVintory needs a date)", "Removal dates that were never recorded (InVintory needs one, so those bottles are dated the day you convert)"},
+			{"wines with no producer (InVintory requires one)", "Wines with no producer (InVintory requires one)"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
 		}},
 	{Codec: "vinocell", Label: "VinoCell", App: true,
 		Export: "Use VinoCell's CSV export and upload all the files it produces: wines, bottles stored, bottles gone and ratings.",
@@ -133,6 +158,16 @@ var formats = []format{
 			"Open VinoCell and choose its CSV import.",
 			"Pick the downloaded file.",
 			"VinoCell takes up to 500 wines per file; a larger cellar comes as several files, so import each one.",
+		},
+		Drops: []drop{
+			{"bottle locations", "Bottle locations"},
+			{"purchase details", "Purchase details"},
+			{"removal dates, reasons and notes", "When and why a bottle left the cellar, and notes about it"},
+			{"bottle notes and tags", "Bottle notes and tags"},
+			{"tasting ratings", "Your ratings on tasting notes"},
+			{"all but one tasting note per wine", "All but one tasting note per wine"},
+			{"wine ratings", "Critic and community ratings"},
+			{"price currencies (VinoCell assumes its own)", "Price currencies (VinoCell assumes its own)"},
 		}},
 	{Codec: "json", Label: "decant JSON",
 		Export: "A file saved by decant.",
@@ -193,6 +228,15 @@ func New(opts Options) http.Handler {
 	s := &server{opts: opts, pages: pages}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.index)
+	for _, p := range pairs() {
+		mux.HandleFunc("GET "+p.Path(), func(w http.ResponseWriter, r *http.Request) { s.pairPage(w, p) })
+	}
+	mux.HandleFunc("GET /robots.txt", robotsTxt)
+	mux.HandleFunc("GET /sitemap.xml", sitemapXML)
+	mux.HandleFunc("GET /llms.txt", llmsTxt)
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, staticFS, "static/favicon.ico")
+	})
 	mux.HandleFunc("POST /convert", s.convert)
 	mux.HandleFunc("POST /detect", s.detect)
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok\n") })
@@ -233,10 +277,20 @@ func (s *server) middleware(next http.Handler) http.Handler {
 	})
 }
 
+// indexData fills the form page: the home page, a pair's page (Pair set),
+// or the form again with an error.
 type indexData struct {
+	Page    page
 	Formats []format
+	Pair    *pair  // the move this page is about; nil on the home page
+	Pairs   []pair // every move, for links
+	FAQ     []qa
 	Version string
 	Error   string
+}
+
+func (s *server) homeData(errMsg string) indexData {
+	return indexData{Page: homePage(), Formats: formats, Pairs: pairs(), FAQ: homeFAQ(), Version: s.opts.Version, Error: errMsg}
 }
 
 func (s *server) render(w http.ResponseWriter, status int, name string, data any) {
@@ -252,7 +306,13 @@ func (s *server) render(w http.ResponseWriter, status int, name string, data any
 }
 
 func (s *server) index(w http.ResponseWriter, r *http.Request) {
-	s.render(w, http.StatusOK, "index.html", indexData{Formats: formats, Version: s.opts.Version})
+	s.render(w, http.StatusOK, "index.html", s.homeData(""))
+}
+
+func (s *server) pairPage(w http.ResponseWriter, p pair) {
+	d := s.homeData("")
+	d.Page, d.Pair, d.FAQ = p.Page(), &p, p.FAQ()
+	s.render(w, http.StatusOK, "index.html", d)
 }
 
 // download is one converted file, embedded in the page.
@@ -291,6 +351,7 @@ type fileMatch struct {
 }
 
 type resultData struct {
+	Page                       page
 	From, To                   format
 	Files                      []fileMatch
 	Wines, Bottles, Kept, Past int
@@ -314,7 +375,9 @@ func (s *server) fail(w http.ResponseWriter, err error) {
 		s.opts.Logger.Error("convert", "err", err)
 		ue = &uploadError{http.StatusInternalServerError, "Something went wrong converting those files."}
 	}
-	s.render(w, ue.status, "index.html", indexData{Formats: formats, Version: s.opts.Version, Error: ue.msg})
+	d := s.homeData(ue.msg)
+	d.Page.NoIndex = true
+	s.render(w, ue.status, "index.html", d)
 }
 
 // readUpload reads the form without touching disk: multipart parts are
@@ -424,6 +487,7 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 
 	source, _ := formatFor(dec.Name())
 	res := resultData{
+		Page: resultPage(),
 		From: source, To: target,
 		Wines: len(cellar.Wines()), Bottles: len(cellar.Bottles()), Kept: len(cellar.InCellar()),
 		Past:    len(cellar.Bottles()) - len(cellar.InCellar()),

@@ -1,10 +1,15 @@
-{{template "head" "cellarport: pour your cellar into a new app"}}
+{{template "head" .Page}}
 <div class="top">
   {{template "masthead"}}
   <section class="wrap hero">
     <div class="hero-text">
+      {{with .Pair}}
+      <h1>Pour your cellar from {{.From.Label}} <em>into {{.To.Label}}.</em></h1>
+      <p class="lede">{{.Lede}}</p>
+      {{else}}
       <h1>Pour your cellar <em>into a new app.</em></h1>
       <p class="lede">Upload the export from CellarTracker, InVintory or VinoCell. We'll tip it into whichever one you're moving to, and tell you about anything that spilled.</p>
+      {{end}}
     </div>
     {{template "bottle" false}}
   </section>
@@ -12,7 +17,7 @@
 {{template "edge"}}
 <div class="pool">
   <main class="wrap">
-    <form class="card" method="post" action="/convert" enctype="multipart/form-data">
+    <form class="card" method="post" action="/convert" enctype="multipart/form-data"{if .Pair} data-fixed-to{end}>
       {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
       <label class="drop">
         <strong>Your export files</strong>
@@ -23,7 +28,7 @@
       <div class="controls">
         <label class="field">Pour it into
           <select name="to" required>
-            {{range .Formats}}<option value="{{.Codec}}"{{if .Default}} selected{{end}}>{{.Label}}</option>
+            {{range .Formats}}<option value="{{.Codec}}"{{if $.Pair}}{{if eq .Codec $.Pair.To.Codec}} selected{{end}}{{else if .Default}} selected{{end}}>{{.Label}}</option>
             {{end}}
           </select>
         </label>
@@ -42,6 +47,7 @@
       </div>
     </form>
 
+    {{with .Pair}}{{template "guide" .}}{{else}}
     <section class="export" id="export">
       <h2>What to export</h2>
       <div class="apps">
@@ -50,6 +56,9 @@
       {{end}}{{end}}
       </div>
     </section>
+    {{end}}
+    {{template "faq" .FAQ}}
+    {{template "moves" .}}
   </main>
   {{template "foot" .Version}}
 </div>

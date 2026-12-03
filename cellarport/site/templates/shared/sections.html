@@ -1,0 +1,35 @@
+{{/* Sections shared by every theme, below the form. Their words come from
+     seo.go, so the page says what its structured data says. Each theme's
+     CSS styles .more. */}}
+
+{{/* A pair's page: how the move goes, and what the new app can't hold. */}}
+{{define "guide"}}
+<section class="more guide">
+  <h2>How to move from {{.From.Label}} to {{.To.Label}}</h2>
+  <ol class="steps">{{range .Steps}}<li><span>{{.}}</span></li>{{end}}</ol>
+</section>
+<section class="more drops">
+  <h2>What {{.To.Label}} can't hold</h2>
+  <p>{{.To.Label}}'s import has no place for these. After converting, cellarport lists which of them your cellar had, and how many bottles or wines each affects.</p>
+  <ul>{{range .Drops}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{end}}
+
+{{define "faq"}}
+<section class="more faq" id="questions">
+  <h2>Questions</h2>
+  <div class="qas">{{range .}}
+    <div class="qa"><h3>{{.Q}}</h3><p>{{.A}}</p></div>{{end}}
+  </div>
+</section>
+{{end}}
+
+{{/* Links to every pair's page; the current one isn't a link. */}}
+{{define "moves"}}
+<section class="more moves" id="moves">
+  <h2>{{if .Pair}}Other moves{{else}}Moving between apps{{end}}</h2>
+  <ul>{{range .Pairs}}{{if not (and $.Pair (eq .Path $.Pair.Path))}}
+    <li><a href="{{.Path}}">{{.From.Label}} <span aria-hidden="true">→</span><span class="visually-hidden">to</span> {{.To.Label}}</a></li>{{end}}{{end}}
+  </ul>
+</section>
+{{end}}
