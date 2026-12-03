@@ -19,6 +19,10 @@ Status: early. Working so far:
 
 ## Command line
 
+Install with Go, or download a binary for Linux or macOS from the
+[releases](https://github.com/simonwistow/decant/releases) page
+(see [docs/RELEASING.md](docs/RELEASING.md#what-a-release-contains)):
+
 ```sh
 go install github.com/simonwistow/decant/cmd/decant@latest
 

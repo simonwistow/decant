@@ -3,6 +3,7 @@
 ## Requirements
 
 - Go 1.26.
+- golangci-lint v2.15, for `make lint`.
 - Optional: the Fastly CLI, to run cellarport under Viceroy; Docker, to
   build the container image.
 
@@ -12,6 +13,19 @@ cellarport in `cellarport/`, which builds against the library beside it
 each directory holds.
 
 ## Build and test
+
+The root `Makefile` runs what CI runs (`make help` lists its targets):
+
+```sh
+make test          # race tests of both modules, the wasip1 build, the allocation budget
+make lint          # golangci-lint v2.15 (as CI pins), the changelog lint, the wasip1 vet
+make vuln          # govulncheck, both modules
+make smoke-local   # serve cellarport on localhost and smoke-test it
+make build         # decant and the cellarport server into bin/, versioned by git describe
+make check         # all of the above, the Fastly build and the container image (needs Docker)
+```
+
+Or piece by piece:
 
 ```sh
 go build ./...
@@ -114,7 +128,16 @@ Stores work the same way: `store.Register` with a key and an `Opener`.
 
 Deployment is in [DEPLOYING.md](DEPLOYING.md).
 
+## CI and releases
+
+`.github/workflows/ci.yml` runs on every push and pull request: lint and
+govulncheck, the tests and the local smoke test on Linux (`ubuntu-26.04`)
+and macOS (`macos-26`), and the builds, including the container image.
+Pushing a `vX.Y.Z` tag runs `release.yml`, which builds, runs and publishes
+the binaries and the image: see [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Changes
 
-Add each user-visible change to `CHANGELOG.md` under "Unreleased", and update
-the README or `docs/` in the same commit.
+Add each user-visible change to `CHANGELOG.md` under `## [Unreleased]`, in
+its Keep a Changelog group (Added, Changed, Fixed, …), and update the README
+or `docs/` in the same commit.

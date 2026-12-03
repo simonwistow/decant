@@ -1,0 +1,88 @@
+name: CI
+
+# Runs on every branch push and pull request. Tags are covered by
+# release.yml, which calls this workflow before publishing anything.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            cellarport/go.sum
+      - name: golangci-lint (decant)
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15
+          args: --config .github/golangci.yml
+      - name: golangci-lint (cellarport)
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15
+          working-directory: cellarport
+          args: --config ../.github/golangci.yml
+      # Caught here, on every push, rather than when a release tag is
+      # refused for it.
+      - name: CHANGELOG.md follows Keep a Changelog
+        run: go run ./internal/cmd/changelog lint
+      - name: Vet the wasip1 (Fastly) build
+        working-directory: cellarport
+        run: GOOS=wasip1 GOARCH=wasm go vet ./cmd/edge
+      - name: govulncheck (decant)
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: govulncheck (cellarport)
+        working-directory: cellarport
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  # Linux and macOS, each on the newest runner image GitHub offers.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            cellarport/go.sum
+      - name: Test both modules
+        run: make test
+      - name: Smoke test a locally served cellarport
+        run: make smoke-local
+
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            cellarport/go.sum
+      - name: Build decant and the cellarport server
+        run: make build
+      - name: Build the Fastly Compute (wasip1) binary
+        run: make edge-build
+      - name: Build the cellarport container image
+        run: make docker-build VERSION=ci
