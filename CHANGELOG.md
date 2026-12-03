@@ -7,6 +7,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+
 ### Added
 
 - `decant version` (and `decant -version`) prints the version: the one a release builds in, else the module version `go install …@vX.Y.Z` records.
@@ -156,4 +158,5 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   `secrets/` or `.git` to the builder: a `.dockerignore` keeps them out of
   the build context, and a test guards it.
 
-[Unreleased]: https://github.com/simonwistow/decant/commits/main
+[Unreleased]: https://github.com/simonwistow/decant/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/simonwistow/decant/releases/tag/v0.1.0
