@@ -131,7 +131,7 @@ func (s *Store) migrate(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }() // ErrTxDone after Commit; nothing to undo
 		if _, err := tx.ExecContext(ctx, schema); err != nil {
 			return err
 		}
@@ -153,33 +153,37 @@ func (s *Store) Load(ctx context.Context) (*cellar.Cellar, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // ErrTxDone after Commit; nothing to undo
 
 	c := cellar.New()
 	for _, table := range []string{"producers", "wines", "bottles"} {
-		rows, err := tx.QueryContext(ctx, "SELECT data FROM "+table+" ORDER BY seq")
-		if err != nil {
-			return nil, err
-		}
-		for rows.Next() {
-			var data string
-			if err := rows.Scan(&data); err != nil {
-				rows.Close()
-				return nil, err
-			}
-			if err := add(c, table, data); err != nil {
-				rows.Close()
-				return nil, fmt.Errorf("sqlite store: %s: %w", table, err)
-			}
-		}
-		if err := rows.Close(); err != nil {
-			return nil, err
-		}
-		if err := rows.Err(); err != nil {
+		if err := loadTable(ctx, tx, c, table); err != nil {
 			return nil, err
 		}
 	}
 	return c, nil
+}
+
+// loadTable adds every row of one table to c, in the order they were saved.
+func loadTable(ctx context.Context, tx *sql.Tx, c *cellar.Cellar, table string) error {
+	rows, err := tx.QueryContext(ctx, "SELECT data FROM "+table+" ORDER BY seq")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var data string
+		if err := rows.Scan(&data); err != nil {
+			return err
+		}
+		if err := add(c, table, data); err != nil {
+			return fmt.Errorf("sqlite store: %s: %w", table, err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	return rows.Close()
 }
 
 func add(c *cellar.Cellar, table, data string) error {
@@ -225,7 +229,7 @@ func (s *Store) Save(ctx context.Context, c *cellar.Cellar) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }() // ErrTxDone after Commit; nothing to undo
 	for _, table := range []string{"bottles", "wines", "producers"} {
 		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table); err != nil {
 			return err

@@ -239,7 +239,7 @@ func New(opts Options) http.Handler {
 	})
 	mux.HandleFunc("POST /convert", s.convert)
 	mux.HandleFunc("POST /detect", s.detect)
-	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok\n") })
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, "ok\n") })
 	mux.Handle("GET /static/", http.FileServerFS(staticFS))
 	return s.middleware(mux)
 }
@@ -302,7 +302,7 @@ func (s *server) render(w http.ResponseWriter, status int, name string, data any
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
-	w.Write(buf.Bytes())
+	_, _ = w.Write(buf.Bytes()) // the status is sent; a failed write means the client left
 }
 
 func (s *server) index(w http.ResponseWriter, r *http.Request) {
@@ -391,7 +391,7 @@ func readUpload(w http.ResponseWriter, r *http.Request, limit int64) (files []co
 	}
 	for {
 		part, err := mr.NextPart()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {

@@ -130,7 +130,7 @@ func Read(f codec.File) (*Table, error) {
 	t := &Table{Name: f.Name, Encoding: enc, Delimiter: sniffDelimiter(text), text: text,
 		index: map[string]int{}, lookup: map[string]int{}}
 	header, err := t.reader().Read()
-	if err == io.EOF {
+	if errors.Is(err, io.EOF) {
 		return nil, fmt.Errorf("%s: %w", f.Name, ErrNoHeader)
 	}
 	if err != nil {
@@ -357,12 +357,13 @@ func NewWriter(header []string, bom bool) *Writer {
 		wr.buf.Write([]byte{0xEF, 0xBB, 0xBF})
 	}
 	wr.w = csv.NewWriter(&wr.buf)
-	wr.w.Write(header)
+	wr.Write(header)
 	return wr
 }
 
-// Write adds a record.
-func (wr *Writer) Write(rec []string) { wr.w.Write(rec) }
+// Write adds a record. A csv.Writer keeps its first error, and [Writer.Bytes]
+// returns it, so Write's own result can be ignored.
+func (wr *Writer) Write(rec []string) { _ = wr.w.Write(rec) }
 
 // Bytes finishes the file and returns it.
 func (wr *Writer) Bytes() ([]byte, error) {

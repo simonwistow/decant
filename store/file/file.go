@@ -151,8 +151,8 @@ func WriteAtomic(path string, data []byte) (err error) {
 	// Sync the directory so the rename itself survives a crash. Not every
 	// platform supports this, so failure here isn't fatal.
 	if d, derr := os.Open(dir); derr == nil {
-		d.Sync()
-		d.Close()
+		_ = d.Sync()
+		_ = d.Close()
 	}
 	return nil
 }

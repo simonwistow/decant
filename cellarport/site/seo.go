@@ -271,12 +271,12 @@ func robotsTxt(w http.ResponseWriter, r *http.Request) {
 
 func sitemapXML(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
-	io.WriteString(w, `<?xml version="1.0" encoding="UTF-8"?>`+"\n"+`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`+"\n")
+	_, _ = io.WriteString(w, `<?xml version="1.0" encoding="UTF-8"?>`+"\n"+`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`+"\n")
 	fmt.Fprintf(w, "  <url><loc>%s/</loc></url>\n", SiteURL)
 	for _, p := range pairs() {
 		fmt.Fprintf(w, "  <url><loc>%s%s</loc></url>\n", SiteURL, p.Path())
 	}
-	io.WriteString(w, "</urlset>\n")
+	_, _ = io.WriteString(w, "</urlset>\n")
 }
 
 // llmsTxt follows the llms.txt proposal (https://llmstxt.org): a Markdown
@@ -325,5 +325,5 @@ func llmsTxt(w http.ResponseWriter, r *http.Request) {
 
 	b.WriteString("## Optional\n\n")
 	fmt.Fprintf(&b, "- [Source code](%s): decant and cellarport on GitHub.\n", repoURL)
-	io.WriteString(w, b.String())
+	_, _ = io.WriteString(w, b.String())
 }

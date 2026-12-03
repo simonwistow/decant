@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -27,7 +28,7 @@ func detectReq(t *testing.T, files map[string][]byte) (int, detectResponse) {
 		req.Files = append(req.Files, map[string]any{"name": name, "head": head})
 	}
 	body, _ := json.Marshal(req)
-	w := serve(httptest.NewRequest("POST", "/detect", bytes.NewReader(body)))
+	w := serve(httptest.NewRequest(http.MethodPost, "/detect", bytes.NewReader(body)))
 	var res detectResponse
 	if err := json.Unmarshal(w.Body.Bytes(), &res); err != nil {
 		t.Fatalf("%d %s", w.Code, w.Body)
@@ -96,7 +97,7 @@ func TestDetectErrors(t *testing.T) {
 	if code, _ := detectReq(t, map[string][]byte{}); code != 400 {
 		t.Errorf("no files: %d", code)
 	}
-	w := serve(httptest.NewRequest("POST", "/detect", strings.NewReader("not json")))
+	w := serve(httptest.NewRequest(http.MethodPost, "/detect", strings.NewReader("not json")))
 	if w.Code != 400 || w.Header().Get("Content-Type") != "application/json" {
 		t.Errorf("bad json: %d %s", w.Code, w.Header().Get("Content-Type"))
 	}
@@ -104,14 +105,14 @@ func TestDetectErrors(t *testing.T) {
 
 func TestScriptAndPolicy(t *testing.T) {
 	for _, theme := range Themes() {
-		body := serveTheme(theme, httptest.NewRequest("GET", "/", nil)).Body.String()
+		body := serveTheme(theme, httptest.NewRequest(http.MethodGet, "/", nil)).Body.String()
 		for _, want := range []string{`<script src="/static/app.js" defer></script>`, `class="detected"`, `class="btn-label"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: lacks %s", theme, want)
 			}
 		}
 	}
-	csp := serve(httptest.NewRequest("GET", "/", nil)).Header().Get("Content-Security-Policy")
+	csp := serve(httptest.NewRequest(http.MethodGet, "/", nil)).Header().Get("Content-Security-Policy")
 	for _, want := range []string{"script-src 'self'", "connect-src 'self'"} {
 		if !strings.Contains(csp, want) {
 			t.Errorf("CSP lacks %s: %s", want, csp)
@@ -120,7 +121,7 @@ func TestScriptAndPolicy(t *testing.T) {
 	if strings.Contains(csp, "unsafe") {
 		t.Errorf("CSP allows unsafe sources: %s", csp)
 	}
-	js := serve(httptest.NewRequest("GET", "/static/app.js", nil))
+	js := serve(httptest.NewRequest(http.MethodGet, "/static/app.js", nil))
 	if js.Code != 200 || !strings.Contains(js.Header().Get("Content-Type"), "javascript") {
 		t.Errorf("app.js: %d %s", js.Code, js.Header().Get("Content-Type"))
 	}

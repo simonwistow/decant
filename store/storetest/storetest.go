@@ -88,7 +88,9 @@ func Run(t *testing.T, opts Options, open func(t *testing.T) (first, reopen func
 			t.Fatal(err)
 		}
 		small := cellar.New()
-		small.AddWine(cellar.Wine{ID: "w", Name: "Only"})
+		if _, err := small.AddWine(cellar.Wine{ID: "w", Name: "Only"}); err != nil {
+			t.Fatal(err)
+		}
 		if err := s.Save(ctx, small); err != nil {
 			t.Fatal(err)
 		}

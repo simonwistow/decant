@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"html"
+	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"slices"
@@ -180,7 +181,7 @@ func head(body string) string {
 func TestHomeMetadata(t *testing.T) {
 	heads := map[string]string{}
 	for _, theme := range Themes() {
-		body := serveTheme(theme, httptest.NewRequest("GET", "/", nil)).Body.String()
+		body := serveTheme(theme, httptest.NewRequest(http.MethodGet, "/", nil)).Body.String()
 		heads[theme] = head(body)
 		if m := formTag.FindString(body); strings.Contains(m, "data-fixed-to") {
 			t.Errorf("%s: home form claims a fixed target, so app.js ignores the remembered one: %s", theme, m)
@@ -233,7 +234,7 @@ func TestPairPages(t *testing.T) {
 	for _, theme := range Themes() {
 		for _, p := range ps {
 			name := theme + p.Path()
-			w := serveTheme(theme, httptest.NewRequest("GET", p.Path(), nil))
+			w := serveTheme(theme, httptest.NewRequest(http.MethodGet, p.Path(), nil))
 			body := w.Body.String()
 			if w.Code != 200 {
 				t.Errorf("%s: %d", name, w.Code)
@@ -295,14 +296,14 @@ func TestPrivatePagesAreNoindex(t *testing.T) {
 }
 
 func TestCrawlerFiles(t *testing.T) {
-	robots := serve(httptest.NewRequest("GET", "/robots.txt", nil))
+	robots := serve(httptest.NewRequest(http.MethodGet, "/robots.txt", nil))
 	if robots.Code != 200 || !strings.HasPrefix(robots.Header().Get("Content-Type"), "text/plain") ||
 		!strings.Contains(robots.Body.String(), "Sitemap: https://www.cellarport.wine/sitemap.xml") ||
 		strings.Contains(robots.Body.String(), "Disallow: /\n") {
 		t.Errorf("robots.txt: %d %s\n%s", robots.Code, robots.Header().Get("Content-Type"), robots.Body)
 	}
 
-	sm := serve(httptest.NewRequest("GET", "/sitemap.xml", nil))
+	sm := serve(httptest.NewRequest(http.MethodGet, "/sitemap.xml", nil))
 	var set struct {
 		URLs []struct {
 			Loc string `xml:"loc"`
@@ -320,12 +321,12 @@ func TestCrawlerFiles(t *testing.T) {
 			t.Errorf("sitemap URL %s isn't canonical", u.Loc)
 			continue
 		}
-		if w := serve(httptest.NewRequest("GET", path, nil)); w.Code != 200 {
+		if w := serve(httptest.NewRequest(http.MethodGet, path, nil)); w.Code != 200 {
 			t.Errorf("sitemap URL %s: %d", u.Loc, w.Code)
 		}
 	}
 
-	llms := serve(httptest.NewRequest("GET", "/llms.txt", nil))
+	llms := serve(httptest.NewRequest(http.MethodGet, "/llms.txt", nil))
 	body := llms.Body.String()
 	if llms.Code != 200 || !strings.HasPrefix(body, "# cellarport\n\n> "+summary+"\n") {
 		t.Errorf("llms.txt doesn't open with its title and summary:\n%.300s", body)
@@ -341,11 +342,11 @@ func TestCrawlerFiles(t *testing.T) {
 		}
 	}
 
-	if w := serve(httptest.NewRequest("GET", "/favicon.ico", nil)); w.Code != 200 || !strings.HasPrefix(w.Body.String(), "\x00\x00\x01\x00") {
+	if w := serve(httptest.NewRequest(http.MethodGet, "/favicon.ico", nil)); w.Code != 200 || !strings.HasPrefix(w.Body.String(), "\x00\x00\x01\x00") {
 		t.Errorf("/favicon.ico: %d, not an icon", w.Code)
 	}
 	for _, f := range []string{"og.png", "apple-touch-icon.png", "favicon.svg"} {
-		if w := serve(httptest.NewRequest("GET", "/static/"+f, nil)); w.Code != 200 || w.Body.Len() < 200 {
+		if w := serve(httptest.NewRequest(http.MethodGet, "/static/"+f, nil)); w.Code != 200 || w.Body.Len() < 200 {
 			t.Errorf("%s: %d, %d bytes", f, w.Code, w.Body.Len())
 		}
 	}
@@ -364,7 +365,7 @@ func TestNoStrayTemplateSyntax(t *testing.T) {
 			"error":  serveTheme(theme, upload(t, map[string]string{"to": "excel"}, invintory...)).Body.String(),
 		}
 		for _, p := range paths {
-			pages[p] = serveTheme(theme, httptest.NewRequest("GET", p, nil)).Body.String()
+			pages[p] = serveTheme(theme, httptest.NewRequest(http.MethodGet, p, nil)).Body.String()
 		}
 		for name, body := range pages {
 			if m := strayTemplate.FindString(ldJSON.ReplaceAllString(body, "")); m != "" {

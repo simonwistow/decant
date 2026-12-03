@@ -107,7 +107,7 @@ func sharedStrings(f *zip.File) ([]string, error) {
 	inSI, inT := false, false
 	for {
 		tok, err := d.Token()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			return out, nil
 		}
 		if err != nil {
@@ -122,7 +122,9 @@ func sharedStrings(f *zip.File) ([]string, error) {
 			case "t":
 				inT = inSI
 			case "rPh": // phonetic hints aren't part of the value
-				d.Skip()
+				if err := d.Skip(); err != nil {
+					return nil, err
+				}
 			}
 		case xml.EndElement:
 			switch t.Name.Local {
@@ -161,7 +163,7 @@ func readSheet(r io.Reader, shared []string, fn func([]string) error) error {
 	next := 0
 	for {
 		tok, err := d.Token()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			return nil
 		}
 		if err != nil {

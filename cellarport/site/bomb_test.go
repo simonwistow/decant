@@ -6,6 +6,7 @@ import (
 	"compress/gzip"
 	"io"
 	"mime/multipart"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"runtime"
@@ -79,7 +80,7 @@ func TestCompressedUploadsAreNotExpanded(t *testing.T) {
 			body, ct := multipartBody(c.file, c.data)
 			var rec *httptest.ResponseRecorder
 			mib := allocMiB(func() {
-				r := httptest.NewRequest("POST", "/convert", body)
+				r := httptest.NewRequest(http.MethodPost, "/convert", body)
 				r.Header.Set("Content-Type", ct)
 				rec = httptest.NewRecorder()
 				New(Options{}).ServeHTTP(rec, r)
@@ -112,7 +113,7 @@ func TestGzipRequestBodyIsNotDecoded(t *testing.T) {
 
 	var rec *httptest.ResponseRecorder
 	mib := allocMiB(func() {
-		r := httptest.NewRequest("POST", "/convert", &body)
+		r := httptest.NewRequest(http.MethodPost, "/convert", &body)
 		r.Header.Set("Content-Type", mw.FormDataContentType())
 		r.Header.Set("Content-Encoding", "gzip")
 		rec = httptest.NewRecorder()
@@ -151,7 +152,7 @@ func TestQuantityBomb(t *testing.T) {
 		body, ct := multipartBody("by-label.csv", data)
 		var rec *httptest.ResponseRecorder
 		mib := allocMiB(func() {
-			r := httptest.NewRequest("POST", "/convert", body)
+			r := httptest.NewRequest(http.MethodPost, "/convert", body)
 			r.Header.Set("Content-Type", ct)
 			rec = httptest.NewRecorder()
 			New(Options{}).ServeHTTP(rec, r)

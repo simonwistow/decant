@@ -42,7 +42,7 @@ func TestRows(t *testing.T) {
 	})
 	stop := errors.New("stop")
 	calls := 0
-	if err := Rows(bytes.NewReader(data), int64(len(data)), func([]string) error { calls++; return stop }); err != stop || calls != 1 {
+	if err := Rows(bytes.NewReader(data), int64(len(data)), func([]string) error { calls++; return stop }); !errors.Is(err, stop) || calls != 1 {
 		t.Errorf("stop: %v after %d", err, calls)
 	}
 	if err := Rows(bytes.NewReader([]byte("not a zip")), 9, func([]string) error { return nil }); err == nil {
@@ -68,7 +68,7 @@ func TestRealWorkbooks(t *testing.T) {
 		errStop := errors.New("stop")
 		err = Rows(f, fi.Size(), func(r []string) error { header = r; return errStop })
 		f.Close()
-		if err != errStop || len(header) == 0 || header[0] != first {
+		if !errors.Is(err, errStop) || len(header) == 0 || header[0] != first {
 			t.Errorf("%s: header %q, err %v", rel, header, err)
 		}
 	}

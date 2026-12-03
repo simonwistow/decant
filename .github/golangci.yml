@@ -1,0 +1,55 @@
+# golangci-lint v2 configuration, from go-webapp-template. Run with `make lint`;
+# CI runs it on both modules (the root and cellarport/).
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - nolintlint
+    - revive
+    - sqlclosecheck
+    - unconvert
+    - usestdlibvars
+  settings:
+    misspell:
+      locale: UK # decant writes British English (colour, licence)
+      ignore-rules:
+        - exemple  # "Domaine Exemple", an invented producer in the fixtures
+        - color    # CellarTracker's own column name
+        - favorite # VinoCell's own column name
+        - liter    # accepted as input, beside litre
+        - millon   # inside "sémillon"
+    gosec:
+      excludes:
+        - G104 # duplicated by errcheck
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: error-strings
+        - name: unused-parameter
+          disabled: true
+  exclusions:
+    presets: [comments, std-error-handling]
+    rules:
+      - path: _test\.go
+        linters: [gosec, noctx, bodyclose, errcheck]
+      # Test helpers outside _test.go files: the same allowances, except gosec.
+      - path: (internal/codectest|internal/xlsx/xlsxtest|store/storetest)/
+        linters: [noctx, bodyclose, errcheck]
+
+formatters:
+  enable: [gofmt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [github.com/simonwistow/go-webapp-template]

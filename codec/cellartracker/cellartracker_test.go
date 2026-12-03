@@ -166,7 +166,7 @@ func TestTypes(t *testing.T) {
 		if string(c) != want[0] || string(s) != want[1] {
 			t.Errorf("%s = %s %s", in, c, s)
 		}
-		if back := formatType(c, s); back != in && !(in == "Red" && back == "Red") {
+		if back := formatType(c, s); back != in {
 			t.Errorf("%s -> %s", in, back)
 		}
 	}

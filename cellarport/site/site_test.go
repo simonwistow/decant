@@ -33,7 +33,7 @@ func upload(t *testing.T, fields map[string]string, files ...string) *http.Reque
 		w.Write(data)
 	}
 	mw.Close()
-	r := httptest.NewRequest("POST", "/convert", &body)
+	r := httptest.NewRequest(http.MethodPost, "/convert", &body)
 	r.Header.Set("Content-Type", mw.FormDataContentType())
 	return r
 }
@@ -53,7 +53,7 @@ var invintory = []string{fixtures + "/invintory/testdata/by-bottle.csv", fixture
 var dataURL = regexp.MustCompile(`href="data:([^"]*?);base64,([^"]+)" download="([^"]+)"`)
 
 func TestIndex(t *testing.T) {
-	w := serve(httptest.NewRequest("GET", "/", nil))
+	w := serve(httptest.NewRequest(http.MethodGet, "/", nil))
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `action="/convert"`) || !strings.Contains(w.Body.String(), "· test") {
 		t.Fatalf("index: %d\n%s", w.Code, w.Body)
 	}
@@ -64,13 +64,13 @@ func TestIndex(t *testing.T) {
 	if w.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Error("nosniff missing")
 	}
-	if css := serve(httptest.NewRequest("GET", "/static/common.css", nil)); css.Code != 200 || !strings.Contains(css.Header().Get("Content-Type"), "text/css") {
+	if css := serve(httptest.NewRequest(http.MethodGet, "/static/common.css", nil)); css.Code != 200 || !strings.Contains(css.Header().Get("Content-Type"), "text/css") {
 		t.Errorf("css: %d %s", css.Code, css.Header().Get("Content-Type"))
 	}
-	if r := serve(httptest.NewRequest("GET", "/readyz", nil)); r.Code != 200 {
+	if r := serve(httptest.NewRequest(http.MethodGet, "/readyz", nil)); r.Code != 200 {
 		t.Error("readyz")
 	}
-	if r := serve(httptest.NewRequest("GET", "/nope", nil)); r.Code != 404 {
+	if r := serve(httptest.NewRequest(http.MethodGet, "/nope", nil)); r.Code != 404 {
 		t.Errorf("unknown path: %d", r.Code)
 	}
 }
@@ -136,7 +136,7 @@ func TestConvertErrors(t *testing.T) {
 		{"no files", upload(t, map[string]string{"to": "json"}), 400, "Choose some files"},
 		{"unrecognised", upload(t, map[string]string{"to": "json"}, junk), 422, "don&#39;t look like an export"},
 		{"bad source", upload(t, map[string]string{"to": "json", "from": "nope"}, invintory...), 400, "Unknown source"},
-		{"not multipart", httptest.NewRequest("POST", "/convert", strings.NewReader("x")), 400, "Choose some files"},
+		{"not multipart", httptest.NewRequest(http.MethodPost, "/convert", strings.NewReader("x")), 400, "Choose some files"},
 	}
 	for _, c := range cases {
 		w := serve(c.req)
@@ -156,7 +156,7 @@ func TestLimits(t *testing.T) {
 		w.Write([]byte("a,b\n"))
 	}
 	mw.Close()
-	r := httptest.NewRequest("POST", "/convert", &body)
+	r := httptest.NewRequest(http.MethodPost, "/convert", &body)
 	r.Header.Set("Content-Type", mw.FormDataContentType())
 	if w := serve(r); w.Code != 400 || !strings.Contains(w.Body.String(), "at most") {
 		t.Errorf("too many files: %d", w.Code)
@@ -175,7 +175,7 @@ func TestLimits(t *testing.T) {
 		mw.Close()
 		pw.Close()
 	}()
-	r = httptest.NewRequest("POST", "/convert", pr)
+	r = httptest.NewRequest(http.MethodPost, "/convert", pr)
 	r.Header.Set("Content-Type", mw.FormDataContentType())
 	if w := serve(r); w.Code != 413 || !strings.Contains(w.Body.String(), "MB") {
 		t.Errorf("too big: %d", w.Code)
@@ -189,7 +189,7 @@ func TestCustomLimit(t *testing.T) {
 	f, _ := mw.CreateFormFile("files", "big.csv")
 	f.Write(bytes.Repeat([]byte("x"), 1<<20+1))
 	mw.Close()
-	r := httptest.NewRequest("POST", "/convert", &body)
+	r := httptest.NewRequest(http.MethodPost, "/convert", &body)
 	r.Header.Set("Content-Type", mw.FormDataContentType())
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
@@ -232,7 +232,7 @@ func TestThemes(t *testing.T) {
 	external := regexp.MustCompile(`(?:src|href)="(?:https?:)?//[^"]*"`)
 	for _, theme := range Themes() {
 		pages := map[string]*httptest.ResponseRecorder{
-			"index":  serveTheme(theme, httptest.NewRequest("GET", "/", nil)),
+			"index":  serveTheme(theme, httptest.NewRequest(http.MethodGet, "/", nil)),
 			"result": serveTheme(theme, upload(t, map[string]string{"to": "vinocell"}, invintory...)),
 			"error":  serveTheme(theme, upload(t, map[string]string{"to": "excel"}, invintory...)),
 		}
@@ -256,20 +256,20 @@ func TestThemes(t *testing.T) {
 		if body := pages["error"].Body.String(); pages["error"].Code != 400 || !strings.Contains(body, "Choose which app") {
 			t.Errorf("%s error page: %d", theme, pages["error"].Code)
 		}
-		if css := serveTheme(theme, httptest.NewRequest("GET", "/static/"+theme+".css", nil)); css.Code != 200 {
+		if css := serveTheme(theme, httptest.NewRequest(http.MethodGet, "/static/"+theme+".css", nil)); css.Code != 200 {
 			t.Errorf("%s.css: %d", theme, css.Code)
 		}
 	}
-	if !strings.Contains(serveTheme("rack", httptest.NewRequest("GET", "/", nil)).Body.String(), `class="slot r"`) {
+	if !strings.Contains(serveTheme("rack", httptest.NewRequest(http.MethodGet, "/", nil)).Body.String(), `class="slot r"`) {
 		t.Error("rack theme has no rack")
 	}
 	for _, font := range []string{"fraunces-600", "fraunces-italic", "inter", "young-serif"} {
-		w := serve(httptest.NewRequest("GET", "/static/fonts/"+font+".woff2", nil))
+		w := serve(httptest.NewRequest(http.MethodGet, "/static/fonts/"+font+".woff2", nil))
 		if w.Code != 200 || w.Body.Len() < 10000 {
 			t.Errorf("font %s: %d, %d bytes", font, w.Code, w.Body.Len())
 		}
 	}
-	if csp := serve(httptest.NewRequest("GET", "/", nil)).Header().Get("Content-Security-Policy"); !strings.Contains(csp, "font-src 'self'") {
+	if csp := serve(httptest.NewRequest(http.MethodGet, "/", nil)).Header().Get("Content-Security-Policy"); !strings.Contains(csp, "font-src 'self'") {
 		t.Errorf("CSP lacks font-src: %s", csp)
 	}
 	defer func() {

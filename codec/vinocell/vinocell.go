@@ -622,8 +622,8 @@ func (Codec) Encode(c *cellar.Cellar) ([]codec.File, *codec.Report, error) {
 				set("Wine Name", "")
 			}
 		}
-		switch {
-		case w.Vintage == cellar.NonVintage:
+		switch w.Vintage {
+		case cellar.NonVintage:
 			set("Year", "Non vintage")
 		default:
 			set("Year", w.Vintage.String())

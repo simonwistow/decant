@@ -3,6 +3,7 @@ package site
 import (
 	"bytes"
 	"mime/multipart"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"runtime"
@@ -33,7 +34,7 @@ func convertRequest(t testing.TB, data []byte, to string) *httptest.ResponseReco
 	w, _ := mw.CreateFormFile("files", "by-bottle.csv")
 	w.Write(data)
 	mw.Close()
-	r := httptest.NewRequest("POST", "/convert", &body)
+	r := httptest.NewRequest(http.MethodPost, "/convert", &body)
 	r.Header.Set("Content-Type", mw.FormDataContentType())
 	rec := httptest.NewRecorder()
 	New(Options{}).ServeHTTP(rec, r)

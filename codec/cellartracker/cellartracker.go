@@ -569,10 +569,10 @@ func (Codec) Encode(c *cellar.Cellar) ([]codec.File, *codec.Report, error) {
 		set := func(name, v string) { rec[col[name]] = v }
 
 		set("BottleState", "1")
-		switch {
-		case w.Vintage == cellar.NonVintage:
+		switch w.Vintage {
+		case cellar.NonVintage:
 			set("Vintage", nvSentinel)
-		case w.Vintage == cellar.UnknownVintage:
+		case cellar.UnknownVintage:
 			lost.Add("vintages (unknown; CellarTracker requires one)", w.ID)
 		default:
 			set("Vintage", w.Vintage.String())

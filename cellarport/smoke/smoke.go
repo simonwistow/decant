@@ -373,7 +373,7 @@ func (r *run) detect() error {
 	}
 	var got struct{ Codec string }
 	if err := json.Unmarshal([]byte(res.body), &got); err != nil || got.Codec != "invintory" {
-		return fmt.Errorf("detected %q (%v), want invintory", got.Codec, err)
+		return fmt.Errorf("detected %q, want invintory: %w", got.Codec, err)
 	}
 	return nil
 }
@@ -382,12 +382,13 @@ func (r *run) detect() error {
 func (r *run) upload(to string, files map[string][]byte) (response, error) {
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
-	mw.WriteField("to", to)
+	// Writes to a bytes.Buffer can't fail.
+	_ = mw.WriteField("to", to)
 	for name, data := range files {
 		w, _ := mw.CreateFormFile("files", name)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}
-	mw.Close()
+	_ = mw.Close()
 	return r.do("POST", "/convert", mw.FormDataContentType(), &body)
 }
 
