@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+Notable changes to decant and cellarport. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
+[docs/RELEASING.md](docs/RELEASING.md) for how entries become releases.
+
+## [Unreleased]
+
+### Added
+
+- `decant version` (and `decant -version`) prints the version: the one a release builds in, else the module version `go install …@vX.Y.Z` records.
+
+- Release tooling from go-webapp-template: `CHANGELOG.md` follows Keep a Changelog, checked by `go run ./internal/cmd/changelog lint`; `make release-check` and `tools/package-release.sh` build what a release publishes. GitHub Actions run CI on every push (lint, govulncheck, tests on Linux and macOS, a smoke test of cellarport) and, for each version tag, publish `decant` and the cellarport server for Linux and macOS (amd64 and arm64, each built and run on its own runner), the cellarport Fastly binary, a multi-platform cellarport image on GitHub Container Registry, and a GitHub release with checksums and build provenance. See [docs/RELEASING.md](docs/RELEASING.md).
 
 - cellarport is deployed on Render too (https://render.cellarport.wine,
   also https://cellarport.onrender.com),
@@ -29,29 +40,10 @@
   questions and answers and links to every move, and the footer says
   cellarport is independent of the apps it converts between.
 
-- Imports refuse files that ask for more than 200,000 bottles
-  (`codec.MaxBottles`), and cellarport for more than 50,000. A quantity
-  column is just a number, so before this a 390-byte file asking for a
-  billion bottles could exhaust a server's memory. cellarport's upload limit
-  is now 4 MB on every platform, not 20 MB: a 20 MB conversion peaked at up
-  to 190 MiB, so two at once could exhaust a 256 MB server. cellarport never
-  decompresses uploads (zip, gzip, or a gzip-encoded request body), and tests
-  now check that compressed uploads stay small and that quantity bombs are
-  refused.
-
 - cellarport is deployed on Fly, exe.dev and Railway as well as Fastly.
   Railway deploys now upload a `git archive` of HEAD rather than the working
   directory, and `railway.json` is gone: Railway no longer reads it, so the
   service is set up once by hand (see DEPLOYING.md).
-
-- Container builds (Fly, Cloud Run, Railway, Render) no longer send `data/`,
-  `secrets/` or `.git` to the builder: a `.dockerignore` keeps them out of
-  the build context, and a test guards it.
-
-- The model moved from the repository root into package `cellar`: import
-  `github.com/simonwistow/decant/cellar` and write `cellar.New()`,
-  `cellar.Bottle` and so on where it was `decant.…`. The root now holds only
-  go.mod, the README, licence, changelog and directories.
 
 - cellarport gains optional JavaScript (the page works the same without it).
   Choosing files detects the app from their header lines alone. Files can be
@@ -67,11 +59,6 @@
   self-hosted. The result page leads with the download and the target app's
   import steps, and lists what didn't carry over with counts.
 
-- Imports use half the memory: CSV rows are streamed rather than all held at
-  once, repeated names are folded once, date formats are chosen by shape, and
-  per-row allocations were removed (87 → 43 MiB allocated for 20,000
-  bottles). cellarport's Fastly upload limit rises from 2 MB to 4 MB.
-
 - cellarport: a stateless web converter in `cellarport/` (its own Go module).
   Upload exports, the format is detected, download another app's import file
   with a list of what didn't carry over. Runs as a server or on Fastly
@@ -81,34 +68,40 @@
 - LWIN enrichment (`enrich/lwin`, `decant enrich`): loads Liv-ex's LWIN XLSX,
   matches wines cautiously, records LWIN-11 (or LWIN-7 for NV) and fills
   gaps. Dry run unless `-apply`.
+
 - Internal streaming XLSX reader (no new dependency).
 
 - Readiness: `Wine.Readiness(year)` gives hold, ready, peak, drink-soon or
   past-prime from a wine's windows. Package `estimate` supplies a broad,
   labelled fallback window when a wine has none.
+
 - `Cellar.Verticals` finds wines held in several vintages (by name, or by
   LWIN-7).
+
 - CLI: `decant drink` and `decant verticals`.
 
 - `decant` command-line tool: add, list, show, remove, restore, delete,
   import (with -merge or -replace), export, convert, detect and formats.
+
 - `Cellar.Merge` adds one cellar to another without duplicating bottles that
   carry the same app IDs. `FoldName` is the name-matching key.
 
 - Import and export for InVintory, CellarTracker and VinoCell, reading every
   export each app offers and writing each app's import template. Exports
   report what the target format can't hold.
+
 - `codec.Resolve` autodetects which app produced a set of files, and
   `codec/all` registers every format.
+
 - `Wine.Notes` for notes about a wine as a whole.
 
 - Storage: `store.Open` picks a backend by extension or scheme. Lossless
   native JSON (versioned) and CSV files are written atomically, and SQLite
   (pure Go, no cgo) stores full JSON documents plus queryable columns. All
   backends pass a shared conformance suite.
+
 - Codec interface, registry and format detection, with native JSON and CSV
   codecs.
-- Loading now rejects unknown fields rather than silently dropping them.
 
 - Go module `github.com/simonwistow/decant` with the core model: Producer,
   Wine (one wine in one vintage) and Bottle. Supports add (single or n
@@ -117,6 +110,7 @@
   (including NV spellings), money (exact minor units) and bottle sizes.
 
 - Project named `decant` (library) and `cellarport` (website).
+
 - Research updated from real files: CellarTracker bulk template and browser
   export, VinoCell exports and import template, InVintory import template and
   past-bottles exports (by bottle and by label), CellarTracker bottle-level
@@ -124,4 +118,39 @@
 
 - Research notes on wine cellar app formats, the InVintory export, and open
   metadata sources.
+
 - Draft design: Codec/Store split and the data model.
+
+### Changed
+
+- The code is linted with go-webapp-template's golangci-lint configuration (`.github/golangci.yml`, British spelling). The SQLite store closes rows with `defer`, and a phonetic-hint error in an XLSX file is now reported instead of ignored.
+
+- The model moved from the repository root into package `cellar`: import
+  `github.com/simonwistow/decant/cellar` and write `cellar.New()`,
+  `cellar.Bottle` and so on where it was `decant.…`. The root now holds only
+  go.mod, the README, licence, changelog and directories.
+
+- Imports use half the memory: CSV rows are streamed rather than all held at
+  once, repeated names are folded once, date formats are chosen by shape, and
+  per-row allocations were removed (87 → 43 MiB allocated for 20,000
+  bottles). cellarport's Fastly upload limit rises from 2 MB to 4 MB.
+
+- Loading now rejects unknown fields rather than silently dropping them.
+
+### Security
+
+- Imports refuse files that ask for more than 200,000 bottles
+  (`codec.MaxBottles`), and cellarport for more than 50,000. A quantity
+  column is just a number, so before this a 390-byte file asking for a
+  billion bottles could exhaust a server's memory. cellarport's upload limit
+  is now 4 MB on every platform, not 20 MB: a 20 MB conversion peaked at up
+  to 190 MiB, so two at once could exhaust a 256 MB server. cellarport never
+  decompresses uploads (zip, gzip, or a gzip-encoded request body), and tests
+  now check that compressed uploads stay small and that quantity bombs are
+  refused.
+
+- Container builds (Fly, Cloud Run, Railway, Render) no longer send `data/`,
+  `secrets/` or `.git` to the builder: a `.dockerignore` keeps them out of
+  the build context, and a test guards it.
+
+[Unreleased]: https://github.com/simonwistow/decant/commits/main
