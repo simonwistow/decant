@@ -105,7 +105,11 @@ var (
 	ldJSON    = regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
 	canonical = regexp.MustCompile(`<link rel="canonical" href="([^"]+)">`)
 	titleTag  = regexp.MustCompile(`<title>([^<]*)</title>`)
-	selected  = regexp.MustCompile(`<select (?:id="to" )?name="to" required>\s*(?:<option[^>]*>[^<]*</option>\s*)*?<option value="([a-z]+)" selected>`)
+	formTag   = regexp.MustCompile(`<form [^>]*action="/convert"[^>]*>`)
+	// strayTemplate is template syntax that reached the page, such as a
+	// {{if}} whose braces were lost.
+	strayTemplate = regexp.MustCompile(`\{\{|\}\}|\{(?:if|end|else|range|with|template)\b[^}]*\}`)
+	selected      = regexp.MustCompile(`<select (?:id="to" )?name="to" required>\s*(?:<option[^>]*>[^<]*</option>\s*)*?<option value="([a-z]+)" selected>`)
 )
 
 // schemaOf parses the page's JSON-LD and returns its @graph's nodes.
@@ -178,6 +182,9 @@ func TestHomeMetadata(t *testing.T) {
 	for _, theme := range Themes() {
 		body := serveTheme(theme, httptest.NewRequest("GET", "/", nil)).Body.String()
 		heads[theme] = head(body)
+		if m := formTag.FindString(body); strings.Contains(m, "data-fixed-to") {
+			t.Errorf("%s: home form claims a fixed target, so app.js ignores the remembered one: %s", theme, m)
+		}
 		title := html.UnescapeString(titleTag.FindStringSubmatch(body)[1])
 		for _, app := range []string{"CellarTracker", "InVintory", "VinoCell"} {
 			if !strings.Contains(title, app) {
@@ -245,8 +252,8 @@ func TestPairPages(t *testing.T) {
 			if m := selected.FindStringSubmatch(body); m == nil || m[1] != p.To.Codec {
 				t.Errorf("%s: target preselected = %v, want %s", name, m, p.To.Codec)
 			}
-			if !strings.Contains(body, "data-fixed-to") {
-				t.Errorf("%s: form doesn't tell app.js the target is chosen", name)
+			if m := formTag.FindString(body); !strings.HasSuffix(m, `" data-fixed-to>`) {
+				t.Errorf("%s: form doesn't tell app.js the target is chosen: %s", name, m)
 			}
 			if strings.Contains(body, `href="`+p.Path()+`"`) {
 				t.Errorf("%s: links to itself", name)
@@ -340,6 +347,29 @@ func TestCrawlerFiles(t *testing.T) {
 	for _, f := range []string{"og.png", "apple-touch-icon.png", "favicon.svg"} {
 		if w := serve(httptest.NewRequest("GET", "/static/"+f, nil)); w.Code != 200 || w.Body.Len() < 200 {
 			t.Errorf("%s: %d, %d bytes", f, w.Code, w.Body.Len())
+		}
+	}
+}
+
+// TestNoStrayTemplateSyntax renders every page and looks for template
+// syntax that escaped into the HTML.
+func TestNoStrayTemplateSyntax(t *testing.T) {
+	paths := []string{"/"}
+	for _, p := range pairs() {
+		paths = append(paths, p.Path())
+	}
+	for _, theme := range Themes() {
+		pages := map[string]string{
+			"result": serveTheme(theme, upload(t, map[string]string{"to": "vinocell"}, invintory...)).Body.String(),
+			"error":  serveTheme(theme, upload(t, map[string]string{"to": "excel"}, invintory...)).Body.String(),
+		}
+		for _, p := range paths {
+			pages[p] = serveTheme(theme, httptest.NewRequest("GET", p, nil)).Body.String()
+		}
+		for name, body := range pages {
+			if m := strayTemplate.FindString(ldJSON.ReplaceAllString(body, "")); m != "" {
+				t.Errorf("%s %s: template syntax in the page: %q", theme, name, m)
+			}
 		}
 	}
 }

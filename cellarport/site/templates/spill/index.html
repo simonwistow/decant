@@ -17,7 +17,7 @@
 {{template "edge"}}
 <div class="pool">
   <main class="wrap">
-    <form class="card" method="post" action="/convert" enctype="multipart/form-data"{if .Pair} data-fixed-to{end}>
+    <form class="card" method="post" action="/convert" enctype="multipart/form-data"{{if .Pair}} data-fixed-to{{end}}>
       {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
       <label class="drop">
         <strong>Your export files</strong>

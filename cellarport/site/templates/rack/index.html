@@ -10,7 +10,7 @@
       <h1>Restack your cellar in a different app.</h1>
       <p class="lede">Every bottle, every shelf, carried from CellarTracker, InVintory or VinoCell to the next one. Nothing you upload is kept.</p>
       {{end}}
-      <form class="label" method="post" action="/convert" enctype="multipart/form-data"{if .Pair} data-fixed-to{end}>
+      <form class="label" method="post" action="/convert" enctype="multipart/form-data"{{if .Pair}} data-fixed-to{{end}}>
         <div class="label-inner">
           <div class="small-caps">Grand Cru Conversion</div>
           {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
