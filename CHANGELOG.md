@@ -7,6 +7,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ## [Unreleased]
 
+### Changed
+
+- cellarport's page titles and descriptions are shorter, so link previews
+  and search results show them whole: titles are at most 60 characters
+  (such as "CellarTracker to InVintory converter · cellarport") and
+  descriptions at most 125, counted as served (an `&` goes out as `&amp;`),
+  which a test holds every indexed page to. Pages now carry X (Twitter)
+  title, description and image tags as well as Open Graph ones, and the
+  share image adds "Convert wine cellars for free at www.cellarport.wine".
+  Its URL carries a hash of the picture (`og.png?v=…`), so link previews
+  that cache images by URL see each new one.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

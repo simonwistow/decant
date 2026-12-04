@@ -1,6 +1,9 @@
 package site
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"html"
@@ -11,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/simonwistow/decant/cellar"
 	"github.com/simonwistow/decant/codec"
@@ -195,7 +199,7 @@ func TestHomeMetadata(t *testing.T) {
 		if m := canonical.FindStringSubmatch(body); m == nil || m[1] != "https://www.cellarport.wine/" {
 			t.Errorf("%s: canonical = %v", theme, m)
 		}
-		for _, want := range []string{`<meta name="description" content="`, `<meta property="og:image" content="https://www.cellarport.wine/static/og.png">`,
+		for _, want := range []string{`<meta name="description" content="`, `<meta property="og:image" content="https://www.cellarport.wine/static/og.png?v=`,
 			`<meta name="twitter:card" content="summary_large_image">`, `href="/static/favicon.svg"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: home lacks %s", theme, want)
@@ -223,6 +227,48 @@ func TestHomeMetadata(t *testing.T) {
 	// One source for the metadata: every theme's head says the same.
 	if heads["spill"] != heads["rack"] {
 		t.Errorf("themes' heads differ:\n%s\n---\n%s", heads["spill"], heads["rack"])
+	}
+}
+
+var metaTag = regexp.MustCompile(`<meta (?:name|property)="([^"]+)" content="([^"]*)">`)
+
+// TestMetadataLengths holds every indexed page's title and description to
+// what link previews (X, LinkedIn) and Google's results show without
+// cutting off, and checks the Open Graph and X (Twitter) tags repeat them.
+func TestMetadataLengths(t *testing.T) {
+	paths := []string{"/"}
+	for _, p := range pairs() {
+		paths = append(paths, p.Path())
+	}
+	for _, theme := range Themes() {
+		for _, path := range paths {
+			name := theme + path
+			body := serveTheme(theme, httptest.NewRequest(http.MethodGet, path, nil)).Body.String()
+			meta := map[string]string{}
+			for _, m := range metaTag.FindAllStringSubmatch(body, -1) {
+				meta[m[1]] = html.UnescapeString(m[2])
+			}
+			// Checkers count the page as served, entities and all.
+			served := titleTag.FindStringSubmatch(body)[1]
+			title := html.UnescapeString(served)
+			desc := meta["description"]
+			if n := utf8.RuneCountInString(served); n > maxTitle {
+				t.Errorf("%s: title is %d characters as served, over %d: %q", name, n, maxTitle, served)
+			}
+			if n := utf8.RuneCountInString(html.EscapeString(desc)); n == 0 || n > maxDescription {
+				t.Errorf("%s: description is %d characters as served, want 1 to %d: %q", name, n, maxDescription, desc)
+			}
+			for tag, want := range map[string]string{
+				"og:title": title, "twitter:title": title,
+				"og:description": desc, "twitter:description": desc,
+				"twitter:image": shareImageURL, "twitter:image:alt": shareImageAlt,
+				"og:image": shareImageURL, "og:image:alt": shareImageAlt,
+			} {
+				if got, ok := meta[tag]; !ok || got != want {
+					t.Errorf("%s: %s = %q (present %v), want %q", name, tag, got, ok, want)
+				}
+			}
+		}
 	}
 }
 
@@ -372,5 +418,23 @@ func TestNoStrayTemplateSyntax(t *testing.T) {
 				t.Errorf("%s %s: template syntax in the page: %q", theme, name, m)
 			}
 		}
+	}
+}
+
+// TestShareImageURL checks the share image's address changes with the
+// picture, so link previews that cache it by URL see a new one, and that
+// the address serves the picture.
+func TestShareImageURL(t *testing.T) {
+	b, err := staticFS.ReadFile("static/og.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	if want := SiteURL + "/static/og.png?v=" + hex.EncodeToString(sum[:4]); shareImageURL != want {
+		t.Errorf("shareImageURL = %s, want %s", shareImageURL, want)
+	}
+	w := serve(httptest.NewRequest(http.MethodGet, strings.TrimPrefix(shareImageURL, SiteURL), nil))
+	if w.Code != 200 || w.Header().Get("Content-Type") != "image/png" || !bytes.Equal(w.Body.Bytes(), b) {
+		t.Errorf("GET %s: %d %s, %d bytes", shareImageURL, w.Code, w.Header().Get("Content-Type"), w.Body.Len())
 	}
 }

@@ -7,6 +7,8 @@ package site
 // and every theme, the structured data and llms.txt follow.
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"net/http"
@@ -22,7 +24,7 @@ const (
 	repoURL  = "https://github.com/simonwistow/decant"
 	// shareImage is the picture shown when a page is shared (Open Graph).
 	shareImage    = "/static/og.png"
-	shareImageAlt = "A wine bottle pouring into a pool of wine, beside the words: move your wine cellar between CellarTracker, InVintory and VinoCell."
+	shareImageAlt = "A wine bottle pouring into a pool of wine, beside the words: move your wine cellar between CellarTracker, InVintory and VinoCell. Convert wine cellars for free at www.cellarport.wine."
 )
 
 // summary is the one-paragraph definition of cellarport. It is written to
@@ -30,6 +32,14 @@ const (
 const summary = "cellarport is a free, open-source tool that converts wine cellar exports between CellarTracker, InVintory and VinoCell. " +
 	"It converts in memory, keeps nothing you upload, and lists anything the new app can't hold. " +
 	"It is independent and not affiliated with any of these apps."
+
+// Lengths that link previews and search results show without cutting
+// off: TestMetadataLengths holds every indexed page to them, counted as
+// served, so an & (sent as &amp;) counts five.
+const (
+	maxTitle       = 60
+	maxDescription = 125
+)
 
 // page is what the shared head (templates/shared/meta.html) says about one
 // page.
@@ -41,11 +51,23 @@ type page struct {
 	Schema      any  // JSON-LD, or nil
 }
 
+// shareImageURL is the share image's address, versioned by its contents:
+// link previews (X, LinkedIn, checkers) cache an image by its URL, so a
+// new picture needs a new address to be seen.
+var shareImageURL = func() string {
+	b, err := staticFS.ReadFile(strings.TrimPrefix(shareImage, "/"))
+	if err != nil {
+		panic(err)
+	}
+	sum := sha256.Sum256(b)
+	return SiteURL + shareImage + "?v=" + hex.EncodeToString(sum[:4])
+}()
+
 // URL is the page's canonical URL.
 func (p page) URL() string { return SiteURL + p.Path }
 
 // Image is the absolute URL of the share image.
-func (p page) Image() string    { return SiteURL + shareImage }
+func (p page) Image() string    { return shareImageURL }
 func (p page) ImageAlt() string { return shareImageAlt }
 
 // drop is one kind of data an app's import has no place for. Loss is the
@@ -122,14 +144,14 @@ func (p pair) Drops() []string {
 	return out
 }
 
-func (p pair) Title() string { return p.Name() + ": move your wine cellar · " + siteName }
+func (p pair) Title() string { return p.Name() + " converter · " + siteName }
 
 func (p pair) Page() page {
 	return page{
 		Path:  p.Path(),
 		Title: p.Title(),
-		Description: fmt.Sprintf("Move your wine collection from %s to %s: upload the %s export, download a file %s can import. Free, open source, nothing kept.",
-			p.From.Label, p.To.Label, p.From.Label, p.To.Label),
+		Description: fmt.Sprintf("Convert your %s export into a file %s can import. Free, open source, and nothing you upload is kept.",
+			p.From.Label, p.To.Label),
 		Schema: p.schema(),
 	}
 }
@@ -187,8 +209,8 @@ func homeFAQ() []qa {
 func homePage() page {
 	return page{
 		Path:        "/",
-		Title:       "Move your wine cellar between " + appNames() + " · " + siteName,
-		Description: "Free, open-source converter for wine cellar exports. Move your collection between " + appNames() + "; nothing you upload is kept.",
+		Title:       appNames() + " converter · " + siteName,
+		Description: "Free, open-source converter for wine cellar exports: " + appNames() + ". Nothing you upload is kept.",
 		Schema:      homeSchema(),
 	}
 }
@@ -216,7 +238,7 @@ func appSchema() obj {
 		"offers":              obj{"@type": "Offer", "price": "0", "priceCurrency": "USD"},
 		"license":             "https://opensource.org/licenses/MIT",
 		"isBasedOn":           repoURL,
-		"image":               SiteURL + shareImage,
+		"image":               shareImageURL,
 		"featureList": []string{
 			"Converts wine cellar exports between " + appNames(),
 			"Detects which app made the files",

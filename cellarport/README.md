@@ -46,9 +46,12 @@ can't hold, and questions and answers.
 Everything search engines, answer engines and LLMs read is in one place,
 `site/seo.go`, shared by both themes through `site/templates/shared/`:
 
-- page titles, descriptions, the canonical URL (`SiteURL`,
-  https://www.cellarport.wine, whichever host serves the page) and Open
-  Graph tags, with a share image (`site/static/og.png`) and icons;
+- page titles (at most 60 characters) and descriptions (at most 125, so
+  link previews show them whole; a test checks), the canonical URL
+  (`SiteURL`, https://www.cellarport.wine, whichever host serves the page),
+  Open Graph and X (Twitter) tags, with a share image
+  (`site/static/og.png`, its URL versioned by a hash of the picture) and
+  icons;
 - structured data (schema.org JSON-LD): WebSite, WebApplication and an
   FAQPage on the home page; HowTo, FAQPage and BreadcrumbList on each pair's
   page. The visible questions and steps come from the same data, and tests
