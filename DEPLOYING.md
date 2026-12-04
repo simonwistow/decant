@@ -158,8 +158,23 @@ reads `railway.json`, so set the service up once by hand:
 Until step 3 is done, Railway's own builder finds `go.mod` at the root and
 builds the `decant` CLI instead of cellarport.
 
-**Render** builds from the GitHub repository (Render must have access to
-it) and deploys each push to `main`; there is no deploy command. The
+**Render** builds from the GitHub repository and deploys each push to
+`main` by itself, but only if Render's GitHub App can see the repository.
+A service created through the API from the repository's public URL clones
+it without the app, and then pushes never reach Render. Nothing fails or
+warns: the service just stays on the commit it last built. (cellarport ran
+that way from 2026-12-03 to 12-04, deployed by hand each time, until the
+app was given access in GitHub: Settings > Applications > Render >
+Configure.) After a push, check that Render deployed it by itself:
+
+```sh
+make -C cellarport/deploy/render check    # fails unless GitHub's main was deployed by Render itself
+make -C cellarport/deploy/render status   # recent deploys and what started them
+make -C cellarport/deploy/render deploy   # deploy GitHub's main through the API
+```
+
+These need `RENDER_API_KEY` in the deploy file (and `RENDER_SERVICE_NAME`
+if the service isn't called cellarport). The
 service was created once through Render's API with the settings in
 `cellarport/deploy/render/render.yaml` (Docker, free plan, `/readyz`,
 `CELLARPORT_THEME=spill`); a Blueprint pointing at that file does the same
@@ -210,5 +225,10 @@ offered, `no-store`, `noindex`); and that a bad target, a quantity bomb, an
 upload over 4 MB and an unknown path are refused. It uploads only the
 invented fixtures in `codec/invintory/testdata`. Its own tests run every
 check against the handler, and break the handler to see each check fail.
+
+`EXPECT` accepts either form of a commit: `git describe` gives
+`v0.1.0-1-g7b5d49b` past a tag, and Render shows only `7b5d49b`. Render
+deploys by itself, so it can lag a few minutes behind a push; if it is
+still on the old commit, run `make -C cellarport/deploy/render check`.
 
 Then open the page in a browser, convert a file, and download the result.

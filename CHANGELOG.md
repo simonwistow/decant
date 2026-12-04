@@ -7,6 +7,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ## [Unreleased]
 
+### Added
+
+- `make -C cellarport/deploy/render check` reports whether Render deployed
+  the latest push to `main` by itself, and fails if it deployed it only by
+  hand or not at all, which is what happens, silently, when Render's GitHub
+  App can't see the repository. `status` lists recent deploys and what
+  started them; `deploy` deploys GitHub's `main` through the API.
+  DEPLOYING.md explains the trap.
+
 ### Changed
 
 - cellarport's page titles and descriptions are shorter, so link previews
