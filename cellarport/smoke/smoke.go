@@ -218,10 +218,18 @@ func (r *run) page(path string) (response, error) {
 	if m == nil {
 		return res, fmt.Errorf("no version in the footer")
 	}
-	if r.o.Version != "" && m[1] != r.o.Version {
+	if r.o.Version != "" && !sameVersion(m[1], r.o.Version) {
 		return res, fmt.Errorf("serves version %s, want %s", m[1], r.o.Version)
 	}
 	return res, nil
+}
+
+// sameVersion reports whether a site serving version got is serving want.
+// Past a tag, git describe gives v0.1.0-1-g7b5d49b where Render, which
+// shows the commit it deployed, gives 7b5d49b: either form of the same
+// commit matches the other.
+func sameVersion(got, want string) bool {
+	return got == want || strings.HasSuffix(got, "-g"+want) || strings.HasSuffix(want, "-g"+got)
 }
 
 func (r *run) home() error {

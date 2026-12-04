@@ -19,6 +19,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   Its URL carries a hash of the picture (`og.png?v=…`), so link previews
   that cache images by URL see each new one.
 
+### Fixed
+
+- `make -C cellarport smoke EXPECT=$(git rev-parse --short HEAD)` works
+  past a tag again: a site serving `v0.1.0-1-g7b5d49b` (`git describe`)
+  and Render, which shows only the commit (`7b5d49b`), both match either
+  form of the same commit.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

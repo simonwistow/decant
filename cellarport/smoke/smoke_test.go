@@ -83,3 +83,24 @@ func (s stripCSP) WriteHeader(code int) {
 	s.Header().Del("Content-Security-Policy")
 	s.ResponseWriter.WriteHeader(code)
 }
+
+func TestSameVersion(t *testing.T) {
+	for _, c := range []struct {
+		got, want string
+		same      bool
+	}{
+		{"v0.1.0", "v0.1.0", true},
+		{"v0.1.0-1-g7b5d49b", "7b5d49b", true}, // git describe, EXPECT a commit
+		{"7b5d49b", "v0.1.0-1-g7b5d49b", true}, // Render's commit, EXPECT a describe
+		{"v0.1.0-1-g7b5d49b", "v0.1.0-1-g7b5d49b", true},
+		{"v0.1.0-1-g7b5d49b", "cbd432e", false},
+		{"v0.1.0-1-g7b5d49b", "5d49b", false}, // only a whole commit id
+		{"v0.1.0", "7b5d49b", false},
+		{"cbd432e", "7b5d49b", false},
+		{"v0.1.0-1-g7b5d49b-dirty", "7b5d49b", false},
+	} {
+		if got := sameVersion(c.got, c.want); got != c.same {
+			t.Errorf("sameVersion(%q, %q) = %v, want %v", c.got, c.want, got, c.same)
+		}
+	}
+}
