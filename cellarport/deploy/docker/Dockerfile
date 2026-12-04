@@ -8,7 +8,7 @@
 
 # The build stage runs natively and cross-compiles, so multi-platform builds
 # don't need emulation.
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY cellarport/go.mod cellarport/go.sum ./cellarport/
