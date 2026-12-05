@@ -1,0 +1,216 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Domaine Exemple"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive"
+    },
+    {
+      "id": "p0003",
+      "name": "Château Imaginaire"
+    },
+    {
+      "id": "p0004",
+      "name": "Hollow Oak Cellars"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Clos des Exemples",
+      "vintage": 2018,
+      "varietals": [
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "region": "Burgundy"
+      },
+      "drinkWindow": {
+        "from": 2026,
+        "until": 2040
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Réserve",
+      "vintage": "NV",
+      "varietals": [
+        {
+          "grape": "Chardonnay"
+        },
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "region": "Champagne"
+      },
+      "drinkWindow": {
+        "from": 2025,
+        "until": 2030
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Grand Vin",
+      "vintage": 2015,
+      "varietals": [
+        {
+          "grape": "Cabernet Sauvignon blend"
+        }
+      ],
+      "origin": {
+        "region": "Bordeaux"
+      }
+    },
+    {
+      "id": "w0004",
+      "name": "Sans Millésime",
+      "vintage": null
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0004",
+      "name": "Old Vine Zinfandel",
+      "vintage": 2019
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room",
+          "Rack 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "120.00"
+        }
+      }
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room",
+          "Rack 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "120.00"
+        }
+      }
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room",
+          "Rack 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "120.00"
+        }
+      }
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Tall Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "45.50"
+        }
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Tall Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "45.50"
+        }
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "95.00"
+        }
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0004",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0003",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0005",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0010",
+      "wineId": "w0005",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0011",
+      "wineId": "w0005",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0012",
+      "wineId": "w0005",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0013",
+      "wineId": "w0005",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0014",
+      "wineId": "w0005",
+      "sizeMl": 750
+    }
+  ]
+}

@@ -61,6 +61,7 @@ are in git-ignored `data/`.
 | InVintory | Alive; iOS/Android/web; subscription | Spreadsheet (CSV/XLSX, matched by people); CellarTracker by login; Vivino file | CSV by bottle, CSV by label, past bottles | **1** |
 | VinoCell | Alive; iOS one-off $9.99; cloud web | "CSV and Excel" (spec undocumented) | UTF-16 TSV, 3 files | **1** |
 | VaultSomm | Alive; web; valuation | CSV only; template, plus a header-alias table | CSV (`vaultsomm-cellar.csv`) | 2 |
+| Saignée | Alive; web | CSV templates; header matching and remapping; CellarTracker CSV as is | CSV on paid plans (columns unknown); PDF | 2 |
 | Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
 | Oeni | Alive; iOS; FR | Excel with validation (spec unknown) | Unclear | 3 |
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
@@ -362,6 +363,30 @@ Documented at support.oenari.com (`/import/`, `/import/csv-format/`,
   export seen). The Excel "full backup" has sheets Cellar, Consumed,
   Tasting Notes and Wishlist; decant doesn't read it.
 - No location column in the import, so locations don't come across.
+
+## Saignée
+
+A sign-up-only web app with no public help centre; facts from its
+marketing import pages (saignee.com/import/{cellartracker,vivino,excel,…}),
+read 2026-12-04. Both templates saved in `data/saignee/`.
+
+- Templates: `/wine-inventory-template.csv` is
+  `Wine Name,Producer,Vintage,Region,Varietal,Quantity,Location,Purchase Price,Drinking Window`
+  (price a bare number, window `2028-2045`); `/templates/wine-cellar-inventory.csv`
+  is `name,producer,vintage,quantity`.
+- Only the wine name is required. "Saignée auto-detects the common ones and
+  lets you remap any column in one screen". Aliases on /import/excel: Name /
+  Wine / Label, Producer / Winery, Vintage / Year, Qty / Bottles. Type is
+  described as "Red, white, rosé, or sparkling".
+- CellarTracker's CSV needs "no reformatting": Wine, Producer, Vintage,
+  Quantity, My Score (personal rating), Tasting Notes (notes),
+  Location / Bin. Vivino: Wine name, Winery, Vintage, Count; Your rating
+  ignored.
+- CSV only, as far as the pages say. Export: "CSV cellar export" on the
+  Collector plan, an insurance PDF on Connoisseur (paid plans "launch
+  soon"); columns not public.
+- decant writes the fuller template plus `Type` and `Notes`, which aren't in
+  the template but follow the import pages. Untested against Saignée.
 
 ## Vivino (import source only)
 

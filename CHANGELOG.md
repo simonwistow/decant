@@ -20,6 +20,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 - OENARI: decant reads OENARI's CSV backup and its import files, and writes
   its import layout: `oenari-import.csv` for the cellar and, when bottles
   have left it, `oenari-consumed.csv`, which OENARI imports as consumed.
+- Saignée: decant reads and writes Saignée's CSV import templates. It
+  writes the fuller one (wine name, producer, vintage, region, varietal,
+  quantity, location, purchase price, drinking window) plus the Type and
+  Notes columns Saignée's import guide describes, for the bottles still in
+  the cellar. Saignée's export isn't documented, so it can't be read yet.
 - Vivino: decant reads vivino.com's "Export cellar" file and the account
   export's `cellar.csv`, `full_wine_list.csv`, `wishlisted.csv` and
   `user_prices.csv`, joined by Vivino's vintage IDs. Your ratings and

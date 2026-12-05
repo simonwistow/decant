@@ -1,0 +1,3 @@
+inventory.csv:4: Drinking Window: unrecognised window "2045-2030" ignored
+inventory.csv:5: Vintage: decant: invalid vintage "20x5"; treated as unknown
+inventory.csv:5: Quantity: invalid quantity "two"; using 1

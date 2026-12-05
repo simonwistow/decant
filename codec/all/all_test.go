@@ -30,6 +30,9 @@ var fixtures = map[string][2]string{
 	"../vaultsomm/testdata/import.csv":               {"vaultsomm", "import"},
 	"../vaultsomm/testdata/export.csv":               {"vaultsomm", "export"},
 	"../oenari/testdata/import.csv":                  {"oenari", "import"},
+	"../saignee/testdata/inventory.csv":              {"saignee", "inventory"},
+	"../saignee/testdata/simple.csv":                 {"saignee", "simple"},
+	"../saignee/testdata/encoded.golden.csv":         {"saignee", "inventory"},
 	"../vivino/testdata/full_wine_list.csv":          {"vivino", "wine-list"},
 	"../vivino/testdata/cellar.csv":                  {"vivino", "cellar"},
 	"../vivino/testdata/Vivino cellar export.csv":    {"vivino", "cellar-export"},
@@ -65,6 +68,7 @@ func TestRealExportsHaveExactlyOneOwner(t *testing.T) {
 		"vinocell/export-bottles-gone.csv": "vinocell", "vinocell/export-ratings.csv": "vinocell",
 		"vaultsomm/import.csv":            "vaultsomm",
 		"oenari/oenari-import-sample.csv": "oenari", "oenari/oenari-import-sample-consumed.csv": "oenari",
+		"saignee/wine-inventory-template.csv": "saignee", "saignee/wine-cellar-inventory.csv": "saignee",
 	}
 	for rel, want := range real {
 		files := codectest.RealFiles(t, rel)
@@ -96,7 +100,7 @@ func TestResolve(t *testing.T) {
 
 // holdingsOnly lists the codecs whose files hold only the bottles still in
 // the cellar, such as valuation apps.
-var holdingsOnly = map[string]bool{"vaultsomm": true}
+var holdingsOnly = map[string]bool{"vaultsomm": true, "saignee": true}
 
 // TestConvertBetweenApps decodes each app's fixtures and encodes them for
 // every other app: nothing may fail, and the bottle counts must survive
