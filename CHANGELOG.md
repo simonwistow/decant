@@ -25,6 +25,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   quantity, location, purchase price, drinking window) plus the Type and
   Notes columns Saignée's import guide describes, for the bottles still in
   the cellar. Saignée's export isn't documented, so it can't be read yet.
+- Oeni: decant reads and writes Oeni's Excel (.xlsx) import template, with
+  its bottle sizes ("Magnum (1.5 L)") and types ("White Sparkling"), for the
+  bottles still in the cellar; each bottle's cellar is the first part of
+  its location. decant gains a small .xlsx writer for it. Reading a
+  workbook means inflating a zip, so `codec.Decompress` (default true) lets
+  a program refuse compressed files, and `codec.MaxInflated` caps how far
+  any part may inflate (64 MiB). cellarport turns `Decompress` off, so it
+  still never inflates an upload: it can convert to Oeni but not from it.
 - Vivino: decant reads vivino.com's "Export cellar" file and the account
   export's `cellar.csv`, `full_wine_list.csv`, `wishlisted.csv` and
   `user_prices.csv`, joined by Vivino's vintage IDs. Your ratings and

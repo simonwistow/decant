@@ -1,7 +1,8 @@
-// Package xlsx reads rows from the first worksheet of an .xlsx file. It
-// streams, so a large file such as the LWIN database doesn't need to fit in
-// memory as a document tree, and it supports only what reading cell values
-// needs: shared strings, inline strings and numbers.
+// Package xlsx reads rows from the first worksheet of an .xlsx file, and
+// writes simple one-sheet workbooks. It streams, so a large file such as the
+// LWIN database doesn't need to fit in memory as a document tree, and it
+// supports only what reading cell values needs: shared strings, inline
+// strings and numbers.
 package xlsx
 
 import (
@@ -14,9 +15,20 @@ import (
 	"strings"
 )
 
+// ErrTooLarge is returned by [RowsLimited] when a part of the workbook
+// inflates past the limit.
+var ErrTooLarge = errors.New("xlsx: workbook too large once decompressed")
+
 // Rows calls fn with each row of the first worksheet, as a slice of cell
 // values with blanks filled in. fn returning an error stops the read.
 func Rows(r io.ReaderAt, size int64, fn func(row []string) error) error {
+	return RowsLimited(r, size, -1, fn)
+}
+
+// RowsLimited is [Rows] for untrusted files: it stops with [ErrTooLarge]
+// once any part it reads has inflated past limit bytes, so a small zip
+// can't expand without bound. A negative limit means no limit.
+func RowsLimited(r io.ReaderAt, size, limit int64, fn func(row []string) error) error {
 	z, err := zip.NewReader(r, size)
 	if err != nil {
 		return fmt.Errorf("xlsx: %w", err)
@@ -25,13 +37,20 @@ func Rows(r io.ReaderAt, size int64, fn func(row []string) error) error {
 	for _, f := range z.File {
 		files[f.Name] = f
 	}
-	sheet, err := firstSheet(files)
+	open := func(f *zip.File) (io.ReadCloser, error) {
+		rc, err := f.Open()
+		if err != nil || limit < 0 {
+			return rc, err
+		}
+		return &capped{rc: rc, left: limit}, nil
+	}
+	sheet, err := firstSheet(files, open)
 	if err != nil {
 		return err
 	}
 	var shared []string
 	if f, ok := files["xl/sharedStrings.xml"]; ok {
-		if shared, err = sharedStrings(f); err != nil {
+		if shared, err = sharedStrings(f, open); err != nil {
 			return err
 		}
 	}
@@ -39,7 +58,7 @@ func Rows(r io.ReaderAt, size int64, fn func(row []string) error) error {
 	if !ok {
 		return fmt.Errorf("xlsx: worksheet %s missing", sheet)
 	}
-	rc, err := f.Open()
+	rc, err := open(f)
 	if err != nil {
 		return err
 	}
@@ -47,7 +66,29 @@ func Rows(r io.ReaderAt, size int64, fn func(row []string) error) error {
 	return readSheet(rc, shared, fn)
 }
 
-func firstSheet(files map[string]*zip.File) (string, error) {
+type opener func(*zip.File) (io.ReadCloser, error)
+
+// capped fails with ErrTooLarge once more than left bytes have been read.
+type capped struct {
+	rc   io.ReadCloser
+	left int64
+}
+
+func (c *capped) Read(p []byte) (int, error) {
+	if c.left <= 0 {
+		return 0, ErrTooLarge
+	}
+	if int64(len(p)) > c.left {
+		p = p[:c.left]
+	}
+	n, err := c.rc.Read(p)
+	c.left -= int64(n)
+	return n, err
+}
+
+func (c *capped) Close() error { return c.rc.Close() }
+
+func firstSheet(files map[string]*zip.File, open opener) (string, error) {
 	wb, ok := files["xl/workbook.xml"]
 	if !ok {
 		return "", errors.New("xlsx: not a workbook")
@@ -57,7 +98,7 @@ func firstSheet(files map[string]*zip.File) (string, error) {
 			ID string `xml:"http://schemas.openxmlformats.org/officeDocument/2006/relationships id,attr"`
 		} `xml:"sheets>sheet"`
 	}
-	if err := decodeFile(wb, &book); err != nil {
+	if err := decodeFile(wb, open, &book); err != nil {
 		return "", err
 	}
 	if len(book.Sheets) == 0 {
@@ -70,7 +111,7 @@ func firstSheet(files map[string]*zip.File) (string, error) {
 		} `xml:"Relationship"`
 	}
 	if f, ok := files["xl/_rels/workbook.xml.rels"]; ok {
-		if err := decodeFile(f, &rels); err != nil {
+		if err := decodeFile(f, open, &rels); err != nil {
 			return "", err
 		}
 	}
@@ -86,8 +127,8 @@ func firstSheet(files map[string]*zip.File) (string, error) {
 	return "xl/worksheets/sheet1.xml", nil
 }
 
-func decodeFile(f *zip.File, v any) error {
-	rc, err := f.Open()
+func decodeFile(f *zip.File, open opener, v any) error {
+	rc, err := open(f)
 	if err != nil {
 		return err
 	}
@@ -95,8 +136,8 @@ func decodeFile(f *zip.File, v any) error {
 	return xml.NewDecoder(rc).Decode(v)
 }
 
-func sharedStrings(f *zip.File) ([]string, error) {
-	rc, err := f.Open()
+func sharedStrings(f *zip.File, open opener) ([]string, error) {
+	rc, err := open(f)
 	if err != nil {
 		return nil, err
 	}

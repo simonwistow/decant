@@ -11,7 +11,8 @@ Status: early. Working so far:
 - the data model, with add and remove;
 - storage in lossless JSON, CSV and SQLite;
 - import and export for InVintory, CellarTracker, VinoCell, VaultSomm,
-  OENARI and Saignée, and import from Vivino, with format autodetection.
+  OENARI, Saignée and Oeni, and import from Vivino, with format
+  autodetection.
 
 - a command-line tool, `decant`;
 - **cellarport**, a web page that converts exports between apps and stores
@@ -73,6 +74,7 @@ wine named differently in two apps isn't matched yet.
 | VaultSomm | its CSV export, and its import template | the CSV import template (bottles still held) |
 | OENARI | its CSV backup, and its import files | CSV import files: one for the cellar, one for consumed bottles |
 | Saignée | its two CSV import templates | the fuller import template, plus Type and Notes (bottles still held) |
+| Oeni | its Excel import template | the Excel import template (bottles still held) |
 | Vivino | "Export cellar", and the account export's cellar, wine list, wishlist and prices files | nothing: Vivino has no import |
 
 App import formats hold less than decant does. Every export returns a

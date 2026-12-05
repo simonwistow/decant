@@ -1,0 +1,151 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Domaine Exemple"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Clos des Exemples",
+      "vintage": 2018,
+      "colour": "red",
+      "style": "still",
+      "origin": {
+        "appellation": "Exemple-Village"
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Réserve",
+      "vintage": null,
+      "colour": "white",
+      "style": "sparkling",
+      "origin": {
+        "appellation": "Champagne"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0001",
+      "name": "Vin Doux",
+      "vintage": 2010,
+      "style": "dessert",
+      "origin": {
+        "appellation": "Exemple-Doux"
+      }
+    },
+    {
+      "id": "w0004",
+      "name": "Mystère",
+      "vintage": null
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "33.50"
+        }
+      },
+      "notes": "Lovely"
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "33.50"
+        }
+      },
+      "notes": "Lovely"
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "33.50"
+        }
+      },
+      "notes": "Lovely"
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0001",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0002",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Tall Fridge"
+        ]
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0002",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Tall Fridge"
+        ]
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0003",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Tall Fridge"
+        ]
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0004",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      }
+    }
+  ]
+}

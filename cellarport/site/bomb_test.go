@@ -40,6 +40,40 @@ func gzipBomb(n int64) []byte {
 	return b.Bytes()
 }
 
+// xlsxBomb is a workbook whose first row is Oeni's template header, so a
+// codec that inflated it would claim it, followed by n bytes of empty
+// rows.
+func xlsxBomb(t *testing.T, n int64) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	zw := zip.NewWriter(&b)
+	put := func(name, body string) {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.Write([]byte(body))
+	}
+	put("xl/workbook.xml", `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`)
+	put("xl/_rels/workbook.xml.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="x"/></Relationships>`)
+	w, err := zw.Create("xl/worksheets/sheet1.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Write([]byte(`<worksheet><sheetData><row>`))
+	for _, h := range []string{"Wine name*", "Bottle size*", "Type*", "Cellar*", "Quantity*", "Appellation/Region*", "Winery*"} {
+		w.Write([]byte(`<c t="inlineStr"><is><t>` + h + `</t></is></c>`))
+	}
+	w.Write([]byte(`</row>`))
+	row := bytes.Repeat([]byte(`<row/>`), 1<<10)
+	for written := int64(0); written < n; written += int64(len(row)) {
+		w.Write(row)
+	}
+	w.Write([]byte(`</sheetData></worksheet>`))
+	zw.Close()
+	return b.Bytes()
+}
+
 type zeroReader struct{}
 
 func (zeroReader) Read(p []byte) (int, error) { clear(p); return len(p), nil }
@@ -74,6 +108,7 @@ func TestCompressedUploadsAreNotExpanded(t *testing.T) {
 		{"zip bomb named as a CSV", "by-bottle.csv", zipBomb(t, expanded)},
 		{"gzip bomb", "by-bottle.csv.gz", gzipBomb(expanded)},
 		{"gzip bomb named as a CSV", "by-bottle.csv", gzipBomb(expanded)},
+		{"xlsx bomb with Oeni's header", "import.xlsx", xlsxBomb(t, expanded)},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

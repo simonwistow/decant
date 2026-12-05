@@ -63,7 +63,7 @@ are in git-ignored `data/`.
 | VaultSomm | Alive; web; valuation | CSV only; template, plus a header-alias table | CSV (`vaultsomm-cellar.csv`) | 2 |
 | Saignée | Alive; web | CSV templates; header matching and remapping; CellarTracker CSV as is | CSV on paid plans (columns unknown); PDF | 2 |
 | Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
-| Oeni | Alive; iOS; FR | Excel with validation (spec unknown) | Unclear | 3 |
+| Oeni | Alive; iOS/web; FR | Excel template with drop-downs | Insurance PDF only, probably | 2 |
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
 | Vinotag | Alive; tiny | None | Excel | 4 |
 | Ma Cave à Vins, Ploc, Oeno (Vintec) | EU niche | — | Documented by an AGPL importer | 4 |
@@ -387,6 +387,31 @@ read 2026-12-04. Both templates saved in `data/saignee/`.
   soon"); columns not public.
 - decant writes the fuller template plus `Type` and `Notes`, which aren't in
   the template but follow the import pages. Untested against Saignée.
+
+## Oeni
+
+Template observed: `data/oeni/import.xlsx` (Google Sheets export, sheet
+"Feuille 1", one example row, 1,000 formatted rows). Import is on the web
+app (web.oeni.app, profile, "Import a file"); only Excel is mentioned
+anywhere, never CSV (oeni.app/en/faq, read 2026-12-04).
+
+- Header: `Wine name*, Bottle size*, Type*, Cellar*, Quantity*, Appellation/Region*, Winery*, Vintage, Purchase price, Personal notes`.
+  Numbers are stored as floats (`2021.0`, `1.0`, `33.5`).
+- Bottle size drop-down (row 2 only): Piccolo (20 cl), Fillette (37.5 cl),
+  Désirée (50 cl), Clavelin (62 cl), Standard (75 cl), Litron (1 L),
+  Magnum (1.5 L), Jéroboam (3 L), Réhoboam (4.5 L), Impériale (5 L),
+  Mathusalem (6 L), Salmanazar (9 L), Balthazar (12 L), Nabuchodonosor
+  (15 L), Melchior (18 L), Melchisédech (30 L). Oeni's help gives English
+  spellings instead (Split 37,5cl, Liter 1L, 5 Liter 5L, …).
+- Type drop-down: Red, Rosé, White, Red Sparkling, Rosé Sparkling, White
+  Sparkling, Sweet, Fortified; the help adds Orange.
+- Export: App Store notes mention a "cellar export" that includes location;
+  OENARI's guide says Oeni has only an insurance PDF. Not settled.
+- decant writes the first part of a bottle's location as its Cellar
+  (`Cellar` when there is none), and the most
+  specific of appellation, subregion, region and country as
+  Appellation/Region. Never imported into Oeni; the workbook was checked
+  with openpyxl only.
 
 ## Vivino (import source only)
 

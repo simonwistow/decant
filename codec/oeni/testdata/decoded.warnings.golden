@@ -1,0 +1,4 @@
+import.xlsx:6: Vintage: decant: invalid vintage "20x5"; treated as unknown
+import.xlsx:6: Type: unrecognised type "Purple" ignored
+import.xlsx:6: Bottle size: unrecognised size "Jug"; assumed 750ml
+import.xlsx:6: Quantity: invalid quantity "lots"; using 1

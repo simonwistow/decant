@@ -34,7 +34,9 @@ import (
 	_ "github.com/simonwistow/decant/codec/all"
 )
 
-// lowerBottleLimit lowers codec.MaxBottles once, before any decode.
+// lowerBottleLimit lowers codec.MaxBottles, and turns off codec.Decompress
+// so that no upload is ever inflated (.xlsx workbooks such as Oeni's
+// template are then neither detected nor read), once, before any decode.
 var lowerBottleLimit sync.Once
 
 // Limits on what one conversion may upload.
@@ -224,6 +226,7 @@ func New(opts Options) http.Handler {
 		if codec.MaxBottles > MaxBottles {
 			codec.MaxBottles = MaxBottles
 		}
+		codec.Decompress = false
 	})
 	s := &server{opts: opts, pages: pages}
 	mux := http.NewServeMux()
