@@ -60,6 +60,7 @@ are in git-ignored `data/`.
 | CellarTracker | Alive; ~888k users claimed | Bulk spreadsheet, processed by staff | Web export dialog; `xlquery.asp` (CSV/TSV/XML/HTML) | **1** |
 | InVintory | Alive; iOS/Android/web; subscription | Spreadsheet (CSV/XLSX, matched by people); CellarTracker by login; Vivino file | CSV by bottle, CSV by label, past bottles | **1** |
 | VinoCell | Alive; iOS one-off $9.99; cloud web | "CSV and Excel" (spec undocumented) | UTF-16 TSV, 3 files | **1** |
+| VaultSomm | Alive; web; valuation | CSV only; template, plus a header-alias table | CSV (`vaultsomm-cellar.csv`) | 2 |
 | Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
 | Oeni | Alive; iOS; FR | Excel with validation (spec unknown) | Unclear | 3 |
 | OENARI | New; iOS/web | Auto-detects CellarTracker/InVintory/Oeni | CSV/Excel | 3 (a competitor to *us*) |
@@ -284,6 +285,55 @@ The export schema comes from an MIT project,
   Quantities are only stored/gone counts per wine.
 - Quirk: the demo row's `alcohol` cell holds `42503`, Excel's date serial for
   13 May. "13.5" was auto-converted to a date in the template itself.
+
+## VaultSomm
+
+A valuation service rather than a cellar log: it prices each bottle from
+market comparables, critic scores and condition. Its import page says it
+"accepts .csv files from CellarTracker, Vivino, Excel, or Google Sheets" and
+auto-detects columns. Its template (observed: `data/vaultsomm/import.csv`,
+one example row, UTF-8, no BOM):
+
+```
+name,producer,vintage,region,appellation,varietal,format,quantity,purchase_price,purchase_date,drink_from,drink_to,storage_location,notes
+```
+
+- Required: wine name, producer, vintage (year), varietal/grape, format
+  ("750ml").
+- Recommended, for valuation: region ("used for critic score lookup"),
+  appellation ("narrows comp comparables"), purchase price and date, drink
+  from and to (years), quantity.
+- Optional: storage location, notes / tasting notes.
+- Example values: `2018`, `750ml`, `6`, `350` (no currency), `2021-03-15`.
+- No colour, country, currency, removal or tasting columns.
+
+Read from the web app's public JavaScript (app.vaultsomm.com, 2026-12-04;
+code, not documentation, so it may change):
+
+- Import accepts `.csv` only. The parser splits lines before handling
+  quotes, so a quoted line break breaks the row.
+- Required: name and producer (a row without either is rejected), and
+  vintage must be mapped. Blank, `nv`, `n/a`, `non-vintage` mean NV;
+  otherwise the leading integer, which must be 1900 to next year or the
+  row is rejected.
+- Headers are lower-cased and matched against field keys and an alias
+  table (e.g. wine/wine name/label → name; winery/domaine → producer;
+  year → vintage; grape/grapes/blend → varietal; size/bottle size →
+  format; qty/bottles/count → quantity; price/cost → purchase_price;
+  drink by → drink_to; location/rack/storage_location → bin; site/storage
+  → site; tasting notes/comment → notes). There is no region alias and no
+  colour field. CellarTracker's `BeginConsume`/`EndConsume` aren't matched.
+- `format` is stored as given (blank → `750ml`); the app's own size list
+  is `375ml, 500ml, 750ml, 1.5L, 3L, 6L, 9L, 12L`.
+- `purchase_price` drops `$` and `,` and parses a decimal; anything else
+  becomes 0 (so `€35` is 0, `1.234,56` is 1.23456). Money is shown in USD.
+- `purchase_date` is kept as a string; drink years are integers. Free
+  accounts import at most 25 bottles.
+- Export: Settings, Data, "Export … as CSV" gives `vaultsomm-cellar.csv`,
+  every field quoted, header unquoted:
+  `Name,Producer,Vintage,Region,Appellation,Varietal,Format,Quantity,Purchase Price,Current Value,Drink From,Drink To,Storage,Notes`.
+  Vintage is a year, `NV` or `Unknown`. Purchase date, site and condition
+  aren't exported.
 
 ## Vivino (import source only)
 

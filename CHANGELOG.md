@@ -9,6 +9,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ### Added
 
+- VaultSomm: decant reads VaultSomm's CSV export (`vaultsomm-cellar.csv`)
+  and writes its CSV import template, one row per wine and size with a
+  quantity, for the bottles still in the cellar (VaultSomm values what you
+  hold). The export suits VaultSomm's importer: a wine with no region gets
+  its country as the region, since VaultSomm looks up critic scores by
+  region; sizes are written as VaultSomm lists them ("3L"); line breaks
+  become spaces, because its importer splits rows on them; and vintages
+  before 1900, which it rejects, are left out and reported.
+
 - `make -C cellarport/deploy/render check` reports whether Render deployed
   the latest push to `main` by itself, and fails if it deployed it only by
   hand or not at all, which is what happens, silently, when Render's GitHub

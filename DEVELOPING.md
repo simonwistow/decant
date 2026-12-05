@@ -45,7 +45,7 @@ package's `testdata/`. After an intended change, rewrite them and review the
 diff before committing:
 
 ```sh
-go test ./cellar ./codec/cellartracker ./codec/invintory ./codec/vinocell -update
+go test ./cellar ./codec/... -update
 git diff -- '*/testdata/*'
 ```
 
@@ -60,6 +60,7 @@ data/
   invintory/      by-bottle.csv, by-label.csv, past-bottles-by-*.csv, import-template.csv
   cellartracker/  bottle-level.csv, bottles.csv
   vinocell/       export-wines.csv, export-bottles-stored.csv, export-bottles-gone.csv, export-ratings.csv
+  vaultsomm/      import.csv (VaultSomm's template)
   lwin/           lwin-database.xlsx (Liv-ex's free download), regressions.json
 ```
 

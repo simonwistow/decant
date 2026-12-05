@@ -10,8 +10,8 @@ Status: early. Working so far:
 
 - the data model, with add and remove;
 - storage in lossless JSON, CSV and SQLite;
-- import and export for InVintory, CellarTracker and VinoCell, with format
-  autodetection.
+- import and export for InVintory, CellarTracker, VinoCell and VaultSomm,
+  with format autodetection.
 
 - a command-line tool, `decant`;
 - **cellarport**, a web page that converts exports between apps and stores
@@ -70,6 +70,7 @@ wine named differently in two apps isn't matched yet.
 | InVintory | by-bottle and by-label exports, current and past | the spreadsheet import template (staff-matched) |
 | CellarTracker | bottle-level and list exports (browser or WebQuery) | the bulk-import template (staff-matched) |
 | VinoCell | wines, bottles stored, bottles gone and ratings exports | the CSV import template (500 wines per file) |
+| VaultSomm | its CSV export, and its import template | the CSV import template (bottles still held) |
 
 App import formats hold less than decant does. Every export returns a
 report of what it couldn't carry, such as locations for VinoCell, or

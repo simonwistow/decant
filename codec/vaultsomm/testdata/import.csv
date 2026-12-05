@@ -1,0 +1,6 @@
+name,producer,vintage,region,appellation,varietal,format,quantity,purchase_price,purchase_date,drink_from,drink_to,storage_location,notes,cellar_id
+"Clos des Exemples 1er Cru","Domaine Exemple",2018,"Burgundy","Exemple-Village","Pinot Noir","750ml",6,350,2021-03-15,2025,2042,"Cool Room / Rack 2","Bought en primeur",A-17
+"Clos des Exemples 1er Cru","Domaine Exemple",2018,"Burgundy","Exemple-Village","Pinot Noir","1.5L",1,800,2021-03-15,2025,2042,"Cool Room / Rack 2",,
+"Brut Réserve","Maison Fictive",NV,"Champagne","Champagne","Chardonnay, Pinot Noir, Pinot Meunier","750ml",,"45.50",,,,"Tall Fridge",,
+"Grand Vin","Château Imaginaire",2015,"Bordeaux","Margaux","Cabernet Sauvignon, Merlot","750ml",2,"1,250.00",3/4/2019,2025,2045,,"Gift, keep",
+"Old Vine Zin","Hollow Oak Cellars",20x5,California,,Zinfandel,jug,0,,soon,later,2030,,,

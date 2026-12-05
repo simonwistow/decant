@@ -1,0 +1,4 @@
+import.csv:6: vintage: decant: invalid vintage "20x5"; treated as unknown
+import.csv:6: drink_from: invalid year "later" ignored
+import.csv:6: format: decant: invalid bottle size "jug"; assumed 750ml
+import.csv:6: purchase_date: unrecognised date "soon"

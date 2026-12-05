@@ -27,6 +27,9 @@ var fixtures = map[string][2]string{
 	"../vinocell/testdata/export-bottles-gone.csv":   {"vinocell", "bottles-gone"},
 	"../vinocell/testdata/export-ratings.csv":        {"vinocell", "ratings"},
 	"../vinocell/testdata/encoded.golden.csv":        {"vinocell", "import"},
+	"../vaultsomm/testdata/import.csv":               {"vaultsomm", "import"},
+	"../vaultsomm/testdata/export.csv":               {"vaultsomm", "export"},
+	"../vaultsomm/testdata/encoded.golden.csv":       {"vaultsomm", "import"},
 }
 
 func TestEveryFixtureHasExactlyOneOwner(t *testing.T) {
@@ -51,6 +54,7 @@ func TestRealExportsHaveExactlyOneOwner(t *testing.T) {
 		"cellartracker/bottles.csv":     "cellartracker", "cellartracker/bottle-level.csv": "cellartracker",
 		"vinocell/export-wines.csv": "vinocell", "vinocell/export-bottles-stored.csv": "vinocell",
 		"vinocell/export-bottles-gone.csv": "vinocell", "vinocell/export-ratings.csv": "vinocell",
+		"vaultsomm/import.csv": "vaultsomm",
 	}
 	for rel, want := range real {
 		files := codectest.RealFiles(t, rel)
@@ -79,6 +83,10 @@ func TestResolve(t *testing.T) {
 		t.Errorf("none: %v", err)
 	}
 }
+
+// holdingsOnly lists the codecs whose files hold only the bottles still in
+// the cellar, such as valuation apps.
+var holdingsOnly = map[string]bool{"vaultsomm": true}
 
 // TestConvertBetweenApps decodes each app's fixtures and encodes them for
 // every other app: nothing may fail, and the bottle counts must survive
@@ -109,7 +117,11 @@ func TestConvertBetweenApps(t *testing.T) {
 				t.Errorf("%s -> %s -> decode: %v", from, to.Name(), err)
 				continue
 			}
-			if len(back.InCellar()) != len(cellar.InCellar()) || len(back.Bottles()) != len(cellar.Bottles()) {
+			wantAll := len(cellar.Bottles())
+			if holdingsOnly[to.Name()] {
+				wantAll = len(cellar.InCellar())
+			}
+			if len(back.InCellar()) != len(cellar.InCellar()) || len(back.Bottles()) != wantAll {
 				t.Errorf("%s -> %s: %d/%d bottles, %d/%d in cellar", from, to.Name(),
 					len(back.Bottles()), len(cellar.Bottles()), len(back.InCellar()), len(cellar.InCellar()))
 			}
