@@ -29,6 +29,11 @@ var fixtures = map[string][2]string{
 	"../vinocell/testdata/encoded.golden.csv":        {"vinocell", "import"},
 	"../vaultsomm/testdata/import.csv":               {"vaultsomm", "import"},
 	"../vaultsomm/testdata/export.csv":               {"vaultsomm", "export"},
+	"../oenari/testdata/import.csv":                  {"oenari", "import"},
+	"../oenari/testdata/consumed.csv":                {"oenari", "consumed"},
+	"../oenari/testdata/backup.csv":                  {"oenari", "backup"},
+	"../oenari/testdata/encoded.golden.csv":          {"oenari", "import"},
+	"../oenari/testdata/encoded-consumed.golden.csv": {"oenari", "consumed"},
 	"../vaultsomm/testdata/encoded.golden.csv":       {"vaultsomm", "import"},
 }
 
@@ -54,7 +59,8 @@ func TestRealExportsHaveExactlyOneOwner(t *testing.T) {
 		"cellartracker/bottles.csv":     "cellartracker", "cellartracker/bottle-level.csv": "cellartracker",
 		"vinocell/export-wines.csv": "vinocell", "vinocell/export-bottles-stored.csv": "vinocell",
 		"vinocell/export-bottles-gone.csv": "vinocell", "vinocell/export-ratings.csv": "vinocell",
-		"vaultsomm/import.csv": "vaultsomm",
+		"vaultsomm/import.csv":            "vaultsomm",
+		"oenari/oenari-import-sample.csv": "oenari", "oenari/oenari-import-sample-consumed.csv": "oenari",
 	}
 	for rel, want := range real {
 		files := codectest.RealFiles(t, rel)

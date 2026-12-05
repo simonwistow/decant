@@ -17,6 +17,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   region; sizes are written as VaultSomm lists them ("3L"); line breaks
   become spaces, because its importer splits rows on them; and vintages
   before 1900, which it rejects, are left out and reported.
+- OENARI: decant reads OENARI's CSV backup and its import files, and writes
+  its import layout: `oenari-import.csv` for the cellar and, when bottles
+  have left it, `oenari-consumed.csv`, which OENARI imports as consumed.
 
 - `make -C cellarport/deploy/render check` reports whether Render deployed
   the latest push to `main` by itself, and fails if it deployed it only by

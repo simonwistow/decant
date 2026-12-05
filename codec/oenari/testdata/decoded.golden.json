@@ -1,0 +1,269 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Tenuta Fittizia"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive"
+    },
+    {
+      "id": "p0003",
+      "name": "Domaine Exemple"
+    },
+    {
+      "id": "p0004",
+      "name": "Château Imaginaire"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Bussia Inventata",
+      "vintage": 2018,
+      "colour": "red",
+      "varietals": [
+        {
+          "grape": "Nebbiolo"
+        }
+      ],
+      "origin": {
+        "country": "Italy",
+        "region": "Piedmont",
+        "appellation": "Barolo"
+      },
+      "drinkWindow": {
+        "from": 2026,
+        "until": 2040
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Réserve",
+      "vintage": "NV",
+      "colour": "white",
+      "varietals": [
+        {
+          "grape": "Chardonnay"
+        },
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Champagne"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Orange Exemplaire",
+      "vintage": 2021,
+      "colour": "orange",
+      "varietals": [
+        {
+          "grape": "Ribolla Gialla"
+        }
+      ],
+      "origin": {
+        "country": "Italy",
+        "region": "Friuli"
+      }
+    },
+    {
+      "id": "w0004",
+      "producerId": "p0001",
+      "name": "Bussia Inventata",
+      "vintage": 2016,
+      "colour": "red",
+      "origin": {
+        "country": "Italy",
+        "region": "Piedmont"
+      }
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0004",
+      "name": "Grand Vin",
+      "vintage": 2015,
+      "colour": "red",
+      "varietals": [
+        {
+          "grape": "Cabernet Sauvignon"
+        },
+        {
+          "grape": "Merlot"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "subregion": "Médoc",
+        "appellation": "Margaux",
+        "classification": "Grand Cru Classé"
+      },
+      "drinkWindow": {
+        "from": 2025,
+        "until": 2045
+      }
+    },
+    {
+      "id": "w0006",
+      "producerId": "p0003",
+      "name": "Riesling",
+      "vintage": 2019,
+      "colour": "white",
+      "varietals": [
+        {
+          "grape": "Riesling"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Alsace"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2024-03-14",
+        "price": {
+          "amount": "52.00",
+          "currency": "EUR"
+        },
+        "source": "Enoteca Esempio"
+      },
+      "notes": "Gift from a friend"
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2024-03-14",
+        "price": {
+          "amount": "52.00",
+          "currency": "EUR"
+        },
+        "source": "Enoteca Esempio"
+      },
+      "notes": "Gift from a friend"
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0001",
+      "sizeMl": 1500,
+      "purchase": {
+        "date": "2024-03-14",
+        "price": {
+          "amount": "110.00",
+          "currency": "EUR"
+        },
+        "source": "Enoteca Esempio"
+      }
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2025-03-04",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        }
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2025-03-04",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        }
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2025-03-04",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        }
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0003",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0004",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "48.00",
+          "currency": "EUR"
+        }
+      },
+      "removal": {
+        "date": "2026-11-20",
+        "reason": "drunk"
+      },
+      "notes": "With friends"
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      },
+      "purchase": {
+        "date": "2019-03-02",
+        "price": {
+          "amount": "120.00",
+          "currency": "USD"
+        },
+        "source": "Fine Wines Ltd"
+      },
+      "notes": "Lot 7"
+    },
+    {
+      "id": "b0010",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cool Room"
+        ]
+      },
+      "purchase": {
+        "date": "2019-03-02",
+        "price": {
+          "amount": "120.00",
+          "currency": "USD"
+        },
+        "source": "Fine Wines Ltd"
+      },
+      "notes": "Lot 7"
+    }
+  ]
+}

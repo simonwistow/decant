@@ -1,0 +1,6 @@
+Wine name,Producer,Vintage,Color,Country,Region,Subregion,Grape,Quantity,Price,Currency,Purchase date,Store,Bottle size,Drink from,Drink to,Notes
+Bussia Inventata,Tenuta Fittizia,2018,Red,Italy,Piedmont,Barolo,Nebbiolo,2,52.00,EUR,2024-03-14,Enoteca Esempio,750,2026,2040,Gift from a friend
+Bussia Inventata,Tenuta Fittizia,2018,Rosso,Italy,Piedmont,Barolo,Nebbiolo,,110.00,EUR,14.03.2024,Enoteca Esempio,1500,2026,2040,
+Brut Réserve,Maison Fictive,NV,White,France,Champagne,,Chardonnay; Pinot Noir,3,45,GBP,3/4/2025,,75 cl,,,
+Skipped,Maison Fictive,2020,White,France,Loire,,Chenin Blanc,0,,,,,,,,
+Orange Exemplaire,Domaine Exemple,2021,amber,Italy,Friuli,,Ribolla Gialla,1,,,someday,,jug,,,

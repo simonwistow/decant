@@ -61,6 +61,9 @@ data/
   cellartracker/  bottle-level.csv, bottles.csv
   vinocell/       export-wines.csv, export-bottles-stored.csv, export-bottles-gone.csv, export-ratings.csv
   vaultsomm/      import.csv (VaultSomm's template)
+  oenari/         oenari-import-sample.csv, oenari-import-sample-consumed.csv (from support.oenari.com)
+  saignee/        wine-inventory-template.csv, wine-cellar-inventory.csv (Saignée's templates)
+  oeni/           import.xlsx (Oeni's template)
   lwin/           lwin-database.xlsx (Liv-ex's free download), regressions.json
 ```
 

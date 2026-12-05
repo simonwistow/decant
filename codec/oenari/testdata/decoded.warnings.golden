@@ -1,0 +1,2 @@
+import.csv:6: Bottle size: decant: invalid bottle size "jug"; assumed 750ml
+import.csv:6: Purchase date: unrecognised date "someday"

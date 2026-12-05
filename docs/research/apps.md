@@ -63,7 +63,7 @@ are in git-ignored `data/`.
 | VaultSomm | Alive; web; valuation | CSV only; template, plus a header-alias table | CSV (`vaultsomm-cellar.csv`) | 2 |
 | Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
 | Oeni | Alive; iOS; FR | Excel with validation (spec unknown) | Unclear | 3 |
-| OENARI | New; iOS/web | Auto-detects CellarTracker/InVintory/Oeni | CSV/Excel | 3 (a competitor to *us*) |
+| OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
 | Vinotag | Alive; tiny | None | Excel | 4 |
 | Ma Cave à Vins, Ploc, Oeno (Vintec) | EU niche | — | Documented by an AGPL importer | 4 |
 | CellarAged | Launched 2026-03, web | CellarTracker exports | ? | — |
@@ -334,6 +334,34 @@ code, not documentation, so it may change):
   `Name,Producer,Vintage,Region,Appellation,Varietal,Format,Quantity,Purchase Price,Current Value,Drink From,Drink To,Storage,Notes`.
   Vintage is a year, `NV` or `Unknown`. Purchase date, site and condition
   aren't exported.
+
+## OENARI
+
+Documented at support.oenari.com (`/import/`, `/import/csv-format/`,
+`/export/`; read 2026-12-04). Samples saved in `data/oenari/`.
+
+- Import: `.csv`, `.xls` or `.xlsx` (first sheet only). Headers needn't
+  match: the app suggests a mapping. CellarTracker files are auto-detected;
+  Vivino and InVinum columns get suggestions.
+- Sample header: `Wine name,Producer,Vintage,Color,Country,Region,Subregion,Grape,Quantity,Price,Currency,Purchase date,Store,Bottle size,Drink from,Drink to,Notes`.
+  Only the wine name is required. The sample puts appellations (Barolo,
+  Pouilly-Fumé) in Subregion and separates grapes with semicolons.
+- A `Consumed date` column makes the whole file a consumed import; its
+  sample has `Wine name,Producer,Vintage,Color,Country,Region,Quantity,Price,Currency,Consumed date,Notes`.
+- Values: Color red, white, rosé, orange, amber (and local words: rouge,
+  rosso…); sparkling, dessert, fortified ignored. Size in ml, "75 cl",
+  "1,5 l" or a name; blank is 750. Vintage a year or NV. Dates ISO,
+  `31.03.2024`, `31-03-2024`, or slashed read month first. Price per
+  bottle, "." or "," decimals, symbols allowed; Currency an ISO code, blank
+  meaning the app's. Quantity blank is 1; 0 skips the row.
+- Export: "basic backup" CSV on all plans, UTF-8 with BOM, every field
+  quoted, ISO dates, English headers: wine, producer, vintage, colour,
+  country, region, subregion, appellation, classification, grapes,
+  quantity, bottle size, purchase price, currency, purchase date, vendor,
+  location, drink from, drink to, note (documented lower case; no sample
+  export seen). The Excel "full backup" has sheets Cellar, Consumed,
+  Tasting Notes and Wishlist; decant doesn't read it.
+- No location column in the import, so locations don't come across.
 
 ## Vivino (import source only)
 
