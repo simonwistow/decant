@@ -33,6 +33,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   a program refuse compressed files, and `codec.MaxInflated` caps how far
   any part may inflate (64 MiB). cellarport turns `Decompress` off, so it
   still never inflates an upload: it can convert to Oeni but not from it.
+- Sommo: decant reads and writes Sommo's cellar inventory template (rack,
+  position, wine, producer, vintage, quantity, drinking window, cost,
+  note), for the bottles still in the cellar, adding plainly named columns
+  for size, currency, colour, style, country, region, appellation and
+  grapes for Sommo's column mapping to pick up. Sommo doesn't publish which
+  fields it maps, nor its export's columns.
 - Vivino: decant reads vivino.com's "Export cellar" file and the account
   export's `cellar.csv`, `full_wine_list.csv`, `wishlisted.csv` and
   `user_prices.csv`, joined by Vivino's vintage IDs. Your ratings and

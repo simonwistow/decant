@@ -1,0 +1,2 @@
+inventory.csv:4: Cost: decant: invalid amount "1x"
+inventory.csv:4: Qty: invalid quantity "two"; using 1

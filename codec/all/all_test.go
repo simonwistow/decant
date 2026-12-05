@@ -32,6 +32,8 @@ var fixtures = map[string][2]string{
 	"../oenari/testdata/import.csv":                  {"oenari", "import"},
 	"../saignee/testdata/inventory.csv":              {"saignee", "inventory"},
 	"../oeni/testdata/import.xlsx":                   {"oeni", "import"},
+	"../sommo/testdata/inventory.csv":                {"sommo", "inventory"},
+	"../sommo/testdata/encoded.golden.csv":           {"sommo", "inventory"},
 	"../oeni/testdata/encoded.golden.xlsx":           {"oeni", "import"},
 	"../saignee/testdata/simple.csv":                 {"saignee", "simple"},
 	"../saignee/testdata/encoded.golden.csv":         {"saignee", "inventory"},
@@ -103,7 +105,7 @@ func TestResolve(t *testing.T) {
 
 // holdingsOnly lists the codecs whose files hold only the bottles still in
 // the cellar, such as valuation apps.
-var holdingsOnly = map[string]bool{"vaultsomm": true, "saignee": true, "oeni": true}
+var holdingsOnly = map[string]bool{"vaultsomm": true, "saignee": true, "oeni": true, "sommo": true}
 
 // TestConvertBetweenApps decodes each app's fixtures and encodes them for
 // every other app: nothing may fail, and the bottle counts must survive

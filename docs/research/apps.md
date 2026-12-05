@@ -62,6 +62,7 @@ are in git-ignored `data/`.
 | VinoCell | Alive; iOS one-off $9.99; cloud web | "CSV and Excel" (spec undocumented) | UTF-16 TSV, 3 files | **1** |
 | VaultSomm | Alive; web; valuation | CSV only; template, plus a header-alias table | CSV (`vaultsomm-cellar.csv`) | 2 |
 | Saignée | Alive; web | CSV templates; header matching and remapping; CellarTracker CSV as is | CSV on paid plans (columns unknown); PDF | 2 |
+| Sommo | Alive; iOS/web | CSV/XLSX, any layout, user-confirmed mapping; CellarTracker preset | CSV zip or XLSX (columns unknown) | 2 |
 | Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
 | Oeni | Alive; iOS/web; FR | Excel template with drop-downs | Insurance PDF only, probably | 2 |
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
@@ -412,6 +413,28 @@ anywhere, never CSV (oeni.app/en/faq, read 2026-12-04).
   specific of appellation, subregion, region and country as
   Appellation/Region. Never imported into Oeni; the workbook was checked
   with openpyxl only.
+
+## Sommo
+
+Facts from sommo.app/features/wine-import/,
+/resources/switch-wine-cellar-apps/ and
+/resources/wine-cellar-inventory-template/ (read 2026-12-04).
+
+- Import: "Files can be .csv or .xlsx, up to 10 MiB, 5,000 rows, 60
+  columns and 20 sheets"; every row needs a wine name. "A dedicated preset
+  reads CellarTracker's export"; other files go through column mapping,
+  done on Sommo's servers, with questions about sizes, currencies and date
+  order, and a review of matches. There is no Vivino or Oeni preset.
+- The field list its mapping offers is not public.
+- Template: `Rack,Position,Wine,Producer,Vintage,Qty,Drink from,Drink by,Cost,Note`
+  (downloaded empty). The page's filled example puts `Main / R1C1` as the
+  place and "Producer: …; 750 ml; GBP; in stock" in the note.
+- Export: "Full export as CSV (zip) or Excel (XLSX) is free on every plan":
+  journal, cellar, scans, tastings, labels, rack layouts. Column names not
+  published.
+- decant writes the template plus Size, Currency, Colour, Style, Country,
+  Region, Appellation, Grapes. Untested against Sommo; a sample export
+  would let decant read Sommo too.
 
 ## Vivino (import source only)
 
