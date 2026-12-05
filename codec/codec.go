@@ -112,6 +112,10 @@ var MaxBottles = 200_000
 // [MaxBottles].
 var ErrTooManyBottles = errors.New("too many bottles")
 
+// ErrNoEncode is returned by Encode for a format decant can read but not
+// write, such as an app's export when the app has no import.
+var ErrNoEncode = errors.New("codec: this format can only be read")
+
 // ErrUnknownCodec is returned by [Lookup] for a name that isn't registered.
 var ErrUnknownCodec = errors.New("codec: unknown codec")
 

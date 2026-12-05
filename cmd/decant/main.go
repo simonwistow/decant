@@ -778,6 +778,10 @@ func (a *app) formats(args []string) error {
 	}
 	fmt.Fprintln(a.out, "Import/export formats:")
 	for _, c := range codec.All() {
+		if _, _, err := c.Encode(cellar.New()); errors.Is(err, codec.ErrNoEncode) {
+			fmt.Fprintf(a.out, "  %s (read only)\n", c.Name())
+			continue
+		}
 		fmt.Fprintf(a.out, "  %s\n", c.Name())
 	}
 	fmt.Fprintln(a.out, "Cellar storage (by extension or scheme):")

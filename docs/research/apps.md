@@ -365,11 +365,36 @@ Documented at support.oenari.com (`/import/`, `/import/csv-format/`,
 
 ## Vivino (import source only)
 
-- Cellar export
-  ([via InVintory help](https://invintory.com/help/importing-exporting/how-to-import-from-vivino/)):
+Nothing from Vivino itself documents these; no real file has been seen.
+Sources: InVintory's guide
+(https://invintory.com/help/importing-exporting/how-to-import-from-vivino/),
+OENARI's, and open-source readers (Philmod/vivino-to-cellartracker,
+damcoutinho/Vivino_preproc_Tableau, maxlmn/winelib, davideimola/kanpai,
+morrifeldman/wine-cellar, jagduvi1/Cellarion), read 2026-12-04.
+
+- Two exports, desktop web only. "Export cellar" (avatar, Cellar, ⋯)
+  downloads `Vivino cellar export.csv` at once. The account export
+  (Settings, Account Management, "Start an export") arrives later as a zip,
+  apparently under `vivino_data/`, holding `cellar.csv`,
+  `full_wine_list.csv`, `wishlisted.csv` and `user_prices.csv`.
+- Cellar export columns (InVintory's required list; order unknown):
   `Winery, Wine name, Vintage, Country, Wine type, Link to wine, Bottle size, Cellar note, Bin number, Cellar Location, Tag, Purchase Price, Purchase Price Currency, Purchase Date, Purchase Location, Cellar Date`.
-- The account data zip contains `full_wine_list.csv`, which has ratings and
-  reviews.
+  Date formats unknown. decant reads a row as one bottle unless a count
+  column is present.
+- `full_wine_list.csv`: `Winery,Wine name,Vintage,Region,Country,Regional wine style,Average rating,Scan date,Scan/Review Location,Your rating,Your review,Personal Note,Wine type,Drinking Window,Link to wine,Label image`;
+  a 2020 file also had `Wishlisted date`, `Cellar count` and `Wine price`
+  (`BRL 116`). One row per scan or rating, so a wine can repeat.
+  `wishlisted.csv` is the same plus `Wishlisted date`.
+- `cellar.csv`: at least `Winery, Wine name, Vintage, Region, Country, Wine type, Link to wine, User cellar count`.
+- `user_prices.csv`: `Link to wine, Vintage, Wine price` (`USD 12.960000038146973`).
+  What the prices are isn't known; decant keeps them as an extra.
+- Values: ratings 1–5 with decimals; Scan date `YYYY-MM-DD HH:MM:SS`
+  (probably UTC); Drinking Window `2030 2040`; Wine type `Red Wine`,
+  `White Wine`, `Rosé Wine`, `Sparkling`, `Dessert Wine`, `Fortified Wine`
+  (case varies); Link to wine `https://www.vivino.com/wines/<id>`, where the
+  ID is a vintage's; reviews may hold mentions as `@[1|649078|Name]`.
+  Vintage `8888` seen once, taken as NV (a guess). No bottle sizes in the
+  account export. UTF-8, comma-delimited, RFC 4180 quoting.
 
 ## Reference projects
 

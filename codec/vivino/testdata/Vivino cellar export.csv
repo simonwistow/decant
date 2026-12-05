@@ -1,0 +1,4 @@
+Winery,Wine name,Vintage,Country,Wine type,Link to wine,Bottle size,Cellar note,Bin number,Cellar Location,Tag,Purchase Price,Purchase Price Currency,Purchase Date,Purchase Location,Cellar Date
+Domaine Exemple,Riesling Grand Cru,2018,France,White Wine,https://www.vivino.com/wines/900001,750ml,,B2,Cool Room,"gift, party",48.50,EUR,2024-05-01,Corner Shop,2024-05-03
+Domaine Exemple,Riesling Grand Cru,2018,France,White Wine,https://www.vivino.com/wines/900001,1.5L,Magnum!,B3,Cool Room,,,,,,
+Château Imaginaire,Grand Vin,2015,France,Red Wine,https://www.vivino.com/wines/900004,750ml,,,Tall Fridge,,120,USD,someday,,

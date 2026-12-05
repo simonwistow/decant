@@ -20,6 +20,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 - OENARI: decant reads OENARI's CSV backup and its import files, and writes
   its import layout: `oenari-import.csv` for the cellar and, when bottles
   have left it, `oenari-consumed.csv`, which OENARI imports as consumed.
+- Vivino: decant reads vivino.com's "Export cellar" file and the account
+  export's `cellar.csv`, `full_wine_list.csv`, `wishlisted.csv` and
+  `user_prices.csv`, joined by Vivino's vintage IDs. Your ratings and
+  reviews come across as ratings out of 5. Vivino has no import, so
+  `decant formats` lists it as read only and converting to it fails with
+  `codec.ErrNoEncode`, a new error for formats decant can only read.
 
 - `make -C cellarport/deploy/render check` reports whether Render deployed
   the latest push to `main` by itself, and fails if it deployed it only by

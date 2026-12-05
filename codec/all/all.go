@@ -11,4 +11,5 @@ import (
 	_ "github.com/simonwistow/decant/codec/oenari"        // OENARI's CSV backup and import
 	_ "github.com/simonwistow/decant/codec/vaultsomm"     // VaultSomm's CSV import template
 	_ "github.com/simonwistow/decant/codec/vinocell"      // VinoCell exports and CSV import
+	_ "github.com/simonwistow/decant/codec/vivino"        // Vivino's exports (read only)
 )

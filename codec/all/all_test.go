@@ -30,6 +30,10 @@ var fixtures = map[string][2]string{
 	"../vaultsomm/testdata/import.csv":               {"vaultsomm", "import"},
 	"../vaultsomm/testdata/export.csv":               {"vaultsomm", "export"},
 	"../oenari/testdata/import.csv":                  {"oenari", "import"},
+	"../vivino/testdata/full_wine_list.csv":          {"vivino", "wine-list"},
+	"../vivino/testdata/cellar.csv":                  {"vivino", "cellar"},
+	"../vivino/testdata/Vivino cellar export.csv":    {"vivino", "cellar-export"},
+	"../vivino/testdata/user_prices.csv":             {"vivino", "prices"},
 	"../oenari/testdata/consumed.csv":                {"oenari", "consumed"},
 	"../oenari/testdata/backup.csv":                  {"oenari", "backup"},
 	"../oenari/testdata/encoded.golden.csv":          {"oenari", "import"},
@@ -102,6 +106,7 @@ func TestConvertBetweenApps(t *testing.T) {
 		"invintory":     codectest.Files(t, "../invintory/testdata", "by-bottle.csv", "by-label.csv", "past-by-bottle.csv", "past-by-label.csv"),
 		"cellartracker": codectest.Files(t, "../cellartracker/testdata", "bottle-level.csv", "list.csv"),
 		"vinocell":      codectest.Files(t, "../vinocell/testdata", "export-wines.csv", "export-bottles-stored.csv", "export-bottles-gone.csv", "export-ratings.csv"),
+		"vivino":        codectest.Files(t, "../vivino/testdata", "full_wine_list.csv", "cellar.csv", "Vivino cellar export.csv", "user_prices.csv"),
 	}
 	for from, files := range sources {
 		src, _, err := codec.Resolve(files)
@@ -114,6 +119,9 @@ func TestConvertBetweenApps(t *testing.T) {
 		}
 		for _, to := range codec.All() {
 			out, _, err := to.Encode(cellar)
+			if errors.Is(err, codec.ErrNoEncode) {
+				continue // a format decant only reads
+			}
 			if err != nil {
 				t.Errorf("%s -> %s: %v", from, to.Name(), err)
 				continue

@@ -1,0 +1,5 @@
+Winery,Wine name,Vintage,Region,Country,Regional wine style,Average rating,Scan date,Scan/Review Location,Your rating,Your review,Personal Note,Wine type,Drinking Window,Link to wine,Label image
+Domaine Exemple,Riesling Grand Cru,2018,Alsace,France,Alsace Riesling,4.1,2025-06-16 14:36:21,Home,4.5,"Petrol and lime, shared with @[1|123456|Sam]",Buy again,White Wine,2022 2030,https://www.vivino.com/wines/900001,https://images.vivino.com/labels/example1.jpg
+Domaine Exemple,Riesling Grand Cru,2018,Alsace,France,Alsace Riesling,4.1,2026-01-02 19:00:00,,4,,,White Wine,2022 2030,https://www.vivino.com/wines/900001,https://images.vivino.com/labels/example1.jpg
+Maison Fictive,Brut Réserve,8888,Champagne,France,Champagne,3.9,2024-12-31 23:10:00,,,,,Sparkling,,https://www.vivino.com/wines/900002,
+Hollow Oak Cellars,Old Vine Zinfandel,2019,Amador,United States,Californian Zinfandel,3.8,,,3.5,Jammy,,Red Wine,,https://www.vivino.com/wines/900003,

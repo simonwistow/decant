@@ -84,7 +84,7 @@ using header fingerprints plus encoding sniffing.
 ## App codecs (step 6)
 
 Implemented: `codec/invintory`, `codec/cellartracker`, `codec/vinocell`,
-`codec/vaultsomm`, `codec/oenari`, plus `codec/all`, which registers everything. Shared helpers live in
+`codec/vaultsomm`, `codec/oenari`, `codec/vivino` (read only), plus `codec/all`, which registers everything. Shared helpers live in
 `codec/internal`:
 
 - `tabular`: encoding sniffing (BOM, UTF-16, Windows-1252), delimiter
