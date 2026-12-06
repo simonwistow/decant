@@ -19,6 +19,9 @@ import (
 // under it, whichever host served the page.
 const SiteURL = "https://www.cellarport.wine"
 
+// SupportEmail is where the footer of every page sends questions.
+const SupportEmail = "support@cellarport.wine"
+
 const (
 	siteName = "cellarport"
 	repoURL  = "https://github.com/simonwistow/decant"

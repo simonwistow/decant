@@ -76,7 +76,8 @@ const DefaultTheme = "spill"
 // static/<name>.css. Every theme also gets templates/shared: the head's
 // metadata and the sections whose words come from seo.go.
 var themes = func() map[string]*template.Template {
-	funcs := template.FuncMap{"label": label, "rack": rackSlots}
+	funcs := template.FuncMap{"label": label, "rack": rackSlots,
+		"apps": func() string { return allAppNames("or") }, "support": func() string { return SupportEmail }}
 	out := map[string]*template.Template{}
 	for _, name := range []string{"spill", "rack"} {
 		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/shared/*.html", "templates/"+name+"/*.html"))

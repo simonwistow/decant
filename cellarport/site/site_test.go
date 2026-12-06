@@ -261,6 +261,7 @@ func TestThemes(t *testing.T) {
 	for _, theme := range Themes() {
 		pages := map[string]*httptest.ResponseRecorder{
 			"index":  serveTheme(theme, httptest.NewRequest(http.MethodGet, "/", nil)),
+			"pair":   serveTheme(theme, httptest.NewRequest(http.MethodGet, "/vinocell-to-oeni", nil)),
 			"result": serveTheme(theme, upload(t, map[string]string{"to": "vinocell"}, invintory...)),
 			"error":  serveTheme(theme, upload(t, map[string]string{"to": "excel"}, invintory...)),
 		}
@@ -276,6 +277,12 @@ func TestThemes(t *testing.T) {
 			}
 			if !strings.Contains(body, `href="/static/`+theme+`.css"`) {
 				t.Errorf("%s/%s: theme stylesheet missing", theme, name)
+			}
+			if !strings.Contains(body, `For questions please contact <a href="mailto:support@cellarport.wine">support@cellarport.wine</a>`) {
+				t.Errorf("%s/%s: no contact link in the footer", theme, name)
+			}
+			if !strings.Contains(body, "not affiliated with CellarTracker, InVintory, VinoCell or Oeni.") {
+				t.Errorf("%s/%s: footer doesn't name every app", theme, name)
 			}
 		}
 		if body := pages["result"].Body.String(); !dataURL.MatchString(body) || !strings.Contains(body, "Bottle locations") || !strings.Contains(body, "Open VinoCell and choose its CSV import.") {

@@ -9,6 +9,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ### Added
 
+- cellarport's footer, on every page, says "For questions please contact
+  support@cellarport.wine", with a mailto link. It also now names Oeni
+  among the apps cellarport isn't affiliated with.
 - cellarport converts into Oeni: it's in the list of apps, with pages for
   moving from CellarTracker, InVintory and VinoCell into Oeni (Oeni has no
   export, so none out of it), its import steps and what its import can't
