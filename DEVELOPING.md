@@ -120,10 +120,15 @@ Stores work the same way: `store.Register` with a key and an `Opener`.
   `TestAllocationBudget` converts a 20,000-bottle export and fails if
   allocations grow past the budget. It is skipped under `-race` and
   `-short`, and `make test` runs it separately.
-- Uploads are untrusted. Nothing in cellarport decompresses them, and a
+- Uploads are untrusted. cellarport decompresses nothing but .xlsx
+  workbooks, which it reads only to `codec.MaxInflated` (64 MiB by default;
+  cellarport lowers it to 32 MiB, `site.MaxInflated`), counted in memory
+  rather than bytes, and refuses with a "too large" message past it. A
   decode may create at most `codec.MaxBottles` bottles (200,000 by default;
-  cellarport lowers it to 50,000), however large the quantities in the file.
-  `bomb_test.go` checks both with allocation limits.
+  cellarport lowers it to 50,000), however large the quantities in the
+  file. `bomb_test.go` checks all of this with zip, gzip and workbook bombs
+  and memory limits. A workbook bomb still costs CPU: the worst found takes
+  about 0.65 s natively, twice a genuine 30,000-row workbook.
 - Uploads are limited to 4 MB, `site.MaxBody`, because of memory:
   `TestUploadLimitFitsSmallServers` fails if the largest allowed upload
   allocates more than 100 MiB.

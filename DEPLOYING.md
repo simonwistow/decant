@@ -46,7 +46,8 @@ Uploads are limited to 4 MB everywhere (about 30,000 bottles), and to 50,000
 bottles however large a file's quantity columns. A 4 MB upload peaks at about
 36 MiB more heap, so a 256 MB server has room for several at once; at the old
 20 MB limit, two at once could run it out of memory. Nothing uploaded is
-decompressed.
+decompressed except .xlsx workbooks, which are read only to 32 MiB of
+memory (`site.MaxInflated`) and refused as too large past it.
 
 The version string comes from `git describe`. Deploy from a clean,
 committed tree, or the version ends in `-dirty`.

@@ -108,17 +108,17 @@ type Codec interface {
 // not change while decodes run.
 var MaxBottles = 200_000
 
-// Decompress says whether codecs may inflate compressed files, such as
-// .xlsx workbooks (zip archives), to detect and decode them. A small upload
-// can inflate to a great deal, so a program decoding untrusted files can
-// set it false before it starts decoding; codecs then neither claim nor
-// read such files. Codecs that do inflate also cap how much
-// ([MaxInflated]). It must not change while decodes run.
-var Decompress = true
-
-// MaxInflated is the most bytes any one part of a compressed file may
-// inflate to before a codec gives up on it.
+// MaxInflated is the most a compressed file, such as an .xlsx workbook (a
+// zip archive), may expand to while a codec detects or decodes it: every
+// part inflated plus the text taken from it. A small upload can expand to a
+// great deal, so a program decoding untrusted files may lower it before
+// decoding starts; past it, Decode fails with [ErrTooLarge]. It must not
+// change while decodes run.
 var MaxInflated int64 = 64 << 20
+
+// ErrTooLarge is returned by Decode for a compressed file that expands past
+// [MaxInflated].
+var ErrTooLarge = errors.New("too large once unpacked")
 
 // ErrTooManyBottles is returned by Decode for files that ask for more than
 // [MaxBottles].

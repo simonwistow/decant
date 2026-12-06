@@ -15,8 +15,8 @@
 //
 // Encode writes "oeni-import.xlsx" with the bottles still in the cellar,
 // one row per group of bottles that would give identical rows. Decode
-// reads the template, so it inflates a zip: it does nothing when
-// [codec.Decompress] is false, and stops at [codec.MaxInflated].
+// reads the template, so it inflates a zip, and fails with
+// [codec.ErrTooLarge] past [codec.MaxInflated].
 package oeni
 
 import (
@@ -88,12 +88,11 @@ func clean(header []string) []string {
 
 var errStop = errors.New("stop")
 
-// Detect implements [codec.Codec]. It reads a workbook's first row only,
-// and nothing at all when [codec.Decompress] is false.
+// Detect implements [codec.Codec]. It reads a workbook's first row only.
+// A workbook that expands past [codec.MaxInflated] before its first row is
+// claimed, as Maybe, so that Decode can say it is too large rather than
+// leave it unrecognised.
 func (Codec) Detect(files []codec.File) []codec.Match {
-	if !codec.Decompress {
-		return nil
-	}
 	var out []codec.Match
 	for _, f := range files {
 		if !isZip(f.Data) {
@@ -104,8 +103,11 @@ func (Codec) Detect(files []codec.File) []codec.Match {
 			header = r
 			return errStop
 		})
-		if errors.Is(err, errStop) && recognised(header) {
+		switch {
+		case errors.Is(err, errStop) && recognised(header):
 			out = append(out, codec.Match{File: f.Name, Codec: Name, Kind: KindImport, Confidence: codec.Certain})
+		case errors.Is(err, xlsx.ErrTooLarge):
+			out = append(out, codec.Match{File: f.Name, Codec: Name, Kind: KindImport, Confidence: codec.Maybe})
 		}
 	}
 	return out
@@ -114,9 +116,6 @@ func (Codec) Detect(files []codec.File) []codec.Match {
 // table turns a workbook's first sheet into a [tabular.Table], so that rows
 // are read the way every other codec reads them.
 func table(f codec.File) (*tabular.Table, error) {
-	if !codec.Decompress {
-		return nil, fmt.Errorf("%s: compressed files (.xlsx) aren't accepted here", f.Name)
-	}
 	if !isZip(f.Data) {
 		return nil, fmt.Errorf("%s: not an .xlsx workbook", f.Name)
 	}
@@ -138,6 +137,9 @@ func table(f codec.File) (*tabular.Table, error) {
 		w.Write(r)
 		return nil
 	})
+	if errors.Is(err, xlsx.ErrTooLarge) {
+		return nil, fmt.Errorf("%s: %w (more than %s)", f.Name, codec.ErrTooLarge, megabytes(codec.MaxInflated))
+	}
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
@@ -176,6 +178,15 @@ func (Codec) Decode(files []codec.File) (*cellar.Cellar, *codec.Report, error) {
 		}
 	}
 	return b.Cellar(), rep, nil
+}
+
+// megabytes writes a limit for people: "16 MB", or "100 bytes" for one
+// under a megabyte.
+func megabytes(n int64) string {
+	if n < 1<<20 {
+		return fmt.Sprintf("%d bytes", n)
+	}
+	return fmt.Sprintf("%d MB", n>>20)
 }
 
 // whole turns a spreadsheet number such as "2021.0" into "2021".

@@ -102,7 +102,9 @@ other settings and needs no database, volume, store or backend.
 
 Uploads are limited to 4 MB (about 30,000 bottles) on every platform, and a
 file may ask for at most 50,000 bottles, whatever its quantity columns say.
-Nothing uploaded is decompressed. Memory sets the limit: a 4 MB upload peaks
+Nothing uploaded is decompressed except .xlsx workbooks (Oeni's template),
+which are read only to 32 MiB of memory and refused as too large past it,
+however small the file. Memory sets the limit: a 4 MB upload peaks
 at about 36 MiB more heap on a server, where 20 MB peaked at 135-190 MiB. On
 Fastly Compute, under Viceroy, a minimal Go program already uses about 37 MiB
 of WebAssembly heap and cellarport idles at 40.5 MiB; a 2.7 MB export (20,000

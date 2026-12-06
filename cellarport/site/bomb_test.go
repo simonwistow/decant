@@ -12,12 +12,15 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
-// Uploads that are small on the wire but would be huge if expanded. cellarport
-// never decompresses anything it is sent, and caps the bottles a quantity
-// column can ask for, so each must fail fast with little memory.
+// Uploads that are small on the wire but would be huge if expanded.
+// cellarport decompresses nothing but .xlsx workbooks, reads those only to
+// MaxInflated (counted in memory, not bytes), and caps the bottles a
+// quantity column can ask for, so each must fail fast with little memory.
 
 // zeros compresses n zero bytes, as a zip entry or a gzip stream.
 func zipBomb(t *testing.T, n int64) []byte {
@@ -40,10 +43,9 @@ func gzipBomb(n int64) []byte {
 	return b.Bytes()
 }
 
-// xlsxBomb is a workbook whose first row is Oeni's template header, so a
-// codec that inflated it would claim it, followed by n bytes of empty
-// rows.
-func xlsxBomb(t *testing.T, n int64) []byte {
+// workbook is an .xlsx file with the given worksheet rows and shared
+// strings.
+func workbook(t *testing.T, rows, shared string) []byte {
 	t.Helper()
 	var b bytes.Buffer
 	zw := zip.NewWriter(&b)
@@ -56,22 +58,51 @@ func xlsxBomb(t *testing.T, n int64) []byte {
 	}
 	put("xl/workbook.xml", `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`)
 	put("xl/_rels/workbook.xml.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="x"/></Relationships>`)
-	w, err := zw.Create("xl/worksheets/sheet1.xml")
-	if err != nil {
+	if shared != "" {
+		put("xl/sharedStrings.xml", "<sst>"+shared+"</sst>")
+	}
+	put("xl/worksheets/sheet1.xml", "<worksheet><sheetData>"+rows+"</sheetData></worksheet>")
+	if err := zw.Close(); err != nil {
 		t.Fatal(err)
 	}
-	w.Write([]byte(`<worksheet><sheetData><row>`))
-	for _, h := range []string{"Wine name*", "Bottle size*", "Type*", "Cellar*", "Quantity*", "Appellation/Region*", "Winery*"} {
-		w.Write([]byte(`<c t="inlineStr"><is><t>` + h + `</t></is></c>`))
-	}
-	w.Write([]byte(`</row>`))
-	row := bytes.Repeat([]byte(`<row/>`), 1<<10)
-	for written := int64(0); written < n; written += int64(len(row)) {
-		w.Write(row)
-	}
-	w.Write([]byte(`</sheetData></worksheet>`))
-	zw.Close()
 	return b.Bytes()
+}
+
+// oeniHeader is the first row of Oeni's template, so that its codec claims
+// the workbook.
+var oeniHeader = func() string {
+	var b strings.Builder
+	b.WriteString("<row>")
+	for _, h := range []string{"Wine name*", "Bottle size*", "Type*", "Cellar*", "Quantity*", "Appellation/Region*", "Winery*"} {
+		b.WriteString(`<c t="inlineStr"><is><t>` + h + `</t></is></c>`)
+	}
+	return b.String() + "</row>"
+}()
+
+// peakMiB runs f and returns how far the heap grew while it ran, sampled.
+func peakMiB(f func()) float64 {
+	runtime.GC()
+	var base runtime.MemStats
+	runtime.ReadMemStats(&base)
+	var top atomic.Uint64
+	done := make(chan struct{})
+	go func() {
+		var m runtime.MemStats
+		for {
+			runtime.ReadMemStats(&m)
+			if m.HeapAlloc > top.Load() {
+				top.Store(m.HeapAlloc)
+			}
+			select {
+			case <-done:
+				return
+			case <-time.After(time.Millisecond):
+			}
+		}
+	}()
+	f()
+	close(done)
+	return float64(int64(top.Load())-int64(base.HeapAlloc)) / (1 << 20)
 }
 
 type zeroReader struct{}
@@ -108,7 +139,6 @@ func TestCompressedUploadsAreNotExpanded(t *testing.T) {
 		{"zip bomb named as a CSV", "by-bottle.csv", zipBomb(t, expanded)},
 		{"gzip bomb", "by-bottle.csv.gz", gzipBomb(expanded)},
 		{"gzip bomb named as a CSV", "by-bottle.csv", gzipBomb(expanded)},
-		{"xlsx bomb with Oeni's header", "import.xlsx", xlsxBomb(t, expanded)},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -198,5 +228,59 @@ func TestQuantityBomb(t *testing.T) {
 		if mib > 16 {
 			t.Errorf("quantity %s: a %d-byte file allocated %.0f MiB", qty, len(data), mib)
 		}
+	}
+}
+
+// Workbooks are read, but only to MaxInflated: each of these, a few KiB on
+// the wire, stands for far more and is refused as too large, with a message
+// that says so, before the heap grows much. The second runs out while
+// reading shared strings, before its first row, so it also checks that a
+// workbook too large to recognise is reported as too large, not unknown.
+func TestWorkbookBombs(t *testing.T) {
+	if raceEnabled {
+		t.Skip("heap growth: skipped in -race runs")
+	}
+	cases := []struct {
+		name string
+		data []byte
+	}{
+		{"64 MiB of empty rows after Oeni's header", workbook(t, oeniHeader+strings.Repeat("<row/>", 64<<20/6), "")},
+		{"4 million empty shared strings", workbook(t, oeniHeader, strings.Repeat("<si/>", 4<<20))},
+		{"one 1 MiB shared string 1,000 times", workbook(t, oeniHeader+strings.Repeat(`<row><c t="s"><v>0</v></c></row>`, 1000), "<si><t>"+strings.Repeat("x", 1<<20)+"</t></si>")},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			body, ct := multipartBody("import.xlsx", c.data)
+			var rec *httptest.ResponseRecorder
+			mib := peakMiB(func() {
+				r := httptest.NewRequest(http.MethodPost, "/convert", body)
+				r.Header.Set("Content-Type", ct)
+				rec = httptest.NewRecorder()
+				New(Options{}).ServeHTTP(rec, r)
+			})
+			want := "unpacks to more than " + strconv.Itoa(MaxInflated>>20) + " MB"
+			if rec.Code != http.StatusRequestEntityTooLarge || !strings.Contains(rec.Body.String(), want) {
+				t.Errorf("status %d; want 413 saying %q", rec.Code, want)
+			}
+			if mib > 80 {
+				t.Errorf("a %d KiB workbook grew the heap by %.0f MiB", len(c.data)>>10, mib)
+			}
+		})
+	}
+}
+
+// A workbook within the limit converts: Oeni's own template, filled in.
+func TestWorkbookConverts(t *testing.T) {
+	data, err := os.ReadFile("../../codec/oeni/testdata/import.xlsx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ct := multipartBody("import.xlsx", data)
+	r := httptest.NewRequest(http.MethodPost, "/convert", body)
+	r.Header.Set("Content-Type", ct)
+	rec := httptest.NewRecorder()
+	New(Options{}).ServeHTTP(rec, r)
+	if rec.Code != 200 {
+		t.Errorf("status %d: %s", rec.Code, rec.Body.String())
 	}
 }

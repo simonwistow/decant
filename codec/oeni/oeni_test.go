@@ -3,6 +3,7 @@ package oeni
 import (
 	"bytes"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -174,27 +175,21 @@ func TestEncodeForOeni(t *testing.T) {
 	}
 }
 
-// With Decompress off, as on a server, workbooks are neither claimed nor
-// opened.
-func TestDecompressOff(t *testing.T) {
-	f := files(t)
-	codec.Decompress = false
-	defer func() { codec.Decompress = true }()
-	if m := (Codec{}).Detect(f); len(m) != 0 {
-		t.Errorf("claimed %+v", m)
-	}
-	if _, _, err := (Codec{}).Decode(f); err == nil || !strings.Contains(err.Error(), "aren't accepted") {
-		t.Errorf("Decode = %v", err)
-	}
-}
-
+// Past MaxInflated, Decode fails with ErrTooLarge. A workbook that runs
+// out before its first row is still claimed, so that the error is seen.
 func TestMaxInflated(t *testing.T) {
 	f := files(t)
 	old := codec.MaxInflated
-	codec.MaxInflated = 100
 	defer func() { codec.MaxInflated = old }()
-	if _, _, err := (Codec{}).Decode(f); err == nil || !strings.Contains(err.Error(), "too large") {
-		t.Errorf("Decode = %v", err)
+	for _, limit := range []int64{100, 2000} {
+		codec.MaxInflated = limit
+		if m := (Codec{}).Detect(f); len(m) != 1 {
+			t.Errorf("limit %d: claimed %+v", limit, m)
+		}
+		_, _, err := (Codec{}).Decode(f)
+		if !errors.Is(err, codec.ErrTooLarge) || !strings.Contains(err.Error(), "more than "+strconv.FormatInt(limit, 10)+" bytes") {
+			t.Errorf("limit %d: Decode = %v", limit, err)
+		}
 	}
 }
 

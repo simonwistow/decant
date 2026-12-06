@@ -34,9 +34,8 @@ import (
 	_ "github.com/simonwistow/decant/codec/all"
 )
 
-// lowerBottleLimit lowers codec.MaxBottles, and turns off codec.Decompress
-// so that no upload is ever inflated (.xlsx workbooks such as Oeni's
-// template are then neither detected nor read), once, before any decode.
+// lowerBottleLimit lowers codec.MaxBottles and codec.MaxInflated, once,
+// before any decode.
 var lowerBottleLimit sync.Once
 
 // Limits on what one conversion may upload.
@@ -52,6 +51,15 @@ const (
 	// columns; about 25 MiB of bottles. A 4 MB upload holds no more than
 	// about 30,000 bottles one per row. [New] lowers [codec.MaxBottles] to it.
 	MaxBottles = 50_000
+	// MaxInflated is how far a compressed upload, such as an .xlsx
+	// workbook (a zip), may expand while it is read; past it the upload is
+	// refused as too large. [New] lowers [codec.MaxInflated] to it. Memory
+	// sets it: decant counts what a workbook costs in memory, not only its
+	// bytes. At this limit a 30,000-row workbook as decant writes Oeni's
+	// (about 1 MB) peaks at about 35 MiB more heap, as a 4 MB CSV does, and
+	// no workbook built to expand has gone past about 60 MiB (measured
+	// natively, not under Viceroy).
+	MaxInflated = 32 << 20
 )
 
 //go:embed templates
@@ -226,7 +234,9 @@ func New(opts Options) http.Handler {
 		if codec.MaxBottles > MaxBottles {
 			codec.MaxBottles = MaxBottles
 		}
-		codec.Decompress = false
+		if codec.MaxInflated > MaxInflated {
+			codec.MaxInflated = MaxInflated
+		}
 	})
 	s := &server{opts: opts, pages: pages}
 	mux := http.NewServeMux()
@@ -478,6 +488,11 @@ func (s *server) convert(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	cellar, drep, err := dec.Decode(files)
+	if errors.Is(err, codec.ErrTooLarge) {
+		s.fail(w, &uploadError{http.StatusRequestEntityTooLarge, fmt.Sprintf(
+			"That workbook unpacks to more than %d MB, more than cellarport reads from one file; split it into smaller files.", MaxInflated>>20)})
+		return
+	}
 	if err != nil {
 		s.fail(w, &uploadError{http.StatusUnprocessableEntity, "Couldn't read those files: " + err.Error()})
 		return

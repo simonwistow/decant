@@ -29,10 +29,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   its bottle sizes ("Magnum (1.5 L)") and types ("White Sparkling"), for the
   bottles still in the cellar; each bottle's cellar is the first part of
   its location. decant gains a small .xlsx writer for it. Reading a
-  workbook means inflating a zip, so `codec.Decompress` (default true) lets
-  a program refuse compressed files, and `codec.MaxInflated` caps how far
-  any part may inflate (64 MiB). cellarport turns `Decompress` off, so it
-  still never inflates an upload: it can convert to Oeni but not from it.
+  workbook means inflating a zip, so `codec.MaxInflated` (64 MiB) caps how
+  far one may expand, counting what it costs in memory (every part
+  inflated, each shared string, each cell) and not only its bytes; past it
+  Decode fails with `codec.ErrTooLarge`, a new error. cellarport lowers the
+  cap to 32 MiB and says when a workbook is too large: a 30,000-row
+  workbook fits, and no workbook built to expand has grown the heap past
+  about 60 MiB in tests.
 - Sommo: decant reads and writes Sommo's cellar inventory template (rack,
   position, wine, producer, vintage, quantity, drinking window, cost,
   note), for the bottles still in the cellar, adding plainly named columns
