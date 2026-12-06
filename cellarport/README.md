@@ -23,7 +23,9 @@ where it runs, and the page works the same without it:
 
 - **Detection on choosing files:** the page reads each file's first line
   and sends only those header lines to `/detect`. It then says which app
-  made the files and steers the target away from that app.
+  made the files and steers the target away from that app. An Excel
+  workbook can't be recognised from its first bytes, so the page says
+  nothing about one, and the server reads it on convert.
 - **Drag and drop:** files can be dropped anywhere on the page.
 - **Background upload with animation:** the form uploads in the
   background, and the theme animates with the real upload progress: Spill's
@@ -39,7 +41,9 @@ offers a zip of them all, with or without JavaScript.
 ## Pages for search engines and LLMs
 
 Besides the home page, each move between two apps has a page of its own,
-such as `/cellartracker-to-invintory` (six in all). It has the form with the
+such as `/cellartracker-to-invintory`: six between CellarTracker, InVintory
+and VinoCell, and three into Oeni, which has no export to move out of. It
+has the form with the
 target chosen, the steps from exporting to importing, what the target app
 can't hold, and questions and answers.
 

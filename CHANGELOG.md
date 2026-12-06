@@ -9,6 +9,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ### Added
 
+- cellarport converts into Oeni: it's in the list of apps, with pages for
+  moving from CellarTracker, InVintory and VinoCell into Oeni (Oeni has no
+  export, so none out of it), its import steps and what its import can't
+  hold. The download is an Excel workbook. Uploads may now be .xlsx files,
+  which the page leaves for the server to recognise on convert.
 - VaultSomm: decant reads VaultSomm's CSV export (`vaultsomm-cellar.csv`)
   and writes its CSV import template, one row per wine and size with a
   quantity, for the bottles still in the cellar (VaultSomm values what you

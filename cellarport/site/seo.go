@@ -29,7 +29,7 @@ const (
 
 // summary is the one-paragraph definition of cellarport. It is written to
 // be quoted as it stands.
-const summary = "cellarport is a free, open-source tool that converts wine cellar exports between CellarTracker, InVintory and VinoCell. " +
+var summary = "cellarport is a free, open-source tool that converts wine cellar exports " + coverage() + ". " +
 	"It converts in memory, keeps nothing you upload, and lists anything the new app can't hold. " +
 	"It is independent and not affiliated with any of these apps."
 
@@ -78,25 +78,48 @@ type drop struct {
 	Text string
 }
 
-// appNames is "CellarTracker, InVintory and VinoCell".
-func appNames() string {
+// appNames is "CellarTracker, InVintory and VinoCell": the apps cellarport
+// moves cellars between, which have exports. importOnlyNames is the
+// apps it converts into only, such as "Oeni"; allAppNames is both, as
+// "CellarTracker, InVintory, VinoCell or Oeni" with "or".
+func appNames() string { return joinAnd(apps(false)) }
+
+func importOnlyNames() string { return joinAnd(apps(true)) }
+
+func allAppNames(conj string) string {
+	return joinWith(append(apps(false), apps(true)...), conj)
+}
+
+func apps(importOnly bool) []string {
 	var names []string
 	for _, f := range formats {
-		if f.App {
+		if f.App && f.ImportOnly == importOnly {
 			names = append(names, f.Label)
 		}
 	}
-	return joinAnd(names)
+	return names
 }
 
-func joinAnd(items []string) string {
+// coverage is "between CellarTracker, InVintory and VinoCell, and into
+// Oeni".
+func coverage() string {
+	s := "between " + appNames()
+	if into := importOnlyNames(); into != "" {
+		s += ", and into " + into
+	}
+	return s
+}
+
+func joinAnd(items []string) string { return joinWith(items, "and") }
+
+func joinWith(items []string, conj string) string {
 	switch len(items) {
 	case 0:
 		return ""
 	case 1:
 		return items[0]
 	}
-	return strings.Join(items[:len(items)-1], ", ") + " and " + items[len(items)-1]
+	return strings.Join(items[:len(items)-1], ", ") + " " + conj + " " + items[len(items)-1]
 }
 
 // pair is a move from one app to another, with a page of its own.
@@ -104,12 +127,13 @@ type pair struct {
 	From, To format
 }
 
-// pairs lists every move between two different apps.
+// pairs lists every move between two different apps, but none out of an
+// app with no export.
 func pairs() []pair {
 	var out []pair
 	for _, from := range formats {
 		for _, to := range formats {
-			if from.App && to.App && from.Codec != to.Codec {
+			if from.App && !from.ImportOnly && to.App && from.Codec != to.Codec {
 				out = append(out, pair{From: from, To: to})
 			}
 		}
@@ -193,15 +217,15 @@ func homeFAQ() []qa {
 		{"How do I move my wine cellar to a different app?",
 			"Export your collection from the app you use now, upload every file it gives you, and choose the app you're moving to. cellarport writes a file in that app's import format and tells you how to import it."},
 		{"Which apps does cellarport work with?",
-			appNames() + ", in any direction. It also reads and writes decant's own JSON and CSV files, which hold everything as a backup."},
+			appNames() + ", in any direction, and into " + importOnlyNames() + ", which has no export of its own. It also reads and writes decant's own JSON and CSV files, which hold everything as a backup."},
 		{"Will I lose anything when I switch apps?",
-			"Each app keeps different details, so some may not fit. InVintory's import has no place for tasting notes or ratings, VinoCell's has none for bottle locations, and CellarTracker keeps only the latest tasting note on each bottle. After converting, cellarport lists what didn't fit and how many bottles or wines it affects."},
+			"Each app keeps different details, so some may not fit. InVintory's import has no place for tasting notes or ratings, VinoCell's has none for bottle locations, Oeni's has none for grapes or drinking windows, and CellarTracker keeps only the latest tasting note on each bottle. After converting, cellarport lists what didn't fit and how many bottles or wines it affects."},
 		{"Do bottles I've drunk come across?",
-			"Yes, when they're in the export. InVintory exports past bottles separately, and VinoCell exports bottles gone as a file of their own: upload those files too."},
+			"Yes, when they're in the export. InVintory exports past bottles separately, and VinoCell exports bottles gone as a file of their own: upload those files too. Oeni's import takes only the bottles still in your cellar."},
 		freeQA, keptQA,
 		{"How large a cellar can I convert?",
 			fmt.Sprintf("Up to %d MB of files at once, at most %d files, which is about 30,000 bottles.", MaxBody>>20, MaxFiles)},
-		{"Is cellarport affiliated with CellarTracker, InVintory or VinoCell?",
+		{"Is cellarport affiliated with " + allAppNames("or") + "?",
 			"No. cellarport is independent. It reads the export files these apps produce and writes the files their importers accept."},
 	}
 }
@@ -210,7 +234,7 @@ func homePage() page {
 	return page{
 		Path:        "/",
 		Title:       appNames() + " converter · " + siteName,
-		Description: "Free, open-source converter for wine cellar exports: " + appNames() + ". Nothing you upload is kept.",
+		Description: "Free, open-source converter for wine cellar exports: " + allAppNames("and") + ". Nothing you upload is kept.",
 		Schema:      homeSchema(),
 	}
 }
@@ -240,7 +264,7 @@ func appSchema() obj {
 		"isBasedOn":           repoURL,
 		"image":               shareImageURL,
 		"featureList": []string{
-			"Converts wine cellar exports between " + appNames(),
+			"Converts wine cellar exports " + coverage(),
 			"Detects which app made the files",
 			"Lists anything the new app's import can't hold",
 			"Keeps nothing you upload",

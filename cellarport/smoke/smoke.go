@@ -112,6 +112,7 @@ func Run(ctx context.Context, base string, o Options) Report {
 		{"script and styles", r.static},
 		{"detect", r.detect},
 		{"convert", r.convert},
+		{"convert to an Excel workbook (Oeni)", r.convertOeni},
 		{"bad target refused", r.badTarget},
 		{"quantity bomb refused", r.bomb},
 		{"oversized upload refused", r.oversized},
@@ -290,8 +291,10 @@ func (r *run) sitemap() error {
 	if err := want(res, 200, "application/xml"); err != nil {
 		return err
 	}
-	if n := strings.Count(res.body, "<loc>"+site.SiteURL+"/"); n != 7 {
-		return fmt.Errorf("lists %d canonical pages, want 7", n)
+	// The home page, six moves between CellarTracker, InVintory and
+	// VinoCell, and three into Oeni.
+	if n := strings.Count(res.body, "<loc>"+site.SiteURL+"/"); n != 10 {
+		return fmt.Errorf("lists %d canonical pages, want 10", n)
 	}
 	return nil
 }
@@ -432,6 +435,25 @@ func (r *run) convert() error {
 	}
 	if !strings.Contains(res.body, `<meta name="robots" content="noindex">`) {
 		return fmt.Errorf("result page isn't noindex")
+	}
+	return nil
+}
+
+// convertOeni converts to Oeni, whose import is an Excel workbook.
+func (r *run) convertOeni() error {
+	files, err := r.exportFiles()
+	if err != nil {
+		return err
+	}
+	res, err := r.upload("oeni", files)
+	if err != nil {
+		return err
+	}
+	if err := want(res, 200, "text/html"); err != nil {
+		return err
+	}
+	if !strings.Contains(res.body, `href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsD`) || !strings.Contains(res.body, `download="oeni-import.xlsx"`) {
+		return fmt.Errorf("no oeni-import.xlsx workbook download")
 	}
 	return nil
 }

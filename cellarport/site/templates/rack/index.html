@@ -8,7 +8,7 @@
       <p class="lede">{{.Lede}}</p>
       {{else}}
       <h1>Restack your cellar in a different app.</h1>
-      <p class="lede">Every bottle, every shelf, carried from CellarTracker, InVintory or VinoCell to the next one. Nothing you upload is kept.</p>
+      <p class="lede">Every bottle, every shelf, carried from CellarTracker, InVintory or VinoCell to the next one, or into Oeni. Nothing you upload is kept.</p>
       {{end}}
       <form class="label" method="post" action="/convert" enctype="multipart/form-data"{{if .Pair}} data-fixed-to{{end}}>
         <div class="label-inner">
@@ -16,7 +16,7 @@
           {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
           <label class="drop">
             <strong>Add your export</strong>
-            <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
+            <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json,.xlsx">
             <span class="note">Every file the app gave you, current and past bottles alike.</span>
             <output class="detected" hidden aria-live="polite"></output>
           </label>

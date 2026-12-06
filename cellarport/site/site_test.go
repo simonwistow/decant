@@ -108,6 +108,34 @@ func TestConvert(t *testing.T) {
 	}
 }
 
+// Oeni takes an Excel workbook of the bottles still in the cellar; the
+// download is one, and the page says what to do with it.
+func TestConvertToOeni(t *testing.T) {
+	w := serve(upload(t, map[string]string{"to": "oeni"}, invintory...))
+	body := w.Body.String()
+	if w.Code != 200 {
+		t.Fatalf("status %d\n%s", w.Code, body)
+	}
+	for _, want := range []string{"Ready for Oeni", "Import a file", "<dt>Removed bottles</dt><dd>3</dd>"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("result lacks %q", want)
+		}
+	}
+	m := dataURL.FindStringSubmatch(body)
+	if m == nil || m[1] != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || !strings.HasSuffix(m[3], ".xlsx") {
+		t.Fatalf("download link = %.120q", m)
+	}
+	data, err := base64.StdEncoding.DecodeString(html.UnescapeString(m[2]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	oeni, _ := codec.Lookup("oeni")
+	back, _, err := oeni.Decode([]codec.File{{Name: m[3], Data: data}})
+	if err != nil || len(back.Bottles()) != 4 {
+		t.Errorf("download decodes to %v bottles, err %v", len(back.Bottles()), err)
+	}
+}
+
 func TestConvertReportsLosses(t *testing.T) {
 	body := serve(upload(t, map[string]string{"to": "vinocell"}, invintory...)).Body.String()
 	if !strings.Contains(body, "What spilled") || !strings.Contains(body, "<dt>Bottle locations</dt><dd>7</dd>") {
@@ -294,14 +322,15 @@ func TestParseLoss(t *testing.T) {
 // downloadURL's output reaches the page unescaped, as a template.URL, so it
 // must never contain anything from the upload but base64.
 func TestDownloadURLs(t *testing.T) {
-	safe := regexp.MustCompile(`^data:(text/csv;charset=utf-8|application/json|application/zip|application/octet-stream);base64,[A-Za-z0-9+/=]*$`)
+	safe := regexp.MustCompile(`^data:(text/csv;charset=utf-8|application/json|application/zip|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|application/octet-stream);base64,[A-Za-z0-9+/=]*$`)
 	hostile := []byte(`"><script>alert(1)</script>` + "\x00\xff")
 	for _, tc := range []struct{ name, typ string }{
 		{"cellar.csv", "text/csv;charset=utf-8"},
 		{"CELLAR.CSV", "text/csv;charset=utf-8"},
 		{"cellar.json", "application/json"},
 		{"cellar.zip", "application/zip"},
-		{"cellar.xlsx", "application/octet-stream"},
+		{"cellar.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+		{"cellar.xls", "application/octet-stream"},
 		{`x" onclick="alert(1).csv`, "text/csv;charset=utf-8"},
 		{"<script>", "application/octet-stream"},
 	} {

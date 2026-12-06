@@ -44,7 +44,14 @@ func richCellar(t *testing.T) *cellar.Cellar {
 		MarketValue: &price,
 		Ratings:     []cellar.Rating{{Source: "WA", Score: 93}, {Source: "JR", Score: 17, Max: 20}},
 		Notes:       "A note about the wine",
+		Varietals:   []cellar.Varietal{{Grape: "Merlot"}},
 	})
+	must(err)
+	// A non-vintage orange sparkling wine in a 70cl bottle.
+	nv, err := c.AddWine(cellar.Wine{ProducerID: p.ID, Name: "Invented fizz", Vintage: cellar.NonVintage,
+		Colour: cellar.ColourOrange, Style: cellar.StyleSparkling, Origin: cellar.Origin{Country: "France"}})
+	must(err)
+	_, err = c.AddBottle(cellar.Bottle{WineID: nv.ID, SizeML: 700})
 	must(err)
 	_, err = c.AddBottle(cellar.Bottle{
 		WineID: w.ID, SizeML: 750,
@@ -274,8 +281,13 @@ func TestMetadataLengths(t *testing.T) {
 
 func TestPairPages(t *testing.T) {
 	ps := pairs()
-	if len(ps) != 6 {
-		t.Fatalf("%d pairs, want 6 (three apps, each way)", len(ps))
+	if len(ps) != 9 {
+		t.Fatalf("%d pairs, want 9 (three apps, each way, and each into Oeni)", len(ps))
+	}
+	for _, p := range ps {
+		if p.From.ImportOnly {
+			t.Errorf("%s: a page for moving out of an app with no export", p.Path())
+		}
 	}
 	for _, theme := range Themes() {
 		for _, p := range ps {

@@ -8,7 +8,7 @@
       <p class="lede">{{.Lede}}</p>
       {{else}}
       <h1>Pour your cellar <em>into a new app.</em></h1>
-      <p class="lede">Upload the export from CellarTracker, InVintory or VinoCell. We'll tip it into whichever one you're moving to, and tell you about anything that spilled.</p>
+      <p class="lede">Upload the export from CellarTracker, InVintory or VinoCell. We'll tip it into whichever app you're moving to, Oeni included, and tell you about anything that spilled.</p>
       {{end}}
     </div>
     {{template "bottle" false}}
@@ -21,7 +21,7 @@
       {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
       <label class="drop">
         <strong>Your export files</strong>
-        <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json">
+        <input type="file" name="files" multiple required accept=".csv,.txt,.tsv,.json,.xlsx">
         <span class="note">Include every file the app gave you, such as current and past bottles.</span>
         <output class="detected" hidden aria-live="polite"></output>
       </label>

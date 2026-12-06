@@ -114,13 +114,16 @@ func rackSlots() []string {
 // formats describes each codec for people: its name, how to get an export
 // out of the app, and what to do with a converted file.
 type format struct {
-	Codec   string
-	Label   string
-	App     bool     // a cellar app, as opposed to decant's own formats
-	Export  string   // how to export from the app
-	Steps   []string // how to import a converted file into the app
-	Drops   []drop   // what the app's import has no place for (seo.go)
-	Default bool
+	Codec string
+	Label string
+	App   bool // a cellar app, as opposed to decant's own formats
+	// ImportOnly marks an app with no export: cellarport converts into it
+	// but offers no pages for moving out of it.
+	ImportOnly bool
+	Export     string   // how to export from the app
+	Steps      []string // how to import a converted file into the app
+	Drops      []drop   // what the app's import has no place for (seo.go)
+	Default    bool
 }
 
 var formats = []format{
@@ -178,6 +181,34 @@ var formats = []format{
 			{"all but one tasting note per wine", "All but one tasting note per wine"},
 			{"wine ratings", "Critic and community ratings"},
 			{"price currencies (VinoCell assumes its own)", "Price currencies (VinoCell assumes its own)"},
+		}},
+	{Codec: "oeni", Label: "Oeni", App: true, ImportOnly: true,
+		Export: "Oeni has no export of its own, so cellarport converts into Oeni but not out of it.",
+		Steps: []string{
+			"Open the downloaded Excel file. Oeni requires a type, a winery and an appellation or region for every wine: fill in any left blank. Each bottle's cellar is the first part of its location, or “Cellar” when it had none.",
+			"On web.oeni.app, open your profile and choose Import a file.",
+			"Upload the Excel file.",
+		},
+		Drops: []drop{
+			{"removed bottles", "Bottles you've drunk or that have otherwise left the cellar"},
+			{"places within a cellar (Oeni's import takes the cellar only)", "Places within a cellar, such as racks, shelves and bins (Oeni's import takes the cellar only)"},
+			{"tasting notes and ratings", "Tasting notes and your ratings of them"},
+			{"wine ratings", "Critic and community ratings"},
+			{"wine notes", "Notes about a wine (bottle notes come across)"},
+			{"grapes", "Grapes"},
+			{"drinking windows", "Drinking windows"},
+			{"market values", "Market values"},
+			{"all but the most specific of appellation, region and country", "All but the most specific of appellation, region and country"},
+			{"purchase dates, sources and other purchase details", "Purchase dates, shops and other purchase details (the price comes across)"},
+			{"price currencies (Oeni assumes its own)", "Price currencies (Oeni assumes its own)"},
+			{"tags", "Bottle tags"},
+			{"bottle sizes Oeni doesn't list (the nearest is written)", "Bottle sizes Oeni doesn't list, such as 70cl (the nearest size is written)"},
+			{"colours and styles Oeni's types can't express", "Colours and styles Oeni's types can't express, such as orange sparkling wine"},
+			{"non-vintage marks (Oeni's vintage is a year)", "Non-vintage marks (Oeni's vintage is a year, so it is left blank)"},
+			{"types (unknown; Oeni requires one)", "Wines with no colour or style recorded (Oeni requires a type)"},
+			{"wineries (none recorded; Oeni requires one)", "Wines with no producer (Oeni requires a winery)"},
+			{"appellations or regions (none recorded; Oeni requires one)", "Wines with no appellation, region or country (Oeni requires one)"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
 		}},
 	{Codec: "json", Label: "decant JSON",
 		Export: "A file saved by decant.",
@@ -587,6 +618,8 @@ func downloadURL(name string, data []byte) template.URL {
 		typ = "application/json"
 	case ".zip":
 		typ = "application/zip"
+	case ".xlsx":
+		typ = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 	}
 	return template.URL("data:" + typ + ";base64," + base64.StdEncoding.EncodeToString(data)) //nolint:gosec // G203: constant media type and base64 content only; see above and TestDownloadURLs
 }

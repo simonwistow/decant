@@ -2,7 +2,8 @@
 // JavaScript the form posts normally and the result page works as is.
 //
 //  - when files are chosen, their first lines (only) go to /detect, and the
-//    page says which app made them and steers the target choice;
+//    page says which app made them and steers the target choice (not for
+//    .xlsx workbooks, which only the convert step can read);
 //  - files can be dropped anywhere on the page;
 //  - the form uploads in the background, and the theme animates with the
 //    real upload progress (Spill's pool rises; Rack's bottles leave);
@@ -75,7 +76,11 @@
     if (files.length === 0) { out.hidden = true; steer(form, ""); return; }
     let res;
     try {
-      const body = { files: await Promise.all(files.map(async (f) => ({ name: f.name, head: base64(await firstLine(f)) }))) };
+      const heads = await Promise.all(files.map(firstLine));
+      // A workbook (.xlsx, a zip: "PK") can't be recognised from its first
+      // bytes; the server reads it whole on convert.
+      if (heads.some((h) => h[0] === 0x50 && h[1] === 0x4b)) { out.hidden = true; steer(form, ""); return; }
+      const body = { files: files.map((f, i) => ({ name: f.name, head: base64(heads[i]) })) };
       const r = await fetch("/detect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       res = await r.json();
     } catch {
