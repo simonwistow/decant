@@ -64,10 +64,14 @@ are in git-ignored `data/`.
 | Saignée | Alive; web | CSV templates; header matching and remapping; CellarTracker CSV as is | CSV on paid plans (columns unknown); PDF | 2 |
 | Sommo | Alive; iOS/web | CSV/XLSX, any layout, user-confirmed mapping; CellarTracker preset | CSV zip or XLSX (columns unknown) | 2 |
 | Vivino | Alive; mass market | None found | Cellar CSV; account data zip | 2 (import only) |
-| Oeni | Alive; iOS/web; FR | Excel template with drop-downs | Insurance PDF only, probably | 2 |
+| Oeni | Alive; iOS/web; FR | Excel template with drop-downs | Insurance PDF only | 2 |
+| Cave | New; iPhone/iPad; free | CSV, documented, with aliases; CellarTracker CSV | CSV, one row per bottle (columns unknown) | 2 |
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
 | Vinotag | Alive; tiny | None | Excel | 4 |
-| Ma Cave à Vins, Ploc, Oeno (Vintec) | EU niche | — | Documented by an AGPL importer | 4 |
+| Ma Cave à Vins, Ploc | EU niche | — | Documented by an AGPL importer | 4 |
+| Oeno (Vintec) | Free; Vivino label scanning; Cellarion says it has shut down | None found | Two-section CSV (cabinets, then bottles), read by Cellarion | 3 (import only) |
+| Vinify | Restaurant and shop software, NO | AI reads any sheet, PDF or photo, CellarTracker exports included | Wine list as Excel; accountant XLSX | skip |
+| Vintr | iPhone; FR | None found | None found | skip |
 | CellarAged | Launched 2026-03, web | CellarTracker exports | ? | — |
 | Delectable | Dormant since 2021 | — | — | skip |
 | Vincellar (Vinfolio) | Shut down 2025-03 | — | — | skip |
@@ -406,13 +410,51 @@ anywhere, never CSV (oeni.app/en/faq, read 2026-12-04).
   spellings instead (Split 37,5cl, Liter 1L, 5 Liter 5L, …).
 - Type drop-down: Red, Rosé, White, Red Sparkling, Rosé Sparkling, White
   Sparkling, Sweet, Fortified; the help adds Orange.
-- Export: App Store notes mention a "cellar export" that includes location;
-  OENARI's guide says Oeni has only an insurance PDF. Not settled.
+- Export: only "Export for Insurers", a PDF (sample seen 2026-12-07, not
+  committed: it holds a real cellar). Titled "Cellar export for insurance",
+  it has a summary (bottle count, total purchase price and estimated market
+  value), then one table per cellar, headed by the cellar's name ("My
+  cellar" by default) with columns `Wine name, Vintage, Qty, Vol., Purchase
+  price (USD), Market price (USD)`. Sizes read `75cl`, `1,5L`; a missing
+  price is `--`. A wine name wraps, and a second line sits under it whose
+  meaning isn't clear yet. Text is compressed, in Type0 fonts with
+  ToUnicode maps, so it can be extracted without OCR.
 - decant writes the first part of a bottle's location as its Cellar
   (`Cellar` when there is none), and the most
   specific of appellation, subregion, region and country as
   Appellation/Region. Never imported into Oeni; the workbook was checked
   with openpyxl only.
+
+## Cave
+
+Facts from olibar.github.io/cave/ (home, support, import.html; read
+2026-12-07). Free, for iPhone and iPad; no account; iCloud sync.
+
+- Import: Settings > Data > Import CSV reads "your own sheet, a Cave export
+  or a CellarTracker list (CSV)". Comma, semicolon or tab; UTF-8 (BOM or
+  not), Windows and Mac text. At most 5 MB, 5,000 lines and 1,000 bottles
+  a line.
+- Columns (case, accents, spaces, `_` and `-` ignored; unknown columns
+  ignored): Vintage and Producer (or Wine) required; Cuvee; Colour (Color,
+  Type); Appellation (SubRegion); Country; Region; Designation
+  (Classification, example "Premier Cru"); Varietal (Grapes); Quantity;
+  Size (volume_ml); Price (purchase_price); Store (purchase_place);
+  BeginConsume, EndConsume (drink_from, drink_until, keep_until); Cellar
+  (Home, Cave, Maison); Rack (Casier); Row (Shelf, Rangee, Rang, Etagere);
+  Slot (Position, Emplacement).
+- Values: vintage 1800 to 2200, `NV` or `1001`; colour words in several
+  languages, a style word (Sparkling, Sweet, Fortified) winning, blank or
+  unknown read as red; size a plain number (50 or more is ml, less is
+  litres), `75cl`, `1.5L` or a name; price with currency signs ignored,
+  `12,50` read as 12.50; rows 0 to 40 or a name; slots 1 to 40. A rack
+  whose lines have no row is an area.
+- Not imported: notes, ratings, CellarTracker locations and bins, pending
+  bottles, photos.
+- Export: Settings > Data > Export CSV, one row per bottle, with a bottle
+  identifier; columns not published. Re-importing an export skips drunk
+  and given-away bottles, so it marks them somehow.
+- Example file saved as `data/cave/cave-example.csv` (fictional wines, 46
+  bottles). decant reads and writes it; never imported into Cave itself.
 
 ## Sommo
 
