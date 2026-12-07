@@ -143,7 +143,7 @@ func TestImportExportConvert(t *testing.T) {
 		t.Errorf("detect:\n%s", r.out)
 	}
 	r = ok(t, cli(t, cellar, "formats"))
-	for _, want := range []string{"cellartracker", "invintory", "vinocell", "json", ".sqlite", "  vaultsomm\n", "  oenari\n", "  saignee\n", "  oeni\n", "  sommo\n", "  cave\n", "vivino (read only)"} {
+	for _, want := range []string{"cellartracker", "invintory", "vinocell", "json", ".sqlite", "  vaultsomm\n", "  oenari\n", "  saignee\n", "  oeni\n", "  sommo\n", "  cave\n", "vivino (read only)", "oeno (read only)"} {
 		if !strings.Contains(r.out, want) {
 			t.Errorf("formats lacks %s:\n%s", want, r.out)
 		}

@@ -26,6 +26,7 @@ linters:
         - color    # CellarTracker's own column name
         - favorite # VinoCell's own column name
         - liter    # accepted as input, beside litre
+        - liters   # Oeno by Vintec's own column name
         - millon   # inside "sémillon"
     gosec:
       excludes:

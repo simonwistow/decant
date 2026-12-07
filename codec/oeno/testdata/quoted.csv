@@ -1,0 +1,15 @@
+,,,,,,,,,,,,,
+"User Cabinets Details With Unshelved Bottle Count"
+,,,,,,,,,,,,,
+"Cabinet ID","Cabinet Label","Cabinet Brand","Cabinet Model","Column Index","Shelf Index","Layer Index","Layer ID","Disabled Slots","Total Slots","Empty Slots","Cabinet Added Date","Cabinet Purchased Date","Unshelved Bottle Count"
+"201","Kitchen","Vintec","VWS000","1","2","1","801","0","50","48","2025-10-26","","1"
+,,,,,,,,,,,,,
+"User Bottles Details"
+,,,,,,,,,,,,,,,,,,
+"Bottle ID","Cabinet ID","Column ID","Shelf ID","Layer ID","Slot","Bottle Size Liters","Wine Year","Wine Type","Bottle Note","Wine Title","Wine Country","Wine Region","Wine Winery","Purchase Cost","Purchase Currency","Purchase Date","Opened On","Consumed On"
+"6001","201","31","41","801","5","0.75","2023","White Wine","Line one
+
+Line three, with a comma","Riesling Kabinett","DE","Mosel","Weingut Beispiel","143.3","AUD","2025-10-26","",""
+"6002","201","31","41","801","6","0.75","2023","White Wine","Magnum 2" taller","Riesling Kabinett","DE","Mosel","Weingut Beispiel","143.3","AUD","2025-10-26","",""
+"6003","null","null","null","null","null","0.75","1998","Red Wine","","Shiraz","AU","South Australia","Example Estate","null","AUD","2002-10-02","","2026-02-28"
+,,,,,,,,,,,,,,,,,,

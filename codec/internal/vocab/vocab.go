@@ -33,6 +33,30 @@ func Country(s string) string {
 	return s
 }
 
+// countryCodes maps ISO 3166 two-letter codes of wine countries to the
+// names decant stores.
+var countryCodes = map[string]string{
+	"AM": "Armenia", "AR": "Argentina", "AT": "Austria", "AU": "Australia", "BE": "Belgium",
+	"BG": "Bulgaria", "BR": "Brazil", "CA": "Canada", "CH": "Switzerland", "CL": "Chile",
+	"CN": "China", "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DK": "Denmark",
+	"ES": "Spain", "FR": "France", "GB": "United Kingdom", "GE": "Georgia", "GR": "Greece",
+	"HR": "Croatia", "HU": "Hungary", "IL": "Israel", "IN": "India", "IT": "Italy",
+	"JP": "Japan", "LB": "Lebanon", "LU": "Luxembourg", "MA": "Morocco", "MD": "Moldova",
+	"MK": "North Macedonia", "MX": "Mexico", "NL": "Netherlands", "NZ": "New Zealand",
+	"PE": "Peru", "PT": "Portugal", "RO": "Romania", "RS": "Serbia", "SE": "Sweden",
+	"SI": "Slovenia", "SK": "Slovakia", "TN": "Tunisia", "TR": "Turkey", "UA": "Ukraine",
+	"UK": "United Kingdom", "US": "United States", "UY": "Uruguay", "ZA": "South Africa",
+}
+
+// CountryCode returns the country a two-letter code names, as [Country]
+// would store it. Anything else goes through [Country].
+func CountryCode(s string) string {
+	if c, ok := countryCodes[strings.ToUpper(strings.TrimSpace(s))]; ok {
+		return c
+	}
+	return Country(s)
+}
+
 // Placeholder reports whether s is a value apps write to mean "nothing",
 // such as CellarTracker's "Unknown" and "(n/a)".
 func Placeholder(s string) bool {

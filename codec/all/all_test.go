@@ -33,6 +33,8 @@ var fixtures = map[string][2]string{
 	"../saignee/testdata/inventory.csv":              {"saignee", "inventory"},
 	"../oeni/testdata/import.xlsx":                   {"oeni", "import"},
 	"../sommo/testdata/inventory.csv":                {"sommo", "inventory"},
+	"../oeno/testdata/bare.csv":                      {"oeno", "export"},
+	"../oeno/testdata/quoted.csv":                    {"oeno", "export"},
 	"../cave/testdata/import.csv":                    {"cave", "import"},
 	"../cave/testdata/wine.csv":                      {"cave", "import"},
 	"../cave/testdata/encoded.golden.csv":            {"cave", "import"},
@@ -119,6 +121,7 @@ func TestConvertBetweenApps(t *testing.T) {
 		"cellartracker": codectest.Files(t, "../cellartracker/testdata", "bottle-level.csv", "list.csv"),
 		"vinocell":      codectest.Files(t, "../vinocell/testdata", "export-wines.csv", "export-bottles-stored.csv", "export-bottles-gone.csv", "export-ratings.csv"),
 		"vivino":        codectest.Files(t, "../vivino/testdata", "full_wine_list.csv", "cellar.csv", "Vivino cellar export.csv", "user_prices.csv"),
+		"oeno":          codectest.Files(t, "../oeno/testdata", "bare.csv", "quoted.csv"),
 	}
 	for from, files := range sources {
 		src, _, err := codec.Resolve(files)

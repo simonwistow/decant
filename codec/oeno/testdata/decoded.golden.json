@@ -1,0 +1,319 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Domaine Exemple"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive"
+    },
+    {
+      "id": "p0003",
+      "name": "Château Imaginaire"
+    },
+    {
+      "id": "p0004",
+      "name": "Bodega Ficticia"
+    },
+    {
+      "id": "p0005",
+      "name": "Weingut Beispiel"
+    },
+    {
+      "id": "p0006",
+      "name": "Example Estate"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Clos Exemple",
+      "vintage": 2018,
+      "colour": "red",
+      "style": "still",
+      "origin": {
+        "country": "France",
+        "region": "Burgundy"
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Exemple",
+      "vintage": "NV",
+      "style": "sparkling",
+      "origin": {
+        "country": "France",
+        "region": "Champagne"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Sauternes",
+      "vintage": 2009,
+      "style": "dessert",
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux"
+      }
+    },
+    {
+      "id": "w0004",
+      "producerId": "p0004",
+      "name": "Rosé Exemple",
+      "vintage": "NV",
+      "colour": "rose",
+      "style": "still",
+      "origin": {
+        "country": "Spain",
+        "region": "Navarra"
+      }
+    },
+    {
+      "id": "w0005",
+      "name": "Odd One",
+      "vintage": null,
+      "origin": {
+        "country": "ZZ",
+        "region": "Nowhere"
+      },
+      "extras": {
+        "oeno:Wine Type": "Mead"
+      }
+    },
+    {
+      "id": "w0006",
+      "producerId": "p0005",
+      "name": "Riesling Kabinett",
+      "vintage": 2023,
+      "colour": "white",
+      "style": "still",
+      "origin": {
+        "country": "Germany",
+        "region": "Mosel"
+      }
+    },
+    {
+      "id": "w0007",
+      "producerId": "p0006",
+      "name": "Shiraz",
+      "vintage": 1998,
+      "colour": "red",
+      "style": "still",
+      "origin": {
+        "country": "Australia",
+        "region": "South Australia"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Big Cabinet",
+          "Column 1"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 5,
+          "depth": 1
+        }
+      },
+      "purchase": {
+        "date": "2024-10-30",
+        "price": {
+          "amount": "30.50",
+          "currency": "EUR"
+        }
+      },
+      "notes": "Aged on lees.\nDecant an hour.",
+      "externalIds": {
+        "oeno": "5001"
+      }
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Big Cabinet",
+          "Column 1"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 4,
+          "depth": 2
+        }
+      },
+      "purchase": {
+        "date": "2024-10-30",
+        "price": {
+          "amount": "30.50",
+          "currency": "EUR"
+        }
+      },
+      "notes": "Poured a 2\" taste",
+      "externalIds": {
+        "oeno": "5002"
+      }
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Big Cabinet",
+          "Column 2"
+        ],
+        "grid": {
+          "row": 3,
+          "column": 1,
+          "depth": 1
+        }
+      },
+      "purchase": {
+        "date": "2024-10-30"
+      },
+      "notes": "Reserve bottle for Dad",
+      "externalIds": {
+        "oeno": "5003"
+      },
+      "extras": {
+        "oeno:Opened On": "2025-01-01"
+      }
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0003",
+      "sizeMl": 375,
+      "removal": {
+        "date": "2025-12-24",
+        "reason": "drunk"
+      },
+      "notes": "Magnum, 2\" taller",
+      "externalIds": {
+        "oeno": "5004"
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0004",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cabinet 102"
+        ],
+        "grid": {
+          "row": 2,
+          "column": 2,
+          "depth": 1
+        }
+      },
+      "purchase": {
+        "date": "2023-06-01",
+        "price": {
+          "amount": "12.00",
+          "currency": "EUR"
+        }
+      },
+      "externalIds": {
+        "oeno": "5005"
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cabinet 102"
+        ]
+      },
+      "purchase": {
+        "date": "2023-06-01",
+        "price": {
+          "amount": "7.50",
+          "currency": "USD"
+        }
+      },
+      "externalIds": {
+        "oeno": "5006"
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0006",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Kitchen"
+        ],
+        "grid": {
+          "row": 2,
+          "column": 5,
+          "depth": 1
+        }
+      },
+      "purchase": {
+        "date": "2025-10-26",
+        "price": {
+          "amount": "143.30",
+          "currency": "AUD"
+        }
+      },
+      "notes": "Line one\n\nLine three, with a comma",
+      "externalIds": {
+        "oeno": "6001"
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0006",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Kitchen"
+        ],
+        "grid": {
+          "row": 2,
+          "column": 6,
+          "depth": 1
+        }
+      },
+      "purchase": {
+        "date": "2025-10-26",
+        "price": {
+          "amount": "143.30",
+          "currency": "AUD"
+        }
+      },
+      "notes": "Magnum 2\" taller",
+      "externalIds": {
+        "oeno": "6002"
+      }
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2002-10-02"
+      },
+      "removal": {
+        "date": "2026-02-28",
+        "reason": "drunk"
+      },
+      "externalIds": {
+        "oeno": "6003"
+      }
+    }
+  ]
+}

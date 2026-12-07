@@ -1,0 +1,4 @@
+bare.csv:16: Wine Year: decant: invalid vintage "20x9"; treated as unknown
+bare.csv:16: Wine Type: unrecognised type "Mead" kept as an extra
+bare.csv:16: Layer ID: layer "999" isn't among the cabinets; bottle placed by cabinet only
+bare.csv:17: Wine Title: bottle 5007 with no wine or winery skipped

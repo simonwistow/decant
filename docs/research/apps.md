@@ -69,7 +69,7 @@ are in git-ignored `data/`.
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
 | Vinotag | Alive; tiny | None | Excel | 4 |
 | Ma Cave à Vins, Ploc | EU niche | — | Documented by an AGPL importer | 4 |
-| Oeno (Vintec) | Free; Vivino label scanning; Cellarion says it has shut down | None found | Two-section CSV (cabinets, then bottles), read by Cellarion | 3 (import only) |
+| Oeno (Vintec) | Free; Vivino label scanning; Cellarion says it has shut down | None found | Two-section CSV (cabinets, then bottles), read by Cellarion | 3 (import only; done from Cellarion's facts) |
 | Vinify | Restaurant and shop software, NO | AI reads any sheet, PDF or photo, CellarTracker exports included | Wine list as Excel; accountant XLSX | skip |
 | Vintr | iPhone; FR | None found | None found | skip |
 | CellarAged | Launched 2026-03, web | CellarTracker exports | ? | — |
@@ -416,8 +416,11 @@ anywhere, never CSV (oeni.app/en/faq, read 2026-12-04).
   value), then one table per cellar, headed by the cellar's name ("My
   cellar" by default) with columns `Wine name, Vintage, Qty, Vol., Purchase
   price (USD), Market price (USD)`. Sizes read `75cl`, `1,5L`; a missing
-  price is `--`. A wine name wraps, and a second line sits under it whose
-  meaning isn't clear yet. Text is compressed, in Type0 fonts with
+  price is `--`. Each entry has two lines: the first seems to be the
+  producer (wrapping when long), the second the wine's name, except when
+  the name is the producer's ("Château …") or a grape, which the second
+  line then repeats (Simon, from the app, 2026-12-07). A cellar beyond the
+  default gets a table of its own. Text is compressed, in Type0 fonts with
   ToUnicode maps, so it can be extracted without OCR.
 - decant writes the first part of a bottle's location as its Cellar
   (`Cellar` when there is none), and the most
@@ -455,6 +458,39 @@ Facts from olibar.github.io/cave/ (home, support, import.html; read
   and given-away bottles, so it marks them somehow.
 - Example file saved as `data/cave/cave-example.csv` (fictional wines, 46
   bottles). decant reads and writes it; never imported into Cave itself.
+
+## Oeno by Vintec (import source only)
+
+Vintec's about page (vintec.com/en-us/about-us/oeno-by-vintec/) describes
+a free app using Vivino's label recognition that imports a registered
+cabinet's layout; it mentions no file import or export. The export's
+layout comes from Cellarion (frontend/src/utils/importOeno.js and its
+test, read 2026-12-07; facts only, AGPL), which says the last exports were
+written "before the shutdown".
+
+- One CSV, two sections. Cabinets: `Cabinet ID, Cabinet Label, Cabinet
+  Brand, Cabinet Model, Column Index, Shelf Index, Layer Index, Layer ID,
+  Disabled Slots, Total Slots, Empty Slots, Cabinet Added Date, Cabinet
+  Purchased Date, Unshelved Bottle Count`, one row per layer; Disabled
+  Slots is a list such as `"6, 5"`, or `0`. Then a row `User Bottles
+  Details` and the bottles: `Bottle ID, Cabinet ID, Column ID, Shelf ID,
+  Layer ID, Slot, Bottle Size Liters, Wine Year, Wine Type, Bottle Note,
+  Wine Title, Wine Country, Wine Region, Wine Winery, Purchase Cost,
+  Purchase Currency, Purchase Date, Opened On, Consumed On`, one per
+  bottle, joined to a layer by Layer ID.
+- Values: `null` for missing, and for every cabinet field of a bottle not
+  in a cabinet; sizes in litres (`0.75`); years, `N.V.`; types like Vivino's
+  (`Red Wine`, `White Wine`, `Dessert Wine`); two-letter country codes;
+  costs like `900.0` with an ISO currency; ISO dates. A consumed bottle
+  has a Consumed On date.
+- Two dialects: early files bare, with unescaped quotes (`"Reserve" bottle
+  for Dad`, inch marks); the last ones quote every cell and open with a
+  title row (`User Cabinets Details With Unshelved Bottle Count`) and rows
+  of commas. Notes may span lines.
+- A layer is front or back of a sliding shelf (layers 1 and 2), or a row
+  stacked on a shelf in cabinets with more; Cellarion infers which.
+- decant reads it (`codec/oeno`) into cabinet, column, and a grid of shelf,
+  slot and layer; never tried on a real export.
 
 ## Sommo
 

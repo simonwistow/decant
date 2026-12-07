@@ -51,6 +51,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   bottles to a line and 5,000 lines to a file. Cave's own export should
   read too if it uses the same columns, but its columns aren't published,
   and a drunk bottle in one would read as still in the cellar.
+- Oeno by Vintec: decant reads its CSV export, the cabinets and then one
+  row per bottle, in both the bare and the fully quoted forms Oeno wrote,
+  with each bottle's cabinet, shelf, slot and layer, its purchase, and
+  when it was drunk. Oeno has no import, so `decant formats` lists it as
+  read only. The layout comes from another open-source importer's
+  description; no real export has been tried.
 - Sommo: decant reads and writes Sommo's cellar inventory template (rack,
   position, wine, producer, vintage, quantity, drinking window, cost,
   note), for the bottles still in the cellar, adding plainly named columns
