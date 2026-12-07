@@ -76,7 +76,7 @@ wine named differently in two apps isn't matched yet.
 | Saignée | its two CSV import templates | the fuller import template, plus Type and Notes (bottles still held) |
 | Oeni | its Excel import template | the Excel import template (bottles still held) |
 | Sommo | its cellar inventory template | the inventory template, plus size, currency, colour, style, origin and grapes (bottles still held) |
-| Cave | its CSV import columns, under any of their aliases | the CSV import file, with places as cellar, rack, row and slot (bottles still held; 5,000 lines per file) |
+| Cave | its CSV export, assumed to have the import's columns (under any of their aliases); no real export seen | the CSV import file, with places as cellar, rack, row and slot (bottles still held; 5,000 lines per file) |
 | Cellarion | its data.json export (not the zip around it), and the JSON and CSV it imports | a JSON array of bottles for its bottle import, removed bottles included |
 | Ploc | its export set: wines, cellar slots, and purchases and consumption | the same three files, assuming Ploc imports what it exports (one Ploc wine per size) |
 | Ma Cave à Vins | its CSV export, with German, English or French column names; no real export seen | the same CSV with English column names, assuming the app imports what it exports |

@@ -251,7 +251,7 @@ func homeFAQ() []qa {
 		{"Will I lose anything when I switch apps?",
 			"Each app keeps different details, so some may not fit. InVintory's import has no place for tasting notes or ratings, VinoCell's has none for bottle locations, Oeni's has none for grapes or drinking windows, and CellarTracker keeps only the latest tasting note on each bottle. After converting, cellarport lists what didn't fit and how many bottles or wines it affects."},
 		{"Do bottles I've drunk come across?",
-			"Yes, when they're in the export. InVintory exports past bottles separately, and VinoCell exports bottles gone as a file of their own: upload those files too. Oeni's import takes only the bottles still in your cellar."},
+			"Yes, when they're in the export. InVintory exports past bottles separately, and VinoCell exports bottles gone as a file of their own: upload those files too. Cave's and Oeni's imports take only the bottles still in your cellar."},
 		freeQA, keptQA,
 		{"How large a cellar can I convert?",
 			fmt.Sprintf("Up to %d MB of files at once, at most %d files, which is about 30,000 bottles.", MaxBody>>20, MaxFiles)},

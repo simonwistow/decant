@@ -45,8 +45,9 @@ JavaScript.
 Besides the home page, each move between two apps has a page of its own,
 such as `/cellartracker-to-invintory`, as long as CellarTracker, InVintory
 or VinoCell (the main apps) is at one end: six between those three,
-eighteen to and from Cellarion, Ploc and Ma Cave à Vins, and three into
-Oeni, which has no export to move out of. Moves between two of the other
+twenty-four to and from Cellarion, Ploc, Ma Cave à Vins and Cave, and three
+into Oeni, which has no export to move out of. Cave's export is assumed to
+have its import's columns, which are documented. Moves between two of the other
 apps work in the form but have no page. Ploc's and Ma Cave à Vins's imports
 aren't documented, so their steps say the files are assumed to import and
 untried. Each page has the form with the target chosen, the steps from exporting to importing, what the target app

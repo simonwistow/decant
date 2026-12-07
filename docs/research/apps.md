@@ -457,7 +457,8 @@ Facts from olibar.github.io/cave/ (home, support, import.html; read
   bottles, photos.
 - Export: Settings > Data > Export CSV, one row per bottle, with a bottle
   identifier; columns not published. Re-importing an export skips drunk
-  and given-away bottles, so it marks them somehow.
+  and given-away bottles, so it marks them somehow. decant (and cellarport)
+  assume the export has the import's columns; no real export seen.
 - Example file saved as `data/cave/cave-example.csv` (fictional wines, 46
   bottles). decant reads and writes it; never imported into Cave itself.
 

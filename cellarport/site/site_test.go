@@ -183,6 +183,33 @@ func TestConvertNewerApps(t *testing.T) {
 	}
 }
 
+// Cave takes a CSV of the bottles still in the cellar, and its export is
+// read as one with the import's columns.
+func TestConvertCave(t *testing.T) {
+	if w := serve(upload(t, map[string]string{"to": "cellartracker"}, fixtures+"/cave/testdata/import.csv")); w.Code != 200 ||
+		!strings.Contains(w.Body.String(), "Ready for CellarTracker") || !strings.Contains(w.Body.String(), "<span>Cave</span> →") {
+		t.Errorf("from Cave: %d\n%.400s", w.Code, w.Body.String())
+	}
+	w := serve(upload(t, map[string]string{"to": "cave"}, invintory...))
+	body := w.Body.String()
+	if w.Code != 200 || !strings.Contains(body, "Ready for Cave") || !strings.Contains(body, "Settings, Data, Import CSV") {
+		t.Fatalf("status %d\n%.300s", w.Code, body)
+	}
+	m := dataURL.FindStringSubmatch(body)
+	if m == nil || m[3] != "cave-import.csv" {
+		t.Fatalf("download link = %.120q", m)
+	}
+	data, err := base64.StdEncoding.DecodeString(html.UnescapeString(m[2]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cave, _ := codec.Lookup("cave")
+	back, _, err := cave.Decode([]codec.File{{Name: m[3], Data: data}})
+	if err != nil || len(back.Bottles()) != 4 {
+		t.Errorf("download decodes to %v bottles, err %v", len(back.Bottles()), err)
+	}
+}
+
 func TestConvertReportsLosses(t *testing.T) {
 	body := serve(upload(t, map[string]string{"to": "vinocell"}, invintory...)).Body.String()
 	if !strings.Contains(body, "What spilled") || !strings.Contains(body, "<dt>Bottle locations</dt><dd>7</dd>") {
@@ -328,7 +355,7 @@ func TestThemes(t *testing.T) {
 			if !strings.Contains(body, `For questions please contact <a href="mailto:support@cellarport.wine">support@cellarport.wine</a>`) {
 				t.Errorf("%s/%s: no contact link in the footer", theme, name)
 			}
-			if !strings.Contains(body, "not affiliated with CellarTracker, InVintory, VinoCell, Cellarion, Ploc, Ma Cave à Vins or Oeni.") {
+			if !strings.Contains(body, "not affiliated with CellarTracker, InVintory, VinoCell, Cellarion, Ploc, Ma Cave à Vins, Cave or Oeni.") {
 				t.Errorf("%s/%s: footer doesn't name every app", theme, name)
 			}
 		}

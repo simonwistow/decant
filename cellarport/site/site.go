@@ -78,7 +78,8 @@ const DefaultTheme = "spill"
 var themes = func() map[string]*template.Template {
 	funcs := template.FuncMap{"label": label, "rack": rackSlots,
 		"apps":    func() string { return allAppNames("or") },
-		"sources": func() string { return joinWith(apps(false), "or") }, "support": func() string { return SupportEmail }}
+		"sources": func() string { return joinWith(apps(false), "or") },
+		"into":    importOnlyNames, "support": func() string { return SupportEmail }}
 	out := map[string]*template.Template{}
 	for _, name := range []string{"spill", "rack"} {
 		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/shared/*.html", "templates/"+name+"/*.html"))
@@ -254,6 +255,31 @@ var formats = []format{
 			{"purchase dates, shops and other purchase details", "Purchase dates, shops and other purchase details (the price comes across)"},
 			{"market values in a currency other than the price's", "Market values in a currency other than the price's"},
 			{"how and when bottles left (the app counts them as consumed)", "When, why and to whom bottles left (the app counts them as consumed)"},
+			{"tags", "Bottle tags"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
+		}},
+	{Codec: "cave", Label: "Cave", App: true,
+		Export: "In Cave, open Settings, Data, Export CSV, and upload the file. Cave doesn't publish the export's columns: cellarport assumes they're the ones its import takes, and nobody has tried one yet. Bottles you've drunk may read as still in the cellar.",
+		Steps: []string{
+			"Put the downloaded CSV file where your iPhone or iPad can open it, such as iCloud Drive.",
+			"In Cave, open Settings, Data, Import CSV, and choose the file.",
+			"A cellar of more than 5,000 lines comes as several files: import each one.",
+		},
+		Drops: []drop{
+			{"removed bottles", "Bottles you've drunk or that have otherwise left the cellar"},
+			{"bottle notes, tastings and ratings (Cave imports none)", "Bottle notes, tasting notes and your ratings of them"},
+			{"wine ratings and notes", "Critic ratings, your ratings of a wine, and notes about it"},
+			{"market values", "Market values"},
+			{"peak windows", "Peak drinking windows (the drinking window itself comes across)"},
+			{"alcohol levels", "Alcohol levels"},
+			{"subregions (Cave has one of appellation and subregion)", "Subregions, when there's an appellation too"},
+			{"vineyards and designations", "Vineyards and designations"},
+			{"purchase dates and other purchase details", "Purchase dates and other purchase details (the price and shop come across)"},
+			{"price currencies (Cave records none)", "Price currencies (Cave records none)"},
+			{"parts of locations Cave can't hold (depth, rows or slots past 40, rack names past 40 characters)", "Parts of a location Cave can't hold: depth in a rack, rows or slots past 40, rack names past 40 characters"},
+			{"colours of sparkling, sweet and fortified wines (Cave keeps the style)", "The colour of sparkling, sweet and fortified wines (Cave keeps the style)"},
+			{"orange wines, other styles and unknown colours (Cave reads them as red)", "Orange wine, other styles and unknown colours (Cave reads them as red)"},
+			{"bottles of unknown vintage (Cave skips lines without one)", "Bottles of unknown vintage (Cave skips lines without one)"},
 			{"tags", "Bottle tags"},
 			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
 		}},

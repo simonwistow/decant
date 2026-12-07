@@ -292,10 +292,10 @@ func TestMetadataLengths(t *testing.T) {
 
 func TestPairPages(t *testing.T) {
 	ps := pairs()
-	// Three main apps each way (6), each to and from Cellarion, Ploc and
-	// Ma Cave à Vins (18), and each into Oeni (3).
-	if len(ps) != 27 {
-		t.Fatalf("%d pairs, want 27", len(ps))
+	// Three main apps each way (6), each to and from Cellarion, Ploc,
+	// Ma Cave à Vins and Cave (24), and each into Oeni (3).
+	if len(ps) != 33 {
+		t.Fatalf("%d pairs, want 33", len(ps))
 	}
 	for _, p := range ps {
 		if p.From.ImportOnly {

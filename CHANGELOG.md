@@ -17,6 +17,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   export, so none out of it), its import steps and what its import can't
   hold. The download is an Excel workbook. Uploads may now be .xlsx files,
   which the page leaves for the server to recognise on convert.
+- cellarport converts to and from Cave: it's in the list of apps, with
+  pages for moving between Cave and CellarTracker, InVintory and VinoCell,
+  its export and import steps (Settings, Data, Export CSV and Import CSV)
+  and what its import can't hold. Cave doesn't publish its export's
+  columns, so cellarport assumes they're the import's, and says that a
+  drunk bottle may read as still in the cellar.
 - cellarport converts to and from Cellarion, Ploc and Ma Cave à Vins:
   they're in the list of apps, with their export and import steps and
   what their imports can't hold. Each has pages for moving to and from
