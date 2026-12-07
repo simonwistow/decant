@@ -1,0 +1,767 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Weingut Exempel"
+    },
+    {
+      "id": "p0002",
+      "name": "Sektkellerei Muster"
+    },
+    {
+      "id": "p0003",
+      "name": "Brennerei Probe"
+    },
+    {
+      "id": "p0004",
+      "name": "Château Exemple"
+    },
+    {
+      "id": "p0005",
+      "name": "Maison Test"
+    },
+    {
+      "id": "p0006",
+      "name": "Domaine Imaginaire"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Riesling Kabinett",
+      "vintage": 2021,
+      "colour": "white",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Riesling",
+          "percent": 100
+        }
+      ],
+      "origin": {
+        "country": "Germany",
+        "region": "Mosel"
+      },
+      "abv": 8.5,
+      "marketValue": {
+        "amount": "15.00",
+        "currency": "EUR"
+      },
+      "ratings": [
+        {
+          "source": "me",
+          "score": 4.5,
+          "max": 5
+        }
+      ],
+      "notes": "Schön\nfrisch",
+      "extras": {
+        "macave:Cellaring": "5 Jahre",
+        "macave:Food and wine pairings": "Fisch",
+        "macave:Photo": "https://example.invalid/riesling.jpg"
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Sekt Brut",
+      "vintage": null,
+      "style": "sparkling",
+      "origin": {
+        "country": "Germany",
+        "region": "Pfalz"
+      },
+      "abv": 12
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Kräuterlikör",
+      "vintage": null,
+      "style": "spirit",
+      "origin": {
+        "country": "Austria"
+      },
+      "abv": 35
+    },
+    {
+      "id": "w0004",
+      "name": "Lila Wein",
+      "vintage": 2019,
+      "origin": {
+        "country": "France"
+      },
+      "extras": {
+        "macave:Category": "Lila"
+      }
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0004",
+      "name": "Grand Vin",
+      "vintage": 2018,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Cabernet Sauvignon",
+          "percent": 60
+        },
+        {
+          "grape": "Merlot",
+          "percent": 40
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "subregion": "Médoc",
+        "appellation": "Pauillac"
+      },
+      "abv": 13.5,
+      "marketValue": {
+        "amount": "60.00",
+        "currency": "EUR"
+      },
+      "ratings": [
+        {
+          "source": "me",
+          "score": 4,
+          "max": 5
+        }
+      ],
+      "notes": "Lovely",
+      "extras": {
+        "macave:Cellaring": "10 years",
+        "macave:Food and wine pairings": "Lamb"
+      }
+    },
+    {
+      "id": "w0006",
+      "producerId": "p0005",
+      "name": "Brut Rosé",
+      "vintage": "NV",
+      "colour": "rose",
+      "style": "sparkling",
+      "varietals": [
+        {
+          "grape": "Pinot Noir"
+        },
+        {
+          "grape": "Chardonnay"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Champagne",
+        "appellation": "Champagne"
+      },
+      "abv": 12,
+      "ratings": [
+        {
+          "source": "me",
+          "score": 3.5,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "id": "w0007",
+      "producerId": "p0006",
+      "name": "Côtes du Rhône",
+      "vintage": 2020,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Grenache"
+        },
+        {
+          "grape": "Syrah"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Rhône",
+        "appellation": "Côtes du Rhône"
+      },
+      "abv": 14,
+      "ratings": [
+        {
+          "source": "me",
+          "score": 3,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "id": "w0008",
+      "producerId": "p0006",
+      "name": "Moelleux Exemple",
+      "vintage": 2015,
+      "colour": "white",
+      "style": "dessert",
+      "varietals": [
+        {
+          "grape": "Chenin Blanc"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Loire",
+        "appellation": "Vouvray"
+      },
+      "abv": 12.5,
+      "extras": {
+        "macave:Cellaring": "10 ans",
+        "macave:Food and wine pairings": "Foie gras"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller Regal 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24"
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller Regal 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24"
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller Regal 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24"
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller Regal 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24"
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller Regal 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24"
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller Regal 2"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24"
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24",
+      "removal": {
+        "reason": "drunk"
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "12.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2026-09-24",
+      "removal": {
+        "reason": "drunk"
+      }
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "addedOn": "2025-01-13",
+      "removal": {
+        "reason": "drunk"
+      }
+    },
+    {
+      "id": "b0010",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "addedOn": "2025-01-13",
+      "removal": {
+        "reason": "drunk"
+      }
+    },
+    {
+      "id": "b0011",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "addedOn": "2025-01-13",
+      "removal": {
+        "reason": "drunk"
+      }
+    },
+    {
+      "id": "b0012",
+      "wineId": "w0003",
+      "sizeMl": 700,
+      "location": {
+        "path": [
+          "Bar"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "20.00",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2025-06-02"
+    },
+    {
+      "id": "b0013",
+      "wineId": "w0004",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Keller"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "9.00",
+          "currency": "GBP"
+        }
+      }
+    },
+    {
+      "id": "b0014",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "45.00",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2024-03-05",
+      "extras": {
+        "macave:Barcode": "3000000000017"
+      }
+    },
+    {
+      "id": "b0015",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "45.00",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2024-03-05",
+      "extras": {
+        "macave:Barcode": "3000000000017"
+      }
+    },
+    {
+      "id": "b0016",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "45.00",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2024-03-05",
+      "extras": {
+        "macave:Barcode": "3000000000017"
+      }
+    },
+    {
+      "id": "b0017",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "purchase": {
+        "price": {
+          "amount": "45.00",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2024-03-05",
+      "removal": {
+        "reason": "drunk"
+      },
+      "extras": {
+        "macave:Barcode": "3000000000017"
+      }
+    },
+    {
+      "id": "b0018",
+      "wineId": "w0005",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "22.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2025-12-31"
+    },
+    {
+      "id": "b0019",
+      "wineId": "w0005",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "22.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2025-12-31"
+    },
+    {
+      "id": "b0020",
+      "wineId": "w0006",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Fridge"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "38.00",
+          "currency": "GBP"
+        }
+      },
+      "addedOn": "2026-02-01"
+    },
+    {
+      "id": "b0021",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0022",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0023",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0024",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0025",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0026",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0027",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0028",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0029",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0030",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0031",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0032",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cave"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "8.50",
+          "currency": "EUR"
+        }
+      },
+      "addedOn": "2023-02-01"
+    },
+    {
+      "id": "b0033",
+      "wineId": "w0008",
+      "sizeMl": 500,
+      "addedOn": "2022-07-15",
+      "removal": {
+        "reason": "drunk"
+      }
+    },
+    {
+      "id": "b0034",
+      "wineId": "w0008",
+      "sizeMl": 500,
+      "addedOn": "2022-07-15",
+      "removal": {
+        "reason": "drunk"
+      }
+    }
+  ]
+}

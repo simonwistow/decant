@@ -1,0 +1,11 @@
+Name;Category;Vintage;Country;Region;Sub-Region;Appellation;Winery;Location;Purchase price;Market value;Currency;Quantity;Purchase price total;Market value total;Capacity;Consumed;Score (/5);Cellaring;Alcohol content;Grape Varieties;Food and wine pairings;Comment;Added on;Photo;Barcode
+Riesling Kabinett;White;2021;Germany;Mosel;-;-;Weingut Exempel;Keller Regal 2;12,50;15,00;EUR;6;75,00;90,00;0,75;2;4,5;5 Jahre;8,5;Riesling 100%;Fisch;"Schön
+frisch";24-09-2026;https://example.invalid/riesling.jpg;-
+Sekt Brut;Sparkling;-;Germany;Pfalz;-;-;Sektkellerei Muster;-;-;-;-;0;-;-;1,5;3;-;-;12;-;-;-;13-01-2025;-;-
+Kräuterlikör;Spirits;-;Austria;-;-;-;Brennerei Probe;Bar;20,00;-;EUR;1;20,00;-;0,7;0;-;-;35;-;-;-;02-06-2025;-;-
+Lila Wein;Lila;2019;France;-;-;-;-;Keller;9,00;-;GBP;1;9,00;-;0,75;0;-;-;-;-;-;-;-;-;-
+Grand Vin;Red;2018;France;Bordeaux;Médoc;Pauillac;Château Exemple;Cellar;45,00;60,00;EUR;3;135,00;180,00;0,75;1;4;10 years;13,5;Cabernet Sauvignon 60%, Merlot 40%;Lamb;Lovely;05-03-2024;-;3000000000017
+Grand Vin;Red;2018;France;Bordeaux;Médoc;Pauillac;Château Exemple;Fridge;22,50;60,00;EUR;2;45,00;120,00;0,375;0;4;10 years;13,5;Cabernet Sauvignon 60%, Merlot 40%;Lamb;Lovely;31-12-2025;-;-
+Brut Rosé;Sparkling Rosé;NV;France;Champagne;-;Champagne;Maison Test;Fridge;38,00;-;GBP;1;38,00;-;0,75;0;3,5;-;12;Pinot Noir, Chardonnay;-;-;01-02-2026;-;-
+Côtes du Rhône;Red;2020;France;Rhône;-;Côtes du Rhône;Domaine Imaginaire;Cave;8,50;-;EUR;12;102,00;-;0,75;0;3;-;14;Grenache, Syrah;-;-;01-02-2023;-;-
+Moelleux Exemple;Sweet White;2015;France;Loire;-;Vouvray;Domaine Imaginaire;-;-;-;-;0;-;-;0,5;2;-;10 ans;12,5;Chenin Blanc;Foie gras;-;15-07-2022;-;-

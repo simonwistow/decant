@@ -68,7 +68,7 @@ are in git-ignored `data/`.
 | Cave | New; iPhone/iPad; free | CSV, documented, with aliases; CellarTracker CSV | CSV, one row per bottle (columns unknown) | 2 |
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
 | Vinotag | Alive; tiny | None | Excel | 4 |
-| Ma Cave à Vins | EU niche | — | Documented by an AGPL importer | 4 |
+| Ma Cave à Vins | EU niche; iPhone/Android; FR and DE | Unknown (assumed the same file as the export) | `;`-separated CSV, headers in the app's language; read by Cellarion | 3 (done from Cellarion's facts) |
 | Ploc | FR | Unknown (assumed the same files as the export) | Vins.csv, Caves.csv, Achats-Consos.csv, Producteurs.csv, joined on IdVin | 3 (done from Cellarion's facts) |
 | Oeno (Vintec) | Free; Vivino label scanning; Cellarion says it has shut down | None found | Two-section CSV (cabinets, then bottles), read by Cellarion | 3 (import only; done from Cellarion's facts) |
 | Cellarion | Open source (AGPL), self-hostable, active | JSON (its export, or an array of bottles) and CSV with the same camelCase fields | data.json, alone or zipped with photos | 2 (done) |
@@ -520,6 +520,42 @@ export sent by a migrating user", in English.
   `Conso`) are Cellarion's guesses, unconfirmed.
 - Ploc's import is unknown; decant assumes it takes the same files.
   Never tried against Ploc.
+
+## Ma Cave à Vins
+
+Facts from Cellarion (frontend/src/utils/importMaCave.js and its test, read
+2026-12-07; AGPL, facts only). The headers are the app's own; the test's
+wines may not be.
+
+- One `;`-separated file, a row per wine. Lines end in CR CR LF; an empty
+  cell is `-` (or another dash); a quoted comment may hold line breaks.
+- The header is in the app's language. English: `Name;Category;Vintage;
+  Country;Region;Sub-Region;Appellation;Winery;Location;Purchase price;
+  Market value;Currency;Quantity;Purchase price total;Market value total;
+  Capacity;Consumed;Score (/5);Cellaring;Alcohol content;Grape Varieties;
+  Food and wine pairings;Comment;Added on;Photo`. German: `Name;Kategorie;
+  Jahrgang;Land;Region;Unterregion;Appellation;Winzer / Weingut;Standort;
+  Kaufpreis;Marktwert;Währung;Menge;Kaufpreis gesamt;Marktwert gesamt;
+  Kapazität;Konsumiert;Bewertung (/5);Lagerung;Alkoholgehalt;Rebsorten;
+  Speise- und Weinpaarungen;Kommentar;Hinzufügedatum;Foto`. French: `Nom;
+  Catégorie;Millésime;Pays;Région;Sous-Région;Appellation;Vigneron /
+  Domaine;Emplacement;Prix d'achat;Valeur marché;Devise;Quantité;Prix
+  d'achat total;Valeur marché totale;Capacité;Consommées;Score (/5);Garde;
+  Taux d'alcool;Cépages;Accords mets et vins;Commentaire;Date d'ajout;
+  Photo`. Cellarion tolerates decomposed accents, `Winzer/Weingut` and a
+  curly apostrophe.
+- Capacity is in litres with a decimal comma (`0,75`, `1,5`); prices too
+  (`8,5`); currency a code or a sign. Dates are day first (`24-09-2026`).
+  Score is out of 5. Cellaring is text (`5 Jahre`, `10 ans`).
+- Quantity is the bottles held and Consumed a count of bottles drunk, with
+  no dates. The name often starts with the producer, and the appellation
+  sometimes repeats it.
+- Categories seen: `Rot`, `Weiß`, `Schaumwein`, `Rouge`, `Blanc`,
+  `Sparkling Rosé`, `Effervescent rosé`; Cellarion knows more words, spirits
+  and beer included.
+- Whether the app imports this file, or anything, is unknown; decant
+  assumes it imports what it exports, and writes the English header.
+  Never tried against the app.
 
 ## Oeno by Vintec (import source only)
 

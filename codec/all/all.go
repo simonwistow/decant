@@ -9,6 +9,7 @@ import (
 	_ "github.com/simonwistow/decant/codec/cellarion"     // Cellarion's export and JSON/CSV import
 	_ "github.com/simonwistow/decant/codec/cellartracker" // CellarTracker exports and bulk import
 	_ "github.com/simonwistow/decant/codec/invintory"     // InVintory exports and spreadsheet import
+	_ "github.com/simonwistow/decant/codec/macave"        // Ma Cave à Vins's CSV export (and import, assumed the same)
 	_ "github.com/simonwistow/decant/codec/native"        // decant's lossless JSON and CSV
 	_ "github.com/simonwistow/decant/codec/oenari"        // OENARI's CSV backup and import
 	_ "github.com/simonwistow/decant/codec/oeni"          // Oeni's Excel import template

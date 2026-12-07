@@ -39,6 +39,10 @@ var fixtures = map[string][2]string{
 	"../cellarion/testdata/array.json":               {"cellarion", "export"},
 	"../cellarion/testdata/bottles.csv":              {"cellarion", "csv"},
 	"../cellarion/testdata/encoded.golden.json":      {"cellarion", "export"},
+	"../macave/testdata/export-de.csv":               {"macave", "export"},
+	"../macave/testdata/export-en.csv":               {"macave", "export"},
+	"../macave/testdata/export-fr.csv":               {"macave", "export"},
+	"../macave/testdata/encoded.golden.csv":          {"macave", "export"},
 	"../ploc/testdata/Vins.csv":                      {"ploc", "wines"},
 	"../ploc/testdata/Caves.csv":                     {"ploc", "cellars"},
 	"../ploc/testdata/Achats-Consos.csv":             {"ploc", "history"},
@@ -134,6 +138,7 @@ func TestConvertBetweenApps(t *testing.T) {
 		"oeno":          codectest.Files(t, "../oeno/testdata", "bare.csv", "quoted.csv"),
 		"cellarion":     codectest.Files(t, "../cellarion/testdata", "export.json", "bottles.csv", "array.json"),
 		"ploc":          codectest.Files(t, "../ploc/testdata", "Vins.csv", "Caves.csv", "Achats-Consos.csv"),
+		"macave":        codectest.Files(t, "../macave/testdata", "export-de.csv", "export-en.csv", "export-fr.csv"),
 	}
 	for from, files := range sources {
 		src, _, err := codec.Resolve(files)

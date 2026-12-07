@@ -65,6 +65,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   assuming Ploc imports what it exports. The layout comes from another
   open-source importer's tests, taken from a real export; nothing has been
   tried against Ploc. Cave no longer claims Ploc's wines file.
+- Ma Cave à Vins: decant reads the app's CSV export, with its column names
+  in German, English or French: each line's bottles held and bottles drunk
+  (with no date), price, market value, size in litres, score out of 5,
+  alcohol, grapes and date added. Cellaring, food pairings and the photo
+  are kept and written back. It writes the same file with English column
+  names, assuming the app imports what it exports. The layout comes from
+  another open-source importer; nothing has been tried against the app.
 - Oeno by Vintec: decant reads its CSV export, the cabinets and then one
   row per bottle, in both the bare and the fully quoted forms Oeno wrote,
   with each bottle's cabinet, shelf, slot and layer, its purchase, and

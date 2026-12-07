@@ -312,3 +312,75 @@ func FloatString(f float64) string {
 	}
 	return strconv.FormatFloat(f, 'f', -1, 64)
 }
+
+// DayFirstDates returns a reader for a file's dates: "12/03/2024" (or with
+// - or .) is day first unless one of samples can only be month first; ISO
+// dates and Unix seconds are read too. ok is false for a date it can't
+// read; an empty one is nil and ok.
+func DayFirstDates(samples []string) func(string) (*cellar.Date, bool) {
+	dayFirst := true
+	for _, s := range samples {
+		a, b, _, ok := parts(s)
+		if !ok {
+			continue
+		}
+		if a > 12 && b <= 12 {
+			break
+		}
+		if b > 12 && a <= 12 {
+			dayFirst = false
+			break
+		}
+	}
+	return func(s string) (*cellar.Date, bool) {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return nil, true
+		}
+		if len(s) >= 9 && len(s) <= 11 && strings.Trim(s, "0123456789") == "" {
+			n, _ := strconv.ParseInt(s, 10, 64)
+			t := time.Unix(n, 0).UTC()
+			return &cellar.Date{Year: t.Year(), Month: t.Month(), Day: t.Day()}, true
+		}
+		if d, err := cellar.ParseDate(s); err == nil {
+			return &d, true
+		}
+		a, b, y, ok := parts(s)
+		if !ok {
+			return nil, false
+		}
+		day, month := a, b
+		if a <= 12 && (b > 12 || !dayFirst) {
+			day, month = b, a
+		}
+		d := cellar.Date{Year: y, Month: time.Month(month), Day: day}
+		if month < 1 || month > 12 || day < 1 || day > 31 || y < 1900 || y > 2200 {
+			return nil, false
+		}
+		return &d, true
+	}
+}
+
+// parts splits "12/03/2024" (or with - or .) into its numbers; a two-digit
+// year is in 1970 to 2069.
+func parts(s string) (a, b, year int, ok bool) {
+	f := strings.FieldsFunc(strings.TrimSpace(s), func(r rune) bool { return r == '/' || r == '-' || r == '.' })
+	if len(f) != 3 || len(f[0]) > 2 || len(f[1]) > 2 {
+		return 0, 0, 0, false
+	}
+	var err1, err2, err3 error
+	a, err1 = strconv.Atoi(f[0])
+	b, err2 = strconv.Atoi(f[1])
+	year, err3 = strconv.Atoi(f[2])
+	if err1 != nil || err2 != nil || err3 != nil {
+		return 0, 0, 0, false
+	}
+	if len(f[2]) == 2 {
+		if year < 70 {
+			year += 2000
+		} else {
+			year += 1900
+		}
+	}
+	return a, b, year, true
+}
