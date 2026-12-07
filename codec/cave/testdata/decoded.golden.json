@@ -1,0 +1,407 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Domaine Exemple"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Specimen"
+    },
+    {
+      "id": "p0003",
+      "name": "Cave Demo"
+    },
+    {
+      "id": "p0004",
+      "name": "Domaine Fictif"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Les Vieilles Vignes",
+      "vintage": 2019,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Burgundy",
+        "subregion": "Côte de Nuits",
+        "appellation": "Gevrey-Chambertin",
+        "classification": "Premier Cru"
+      },
+      "drinkWindow": {
+        "from": 2025,
+        "until": 2032
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0001",
+      "name": "Chablis",
+      "vintage": 2020,
+      "colour": "white",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Chardonnay"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Burgundy",
+        "appellation": "Chablis"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0002",
+      "name": "Brut",
+      "vintage": "NV",
+      "colour": "rose",
+      "style": "sparkling",
+      "origin": {
+        "country": "France",
+        "region": "Champagne",
+        "appellation": "Champagne"
+      }
+    },
+    {
+      "id": "w0004",
+      "producerId": "p0003",
+      "name": "Doux",
+      "vintage": "NV",
+      "colour": "white",
+      "style": "dessert",
+      "varietals": [
+        {
+          "grape": "Sémillon"
+        },
+        {
+          "grape": "Sauvignon Blanc"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "appellation": "Sauternes"
+      }
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0004",
+      "name": "Riesling",
+      "vintage": 2021,
+      "varietals": [
+        {
+          "grape": "Riesling"
+        }
+      ],
+      "origin": {
+        "country": "Germany",
+        "region": "Mosel"
+      },
+      "extras": {
+        "cave:Color": "Purple"
+      }
+    },
+    {
+      "id": "w0006",
+      "producerId": "p0004",
+      "name": "Spätlese",
+      "vintage": null,
+      "colour": "red",
+      "style": "still",
+      "origin": {
+        "country": "Germany",
+        "region": "Mosel"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Maison",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50"
+        },
+        "source": "Wine shop"
+      },
+      "extras": {
+        "cave:Tasting": "Lovely"
+      }
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Maison",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50"
+        },
+        "source": "Wine shop"
+      },
+      "extras": {
+        "cave:Tasting": "Lovely"
+      }
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Maison",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50"
+        },
+        "source": "Wine shop"
+      },
+      "extras": {
+        "cave:Tasting": "Lovely"
+      }
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Maison",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50"
+        },
+        "source": "Wine shop"
+      },
+      "extras": {
+        "cave:Tasting": "Lovely"
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Maison",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50"
+        },
+        "source": "Wine shop"
+      },
+      "extras": {
+        "cave:Tasting": "Lovely"
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Maison",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50"
+        },
+        "source": "Wine shop"
+      },
+      "extras": {
+        "cave:Tasting": "Lovely"
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack A"
+        ],
+        "grid": {
+          "row": 3,
+          "column": 4
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50"
+        }
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack A"
+        ],
+        "grid": {
+          "row": 3,
+          "column": 4
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50"
+        }
+      }
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0002",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack A"
+        ],
+        "grid": {
+          "row": 3,
+          "column": 4
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "12.50"
+        }
+      }
+    },
+    {
+      "id": "b0010",
+      "wineId": "w0003",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Rack B",
+          "0"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "38.00"
+        }
+      }
+    },
+    {
+      "id": "b0011",
+      "wineId": "w0003",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Rack B",
+          "0"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "38.00"
+        }
+      }
+    },
+    {
+      "id": "b0012",
+      "wineId": "w0004",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Floor"
+        ]
+      },
+      "purchase": {
+        "price": {
+          "amount": "1250.50"
+        }
+      }
+    },
+    {
+      "id": "b0013",
+      "wineId": "w0005",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack C",
+          "Top"
+        ],
+        "grid": {
+          "column": 5
+        }
+      }
+    },
+    {
+      "id": "b0014",
+      "wineId": "w0006",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack C",
+          "41"
+        ]
+      }
+    },
+    {
+      "id": "b0015",
+      "wineId": "w0001",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0016",
+      "wineId": "w0001",
+      "sizeMl": 750
+    }
+  ]
+}

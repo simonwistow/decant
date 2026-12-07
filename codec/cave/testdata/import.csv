@@ -1,0 +1,8 @@
+Producer;Cuvée;Vintage;Color;SubRegion;Appellation;Country;Region;Designation;Grapes;Quantity;volume_ml;purchase_price;purchase_place;drink_from;drink_until;Home;Casier;Shelf;Position;Tasting
+Domaine Exemple;Les Vieilles Vignes;2019;Red;Côte de Nuits;Gevrey-Chambertin;France;Burgundy;Premier Cru;Pinot Noir;6;750;48.50;Wine shop;2025;2032;Maison;Rack A;2;;Lovely
+Domaine Exemple;;2020;Blanc;;Chablis;France;Burgundy;;Chardonnay;3;75cl;12,50;;;;;Rack A;Row 3;S4;
+Maison Specimen;Brut;NV;Rosé Effervescent;;Champagne;France;Champagne;;;2;1.5;€38;;;;;Rack B;0;;
+Cave Demo;Doux;1001;White - Sweet;;Sauternes;France;Bordeaux;;Sémillon, Sauvignon Blanc;1;375;1.250,50;;;;;Floor;;;
+Domaine Fictif;Riesling;2021;Purple;;;Germany;Mosel;;Riesling;;;;;2030;2025;;Rack C;Top;#5;
+;Nobody;2018;Red;;;;;;;1;;;;;;;;;;
+Domaine Fictif;Spätlese;20x1;Rot;;;Germany;Mosel;;;two;Jumbo;;;;;;Rack C;41;99;

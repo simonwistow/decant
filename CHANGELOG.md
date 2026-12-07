@@ -44,6 +44,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   cap to 32 MiB and says when a workbook is too large: a 30,000-row
   workbook fits, and no workbook built to expand has grown the heap past
   about 60 MiB in tests.
+- Cave: decant reads and writes the CSV that Cave (iPhone and iPad)
+  imports, following its import guide: any of its column names and
+  aliases, its sizes, prices and colour words, and places as cellar, rack,
+  row and slot. It writes the bottles still in the cellar, at most 1,000
+  bottles to a line and 5,000 lines to a file. Cave's own export should
+  read too if it uses the same columns, but its columns aren't published,
+  and a drunk bottle in one would read as still in the cellar.
 - Sommo: decant reads and writes Sommo's cellar inventory template (rack,
   position, wine, producer, vintage, quantity, drinking window, cost,
   note), for the bottles still in the cellar, adding plainly named columns

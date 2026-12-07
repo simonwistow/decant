@@ -5,6 +5,7 @@
 package all
 
 import (
+	_ "github.com/simonwistow/decant/codec/cave"          // Cave's CSV import (and exports that share its columns)
 	_ "github.com/simonwistow/decant/codec/cellartracker" // CellarTracker exports and bulk import
 	_ "github.com/simonwistow/decant/codec/invintory"     // InVintory exports and spreadsheet import
 	_ "github.com/simonwistow/decant/codec/native"        // decant's lossless JSON and CSV

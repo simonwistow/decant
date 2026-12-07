@@ -1,0 +1,4 @@
+not exported: colours of sparkling, sweet and fortified wines (Cave keeps the style) (1 affected)
+not exported: orange wines, other styles and unknown colours (Cave reads them as red) (1 affected)
+not exported: bottles of unknown vintage (Cave skips lines without one) (1 affected)
+not exported: subregions (Cave has one of appellation and subregion) (1 affected)

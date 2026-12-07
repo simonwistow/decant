@@ -1,0 +1,8 @@
+Producer,Cuvee,Vintage,Colour,Country,Region,Appellation,Classification,Varietal,Quantity,Size,Price,Store,BeginConsume,EndConsume,Cellar,Rack,Row,Slot
+Domaine Exemple,Les Vieilles Vignes,2019,Red,France,Burgundy,Gevrey-Chambertin,Premier Cru,Pinot Noir,6,750,48.50,Wine shop,2025,2032,Maison,Rack A,2,
+Domaine Exemple,,2020,White,France,Burgundy,Chablis,,Chardonnay,3,750,12.50,,,,,Rack A,3,4
+Maison Specimen,Brut,NV,Rose Sparkling,France,Champagne,Champagne,,,2,1500,38.00,,,,,Rack B,0,
+Cave Demo,Doux,NV,White Sweet,France,Bordeaux,Sauternes,,"Sémillon, Sauvignon Blanc",1,375,1250.50,,,,,Floor,,
+Domaine Fictif,Riesling,2021,,Germany,Mosel,,,Riesling,1,750,,,,,,Rack C,Top,5
+Domaine Fictif,Spätlese,,Red,Germany,Mosel,,,,1,750,,,,,,Rack C,41,
+Domaine Exemple,Les Vieilles Vignes,2019,Red,France,Burgundy,Gevrey-Chambertin,Premier Cru,Pinot Noir,2,750,,,2025,2032,,,,

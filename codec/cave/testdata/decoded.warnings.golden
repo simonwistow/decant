@@ -1,0 +1,8 @@
+import.csv:6: drink_from: drinking window 2030-2025 runs backwards; ignored
+import.csv:6: Color: unrecognised colour "Purple" kept as an extra
+import.csv:7: Producer: row with no producer skipped
+import.csv:8: Vintage: decant: invalid vintage "20x1"; treated as unknown
+import.csv:8: volume_ml: unrecognised size "Jumbo"; using 750ml
+import.csv:8: Shelf: row "41" is past 40; kept in the location
+import.csv:8: Position: unrecognised slot "99" ignored
+import.csv:8: Quantity: invalid quantity "two"; using 1
