@@ -292,9 +292,10 @@ func (r *run) sitemap() error {
 		return err
 	}
 	// The home page, six moves between CellarTracker, InVintory and
-	// VinoCell, and three into Oeni.
-	if n := strings.Count(res.body, "<loc>"+site.SiteURL+"/"); n != 10 {
-		return fmt.Errorf("lists %d canonical pages, want 10", n)
+	// VinoCell, eighteen to and from Cellarion, Ploc and Ma Cave à Vins,
+	// and three into Oeni.
+	if n := strings.Count(res.body, "<loc>"+site.SiteURL+"/"); n != 28 {
+		return fmt.Errorf("lists %d canonical pages, want 28", n)
 	}
 	return nil
 }

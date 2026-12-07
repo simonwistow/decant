@@ -38,24 +38,27 @@ func richCellar(t *testing.T) *cellar.Cellar {
 	day := cellar.NewDate(2024, 3, 1)
 	w, err := c.AddWine(cellar.Wine{
 		ProducerID: p.ID, Name: "Invented red", Vintage: 2018, Colour: cellar.ColourRed,
-		Origin:      cellar.Origin{Country: "France", Region: "Bordeaux"},
+		Origin: cellar.Origin{Country: "France", Region: "Bordeaux", Subregion: "Invented subregion",
+			Appellation: "Invented appellation", Vineyard: "Invented vineyard"},
+		ABV:         13.5,
 		DrinkWindow: &cellar.YearRange{From: 2024, Until: 2030},
 		PeakWindow:  &cellar.YearRange{From: 2026, Until: 2028},
 		MarketValue: &price,
-		Ratings:     []cellar.Rating{{Source: "WA", Score: 93}, {Source: "JR", Score: 17, Max: 20}},
+		Ratings:     []cellar.Rating{{Source: "WA", Score: 93}, {Source: "JR", Score: 17, Max: 20}, {Source: "me", Score: 17, Max: 20}},
 		Notes:       "A note about the wine",
 		Varietals:   []cellar.Varietal{{Grape: "Merlot"}},
 	})
 	must(err)
 	// A non-vintage orange sparkling wine in a 70cl bottle.
 	nv, err := c.AddWine(cellar.Wine{ProducerID: p.ID, Name: "Invented fizz", Vintage: cellar.NonVintage,
-		Colour: cellar.ColourOrange, Style: cellar.StyleSparkling, Origin: cellar.Origin{Country: "France"}})
+		Colour: cellar.ColourOrange, Style: cellar.StyleSparkling, Origin: cellar.Origin{Country: "France"},
+		Ratings: []cellar.Rating{{Source: "me", Score: 4, Max: 5}}})
 	must(err)
 	_, err = c.AddBottle(cellar.Bottle{WineID: nv.ID, SizeML: 700})
 	must(err)
 	_, err = c.AddBottle(cellar.Bottle{
 		WineID: w.ID, SizeML: 750,
-		Location: cellar.Location{Path: []string{"Invented store", "Invented shelf"}},
+		Location: cellar.Location{Path: []string{"Invented store", "Invented shelf"}, Grid: &cellar.Grid{Row: 1, Column: 2, Depth: 2}},
 		Purchase: &cellar.Purchase{Date: &day, DeliveryDate: &day, Price: &price, Source: "A shop",
 			Address: "1 High Street", OrderNumber: "123", Note: "Case of six"},
 		Tastings: []cellar.Tasting{
@@ -67,7 +70,15 @@ func richCellar(t *testing.T) *cellar.Cellar {
 	})
 	must(err)
 	_, err = c.AddBottle(cellar.Bottle{WineID: w.ID, SizeML: 750,
-		Removal: &cellar.Removal{Reason: cellar.RemovalGifted, Note: "To a friend"}})
+		Removal:  &cellar.Removal{Reason: cellar.RemovalGifted, Note: "To a friend", Recipient: "A friend"},
+		Tastings: []cellar.Tasting{{Note: "Shared", Rating: &cellar.Rating{Source: "me", Score: 4, Max: 5}}}})
+	must(err)
+	// A rack position with no rack named, and a price in another currency
+	// than the wine's market value.
+	pounds, err := cellar.ParseMoney("15.00", "GBP")
+	must(err)
+	_, err = c.AddBottle(cellar.Bottle{WineID: w.ID, SizeML: 750, Location: cellar.Location{Grid: &cellar.Grid{Row: 2, Column: 1}},
+		Purchase: &cellar.Purchase{Price: &pounds}})
 	must(err)
 	// No producer and no vintage; and a wine with no bottles.
 	orphan, err := c.AddWine(cellar.Wine{Name: "Mystery"})
@@ -281,12 +292,17 @@ func TestMetadataLengths(t *testing.T) {
 
 func TestPairPages(t *testing.T) {
 	ps := pairs()
-	if len(ps) != 9 {
-		t.Fatalf("%d pairs, want 9 (three apps, each way, and each into Oeni)", len(ps))
+	// Three main apps each way (6), each to and from Cellarion, Ploc and
+	// Ma Cave à Vins (18), and each into Oeni (3).
+	if len(ps) != 27 {
+		t.Fatalf("%d pairs, want 27", len(ps))
 	}
 	for _, p := range ps {
 		if p.From.ImportOnly {
 			t.Errorf("%s: a page for moving out of an app with no export", p.Path())
+		}
+		if !p.From.Main && !p.To.Main {
+			t.Errorf("%s: a page with no main app", p.Path())
 		}
 	}
 	for _, theme := range Themes() {

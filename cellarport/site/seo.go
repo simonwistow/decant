@@ -81,11 +81,36 @@ type drop struct {
 	Text string
 }
 
-// appNames is "CellarTracker, InVintory and VinoCell": the apps cellarport
-// moves cellars between, which have exports. importOnlyNames is the
-// apps it converts into only, such as "Oeni"; allAppNames is both, as
-// "CellarTracker, InVintory, VinoCell or Oeni" with "or".
+// appNames is "CellarTracker, InVintory, VinoCell, …": the apps cellarport
+// moves cellars between, which have exports. mainNames is the main ones,
+// "CellarTracker, InVintory and VinoCell". importOnlyNames is the apps it
+// converts into only, such as "Oeni"; allAppNames is both, as
+// "CellarTracker, …, Ma Cave à Vins or Oeni" with "or".
 func appNames() string { return joinAnd(apps(false)) }
+
+func mainNames() string { return joinAnd(mainApps()) }
+
+func mainApps() []string {
+	var names []string
+	for _, f := range formats {
+		if f.Main {
+			names = append(names, f.Label)
+		}
+	}
+	return names
+}
+
+// assumedNames is the apps whose import is assumed to take their export's
+// files, as "Ploc and Ma Cave à Vins".
+func assumedNames() string {
+	var names []string
+	for _, f := range formats {
+		if f.Assumed {
+			names = append(names, f.Label)
+		}
+	}
+	return joinAnd(names)
+}
 
 func importOnlyNames() string { return joinAnd(apps(true)) }
 
@@ -130,13 +155,13 @@ type pair struct {
 	From, To format
 }
 
-// pairs lists every move between two different apps, but none out of an
-// app with no export.
+// pairs lists every move between two different apps with a main app at
+// one end or both, but none out of an app with no export.
 func pairs() []pair {
 	var out []pair
 	for _, from := range formats {
 		for _, to := range formats {
-			if from.App && !from.ImportOnly && to.App && from.Codec != to.Codec {
+			if from.App && !from.ImportOnly && to.App && from.Codec != to.Codec && (from.Main || to.Main) {
 				out = append(out, pair{From: from, To: to})
 			}
 		}
@@ -220,7 +245,9 @@ func homeFAQ() []qa {
 		{"How do I move my wine cellar to a different app?",
 			"Export your collection from the app you use now, upload every file it gives you, and choose the app you're moving to. cellarport writes a file in that app's import format and tells you how to import it."},
 		{"Which apps does cellarport work with?",
-			appNames() + ", in any direction, and into " + importOnlyNames() + ", which has no export of its own. It also reads and writes decant's own JSON and CSV files, which hold everything as a backup."},
+			appNames() + ", in any direction, and into " + importOnlyNames() + ", which has no export of its own. " +
+				assumedNames() + " don't document an import, so cellarport writes the files their own exports write; nobody has tried importing them yet. " +
+				"It also reads and writes decant's own JSON and CSV files, which hold everything as a backup."},
 		{"Will I lose anything when I switch apps?",
 			"Each app keeps different details, so some may not fit. InVintory's import has no place for tasting notes or ratings, VinoCell's has none for bottle locations, Oeni's has none for grapes or drinking windows, and CellarTracker keeps only the latest tasting note on each bottle. After converting, cellarport lists what didn't fit and how many bottles or wines it affects."},
 		{"Do bottles I've drunk come across?",
@@ -236,8 +263,8 @@ func homeFAQ() []qa {
 func homePage() page {
 	return page{
 		Path:        "/",
-		Title:       appNames() + " converter · " + siteName,
-		Description: "Free, open-source converter for wine cellar exports: " + allAppNames("and") + ". Nothing you upload is kept.",
+		Title:       mainNames() + " converter · " + siteName,
+		Description: "Free, open-source converter for wine cellar exports: " + strings.Join(mainApps(), ", ") + " and more. Nothing you upload is kept.",
 		Schema:      homeSchema(),
 	}
 }

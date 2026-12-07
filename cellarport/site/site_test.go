@@ -136,6 +136,53 @@ func TestConvertToOeni(t *testing.T) {
 	}
 }
 
+// Cellarion, Ploc and Ma Cave à Vins convert both ways: their exports are
+// recognised and read, and each download is their own format again,
+// holding every bottle. Ploc's three files come with a zip of them all.
+func TestConvertNewerApps(t *testing.T) {
+	sources := map[string][]string{
+		"cellarion": {fixtures + "/cellarion/testdata/export.json"},
+		"ploc":      {fixtures + "/ploc/testdata/Vins.csv", fixtures + "/ploc/testdata/Caves.csv", fixtures + "/ploc/testdata/Achats-Consos.csv"},
+		"macave":    {fixtures + "/macave/testdata/export-de.csv", fixtures + "/macave/testdata/export-en.csv"},
+	}
+	for name, files := range sources {
+		label := label(name)
+		w := serve(upload(t, map[string]string{"to": "cellartracker"}, files...))
+		if body := w.Body.String(); w.Code != 200 || !strings.Contains(body, html.EscapeString(label)) || !strings.Contains(body, "Ready for CellarTracker") {
+			t.Errorf("from %s: %d\n%.300s", name, w.Code, body)
+		}
+
+		w = serve(upload(t, map[string]string{"to": name}, invintory...))
+		body := w.Body.String()
+		if w.Code != 200 || !strings.Contains(body, "Ready for "+html.EscapeString(label)) {
+			t.Fatalf("to %s: %d\n%.300s", name, w.Code, body)
+		}
+		var out []codec.File
+		for _, m := range dataURL.FindAllStringSubmatch(body, -1) {
+			data, err := base64.StdEncoding.DecodeString(html.UnescapeString(m[2]))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.HasSuffix(m[3], ".zip") {
+				continue
+			}
+			out = append(out, codec.File{Name: m[3], Data: data})
+		}
+		c, _ := codec.Lookup(name)
+		if m := c.Detect(out); len(m) != len(out) || len(out) == 0 {
+			t.Errorf("to %s: downloads %d, recognised %d", name, len(out), len(m))
+			continue
+		}
+		back, _, err := c.Decode(out)
+		if err != nil || len(back.Bottles()) != 7 {
+			t.Errorf("to %s: download decodes to %v bottles, err %v", name, back, err)
+		}
+		if name == "ploc" && (len(out) != 3 || !strings.Contains(body, `download="Vins.zip"`)) {
+			t.Errorf("to ploc: %d files, zip offered %v", len(out), strings.Contains(body, ".zip"))
+		}
+	}
+}
+
 func TestConvertReportsLosses(t *testing.T) {
 	body := serve(upload(t, map[string]string{"to": "vinocell"}, invintory...)).Body.String()
 	if !strings.Contains(body, "What spilled") || !strings.Contains(body, "<dt>Bottle locations</dt><dd>7</dd>") {
@@ -281,7 +328,7 @@ func TestThemes(t *testing.T) {
 			if !strings.Contains(body, `For questions please contact <a href="mailto:support@cellarport.wine">support@cellarport.wine</a>`) {
 				t.Errorf("%s/%s: no contact link in the footer", theme, name)
 			}
-			if !strings.Contains(body, "not affiliated with CellarTracker, InVintory, VinoCell or Oeni.") {
+			if !strings.Contains(body, "not affiliated with CellarTracker, InVintory, VinoCell, Cellarion, Ploc, Ma Cave à Vins or Oeni.") {
 				t.Errorf("%s/%s: footer doesn't name every app", theme, name)
 			}
 		}

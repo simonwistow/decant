@@ -17,6 +17,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   export, so none out of it), its import steps and what its import can't
   hold. The download is an Excel workbook. Uploads may now be .xlsx files,
   which the page leaves for the server to recognise on convert.
+- cellarport converts to and from Cellarion, Ploc and Ma Cave à Vins:
+  they're in the list of apps, with their export and import steps and
+  what their imports can't hold. Each has pages for moving to and from
+  CellarTracker, InVintory and VinoCell; moves between two of the newer
+  apps work in the form but have no page of their own. Ploc's and Ma Cave
+  à Vins's imports aren't documented, and their steps say that cellarport
+  writes what their exports write, untried. A Ploc conversion gives three
+  files and a zip of them. The home page's title still names the three
+  main apps; its summary, questions and footer name the rest.
+
 - VaultSomm: decant reads VaultSomm's CSV export (`vaultsomm-cellar.csv`)
   and writes its CSV import template, one row per wine and size with a
   quantity, for the bottles still in the cellar (VaultSomm values what you
@@ -111,6 +121,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   that cache images by URL see each new one.
 
 ### Fixed
+
+- cellarport no longer says a JSON file (a decant backup, or now a
+  Cellarion export) doesn't look like an export it knows when the file is
+  chosen: the page can't recognise JSON from its first line, so it now
+  leaves it to the server, which reads it whole on convert.
 
 - `make -C cellarport smoke EXPECT=$(git rev-parse --short HEAD)` works
   past a tag again: a site serving `v0.1.0-1-g7b5d49b` (`git describe`)

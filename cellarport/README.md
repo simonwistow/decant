@@ -24,8 +24,9 @@ where it runs, and the page works the same without it:
 - **Detection on choosing files:** the page reads each file's first line
   and sends only those header lines to `/detect`. It then says which app
   made the files and steers the target away from that app. An Excel
-  workbook can't be recognised from its first bytes, so the page says
-  nothing about one, and the server reads it on convert.
+  workbook can't be recognised from its first bytes, nor a JSON file
+  (decant's or Cellarion's) from its first line, so the page says nothing
+  about those, and the server reads them on convert.
 - **Drag and drop:** files can be dropped anywhere on the page.
 - **Background upload with animation:** the form uploads in the
   background, and the theme animates with the real upload progress: Spill's
@@ -35,16 +36,20 @@ where it runs, and the page works the same without it:
 - **The last target app is remembered** in the browser, except on a pair's
   page, which chooses the target itself.
 
-When VinoCell splits a large cellar into several files, the result also
-offers a zip of them all, with or without JavaScript.
+When a conversion gives several files (Ploc's three, or VinoCell's split of
+a large cellar), the result also offers a zip of them all, with or without
+JavaScript.
 
 ## Pages for search engines and LLMs
 
 Besides the home page, each move between two apps has a page of its own,
-such as `/cellartracker-to-invintory`: six between CellarTracker, InVintory
-and VinoCell, and three into Oeni, which has no export to move out of. It
-has the form with the
-target chosen, the steps from exporting to importing, what the target app
+such as `/cellartracker-to-invintory`, as long as CellarTracker, InVintory
+or VinoCell (the main apps) is at one end: six between those three,
+eighteen to and from Cellarion, Ploc and Ma Cave à Vins, and three into
+Oeni, which has no export to move out of. Moves between two of the other
+apps work in the form but have no page. Ploc's and Ma Cave à Vins's imports
+aren't documented, so their steps say the files are assumed to import and
+untried. Each page has the form with the target chosen, the steps from exporting to importing, what the target app
 can't hold, and questions and answers.
 
 Everything search engines, answer engines and LLMs read is in one place,

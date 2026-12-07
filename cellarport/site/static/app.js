@@ -3,7 +3,7 @@
 //
 //  - when files are chosen, their first lines (only) go to /detect, and the
 //    page says which app made them and steers the target choice (not for
-//    .xlsx workbooks, which only the convert step can read);
+//    .xlsx workbooks or JSON, which only the convert step can read);
 //  - files can be dropped anywhere on the page;
 //  - the form uploads in the background, and the theme animates with the
 //    real upload progress (Spill's pool rises; Rack's bottles leave);
@@ -42,6 +42,14 @@
     return bytes.subarray(0, end);
   }
 
+  // Whether a file's first bytes start JSON: "{" or "[" after any BOM and
+  // white space.
+  function isJSON(bytes) {
+    let i = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+    while (i < bytes.length && (bytes[i] === 0x20 || bytes[i] === 0x09 || bytes[i] === 0x0d || bytes[i] === 0x0a)) i++;
+    return bytes[i] === 0x7b || bytes[i] === 0x5b;
+  }
+
   function base64(bytes) {
     let s = "";
     for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -78,8 +86,9 @@
     try {
       const heads = await Promise.all(files.map(firstLine));
       // A workbook (.xlsx, a zip: "PK") can't be recognised from its first
-      // bytes; the server reads it whole on convert.
-      if (heads.some((h) => h[0] === 0x50 && h[1] === 0x4b)) { out.hidden = true; steer(form, ""); return; }
+      // bytes, nor JSON (decant's, Cellarion's) from its first line; the
+      // server reads them whole on convert.
+      if (heads.some((h) => (h[0] === 0x50 && h[1] === 0x4b) || isJSON(h))) { out.hidden = true; steer(form, ""); return; }
       const body = { files: files.map((f, i) => ({ name: f.name, head: base64(heads[i]) })) };
       const r = await fetch("/detect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       res = await r.json();

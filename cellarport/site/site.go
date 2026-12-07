@@ -77,7 +77,8 @@ const DefaultTheme = "spill"
 // metadata and the sections whose words come from seo.go.
 var themes = func() map[string]*template.Template {
 	funcs := template.FuncMap{"label": label, "rack": rackSlots,
-		"apps": func() string { return allAppNames("or") }, "support": func() string { return SupportEmail }}
+		"apps":    func() string { return allAppNames("or") },
+		"sources": func() string { return joinWith(apps(false), "or") }, "support": func() string { return SupportEmail }}
 	out := map[string]*template.Template{}
 	for _, name := range []string{"spill", "rack"} {
 		out[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(templateFS, "templates/shared/*.html", "templates/"+name+"/*.html"))
@@ -118,17 +119,23 @@ type format struct {
 	Codec string
 	Label string
 	App   bool // a cellar app, as opposed to decant's own formats
+	// Main marks the most used apps: the home page's title names them,
+	// and every page for a move between two apps has one at one end.
+	Main bool
 	// ImportOnly marks an app with no export: cellarport converts into it
 	// but offers no pages for moving out of it.
 	ImportOnly bool
-	Export     string   // how to export from the app
-	Steps      []string // how to import a converted file into the app
-	Drops      []drop   // what the app's import has no place for (seo.go)
-	Default    bool
+	// Assumed marks an app whose import isn't documented: cellarport
+	// writes what its export writes, and its steps say so.
+	Assumed bool
+	Export  string   // how to export from the app
+	Steps   []string // how to import a converted file into the app
+	Drops   []drop   // what the app's import has no place for (seo.go)
+	Default bool
 }
 
 var formats = []format{
-	{Codec: "cellartracker", Label: "CellarTracker", App: true,
+	{Codec: "cellartracker", Label: "CellarTracker", App: true, Main: true,
 		Export: "On the desktop site, open a bottle-level view (or use WebQuery with Table=Bottles) and choose Export, CSV. A My Cellar list works too, without locations.",
 		Steps: []string{
 			"Email the file to CellarTracker support with your username and ask for a bulk import.",
@@ -146,7 +153,7 @@ var formats = []format{
 			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
 		},
 		Default: true},
-	{Codec: "invintory", Label: "InVintory", App: true,
+	{Codec: "invintory", Label: "InVintory", App: true, Main: true,
 		Export: "Collection, Download CSV, grouped by bottle. Do the same from Past bottles to include what you've drunk.",
 		Steps: []string{
 			"On app.invintory.com open Bottles, Import, Import spreadsheet.",
@@ -166,7 +173,7 @@ var formats = []format{
 			{"wines with no producer (InVintory requires one)", "Wines with no producer (InVintory requires one)"},
 			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
 		}},
-	{Codec: "vinocell", Label: "VinoCell", App: true,
+	{Codec: "vinocell", Label: "VinoCell", App: true, Main: true,
 		Export: "Use VinoCell's CSV export and upload all the files it produces: wines, bottles stored, bottles gone and ratings.",
 		Steps: []string{
 			"Open VinoCell and choose its CSV import.",
@@ -182,6 +189,73 @@ var formats = []format{
 			{"all but one tasting note per wine", "All but one tasting note per wine"},
 			{"wine ratings", "Critic and community ratings"},
 			{"price currencies (VinoCell assumes its own)", "Price currencies (VinoCell assumes its own)"},
+		}},
+	{Codec: "cellarion", Label: "Cellarion", App: true,
+		Export: "In Settings, choose Take your cellars with you and export all your cellars. Upload the data.json file; if you downloaded the zip, upload the data.json inside it.",
+		Steps: []string{
+			"In Cellarion, open the cellar the bottles go into, and choose ⋮, Import Bottles.",
+			"Upload the downloaded JSON file.",
+			"Check the list, then press Import at the bottom.",
+		},
+		Drops: []drop{
+			{"orange wines (Cellarion has no orange)", "Orange as a colour (Cellarion has no orange wine)"},
+			{"ratings other than your own out of 5, 20 or 100", "Critic ratings, and your ratings out of anything but 5, 20 or 100"},
+			{"tastings and reviews", "Tasting notes (the rating given when a bottle was drunk comes across)"},
+			{"wine notes", "Notes about a wine (bottle notes come across)"},
+			{"market values", "Market values"},
+			{"peak windows", "Peak drinking windows (the drinking window itself comes across)"},
+			{"alcohol levels", "Alcohol levels"},
+			{"subregions (Cellarion has one of appellation and subregion)", "Subregions, when there's an appellation too"},
+			{"vineyards, designations and classifications", "Vineyards, designations and classifications"},
+			{"purchase addresses, order numbers, notes and delivery dates", "Purchase addresses, order numbers, notes and delivery dates"},
+			{"rack depths", "How deep in a rack a bottle sits"},
+			{"rack positions without a rack", "Rack positions with no rack named"},
+			{"recipients and sale prices", "Who a bottle went to, and what it sold for"},
+			{"tags", "Bottle tags"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
+		}},
+	{Codec: "ploc", Label: "Ploc", App: true, Assumed: true,
+		Export: "Use Ploc's export and upload every file it gives you together: the wines file, the cellars file and the purchases and consumptions file.",
+		Steps: []string{
+			"Ploc's import isn't documented, so cellarport writes the same three files Ploc's own export does and assumes Ploc imports them. Nobody has tried it yet.",
+			"Import the three files with Ploc's import, if your version has one.",
+		},
+		Drops: []drop{
+			{"colours and styles Ploc doesn't have", "Colours and styles Ploc doesn't have, such as orange wine"},
+			{"bottle sizes Ploc may not name", "Bottle sizes Ploc may not name, such as 70cl"},
+			{"ratings other than your own", "Critic and community ratings"},
+			{"ratings on another scale (rescaled to 100)", "Your ratings on different scales (all are rescaled to 100)"},
+			{"ratings of single bottles", "Your ratings of single bottles (their tasting notes come across)"},
+			{"tastings of bottles still held", "Tasting notes on bottles still in the cellar"},
+			{"peak windows", "Peak drinking windows (the drinking window itself comes across)"},
+			{"the currency of market values", "The currency of market values"},
+			{"subregions (Ploc has one of appellation and subregion)", "Subregions, when there's an appellation too"},
+			{"vineyards", "Vineyards"},
+			{"purchase addresses, order numbers, notes and delivery dates", "Purchase addresses, order numbers, notes and delivery dates"},
+			{"removals other than drinking and selling (recorded as drunk)", "Bottles given away or lost (Ploc records them as drunk)"},
+			{"recipients", "Who a bottle went to"},
+			{"locations without a row and column", "Locations without a row and column"},
+			{"rack depths", "How deep in a rack a bottle sits"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
+		}},
+	{Codec: "macave", Label: "Ma Cave à Vins", App: true, Assumed: true,
+		Export: "Use the app's CSV export (the app is also called My wines cellar) and upload the file as it is. German, English and French column names are read.",
+		Steps: []string{
+			"Ma Cave à Vins's import isn't documented, so cellarport writes a file like the app's own export, with English column names, and assumes the app imports it. Nobody has tried it yet.",
+			"Import the file with the app's import, if your version has one.",
+		},
+		Drops: []drop{
+			{"orange wines, sake and other styles the app's categories don't name", "Orange wine, sake and other styles the app's categories don't name"},
+			{"ratings other than one of your own", "Critic ratings, and all but one of your own ratings of a wine"},
+			{"tastings and bottle notes", "Tasting notes and notes on single bottles"},
+			{"drinking windows", "Drinking windows"},
+			{"vineyards, designations and classifications", "Vineyards, designations and classifications"},
+			{"rack positions (the app's location is one text)", "Rack positions (the app's location is one piece of text)"},
+			{"purchase dates, shops and other purchase details", "Purchase dates, shops and other purchase details (the price comes across)"},
+			{"market values in a currency other than the price's", "Market values in a currency other than the price's"},
+			{"how and when bottles left (the app counts them as consumed)", "When, why and to whom bottles left (the app counts them as consumed)"},
+			{"tags", "Bottle tags"},
+			{"wines with no bottles", "Wines with no bottles, such as a wish list"},
 		}},
 	{Codec: "oeni", Label: "Oeni", App: true, ImportOnly: true,
 		Export: "Oeni has no export of its own, so cellarport converts into Oeni but not out of it.",
