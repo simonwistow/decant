@@ -51,6 +51,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   bottles to a line and 5,000 lines to a file. Cave's own export should
   read too if it uses the same columns, but its columns aren't published,
   and a drunk bottle in one would read as still in the cellar.
+- Cellarion: decant reads Cellarion's export (`data.json`, the file inside
+  its zip) and the JSON and CSV it imports, and writes a JSON list of
+  bottles for its bottle import, with grapes, drinking windows, ratings,
+  rack positions and bottles that have left the cellar. Fields decant has
+  no place for, such as photos and opened bottles, are kept and written
+  back. The formats come from Cellarion's source; nothing has been tried
+  against Cellarion itself.
 - Oeno by Vintec: decant reads its CSV export, the cabinets and then one
   row per bottle, in both the bare and the fully quoted forms Oeno wrote,
   with each bottle's cabinet, shelf, slot and layer, its purchase, and

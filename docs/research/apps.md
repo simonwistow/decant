@@ -70,6 +70,7 @@ are in git-ignored `data/`.
 | Vinotag | Alive; tiny | None | Excel | 4 |
 | Ma Cave à Vins, Ploc | EU niche | — | Documented by an AGPL importer | 4 |
 | Oeno (Vintec) | Free; Vivino label scanning; Cellarion says it has shut down | None found | Two-section CSV (cabinets, then bottles), read by Cellarion | 3 (import only; done from Cellarion's facts) |
+| Cellarion | Open source (AGPL), self-hostable, active | JSON (its export, or an array of bottles) and CSV with the same camelCase fields | data.json, alone or zipped with photos | 2 (done) |
 | Vinify | Restaurant and shop software, NO | AI reads any sheet, PDF or photo, CellarTracker exports included | Wine list as Excel; accountant XLSX | skip |
 | Vintr | iPhone; FR | None found | None found | skip |
 | CellarAged | Launched 2026-03, web | CellarTracker exports | ? | — |
@@ -458,6 +459,38 @@ Facts from olibar.github.io/cave/ (home, support, import.html; read
   and given-away bottles, so it marks them somehow.
 - Example file saved as `data/cave/cave-example.csv` (fictional wines, 46
   bottles). decant reads and writes it; never imported into Cave itself.
+
+## Cellarion
+
+github.com/jagduvi1/Cellarion (AGPL-3.0; facts only, no code). Formats from
+backend/src/services/cellarExport.js, frontend/src/utils/importMappers.js,
+importFields.js, config/bottleSizes.js and the Bottle and WineDefinition
+models, read 2026-12-07.
+
+- Export ("Export cellar data"): `data.json`, alone or in a zip with the
+  user's photos and a README. `{"schema": "cellarion-export@1", "cellars":
+  [{"cellarName", "description", "racks": [{name, type, rows, cols, …}],
+  "layout", "bottles": [...]}]}`, one item per bottle, capped at 50,000.
+- A bottle item: wineName, producer, vintage (year or "NV"), country,
+  region, appellation, type (red, white, rosé, sparkling, dessert,
+  fortified), colour (red, white, rosé; only for the last three types),
+  category ("other" for a drink that isn't wine), grapes (names),
+  bottleSize ("750ml"; canonical sizes 187 to 6000 ml), dateAdded, price and
+  currency, purchaseDate, purchaseLocation, purchaseUrl, barcode, location
+  (free text), notes, drinkFrom, drinkTo, occasion, reservedFor, rating and
+  ratingScale ("5", "20", "100"), rackName and rackPosition (an internal
+  slot) with rackRow/rackCol for grid racks, openedAt with pours, onOrder,
+  and for a bottle that has left: addToHistory, consumedReason (drank,
+  gifted, sold, other), consumedAt, consumedNote, consumedRating. Also
+  images (paths in the zip), reviews (rating, scale, tasting, createdAt)
+  and a sommelier's maturity window (early/peak/late from and until).
+- Import: a JSON array of such items, `{bottles: [...]}`, or the export
+  object (which "Import a cellar" restores, replacing a cellar of the same
+  name); or CSV whose header has wineName, producer and vintage (case
+  sensitive), with an optional quantity, and row and col for placement.
+  Prices may use a decimal comma.
+- decant reads data.json and the CSV, and writes a JSON array for the bottle
+  import. Never tried against a Cellarion instance.
 
 ## Oeno by Vintec (import source only)
 

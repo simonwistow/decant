@@ -1,0 +1,4 @@
+export.json: wineName: bottle with no wine name or producer skipped
+export.json: vintage: decant: invalid vintage "19x8"; treated as unknown
+export.json: type: unrecognised type "purple" kept as an extra
+export.json: bottleSize: unrecognised size "huge"; using 750ml

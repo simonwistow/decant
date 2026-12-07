@@ -297,20 +297,7 @@ func size(s string, warn func(field, format string, args ...any)) int {
 // price reads an amount per bottle. Cave ignores currency signs and reads
 // a comma followed by one or two digits as a decimal comma ("12,50").
 func price(s string, warn func(field, format string, args ...any)) *cellar.Money {
-	clean := strings.Map(func(r rune) rune {
-		if (r >= '0' && r <= '9') || r == '.' || r == ',' || r == '-' {
-			return r
-		}
-		return -1
-	}, s)
-	if i := strings.LastIndexByte(clean, ','); i >= 0 && !strings.Contains(clean, ".") {
-		if d := len(clean) - i - 1; d == 1 || d == 2 {
-			clean = clean[:i] + "." + clean[i+1:]
-		}
-	} else if i >= 0 && i > strings.LastIndexByte(clean, '.') {
-		// "1.250,50": dots group thousands, the comma is the decimal point.
-		clean = strings.ReplaceAll(clean[:i], ".", "") + "." + clean[i+1:]
-	}
+	clean := vocab.LocaleAmount(s)
 	if s != "" && clean == "" {
 		warn("price", "unrecognised price %q ignored", s)
 		return nil

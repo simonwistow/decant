@@ -195,6 +195,30 @@ func Money(amount, currency string, warn func(format string, args ...any)) *cell
 	return &m
 }
 
+// LocaleAmount rewrites an amount for [cellar.ParseMoney]: it drops
+// currency signs and words, and reads a comma as the decimal point when one
+// or two digits follow it ("12,50") or when dots group the thousands
+// ("1.250,50"). "1,250" stays a thousand and more.
+func LocaleAmount(s string) string {
+	clean := strings.Map(func(r rune) rune {
+		if (r >= '0' && r <= '9') || r == '.' || r == ',' || r == '-' {
+			return r
+		}
+		return -1
+	}, s)
+	i := strings.LastIndexByte(clean, ',')
+	switch {
+	case i < 0:
+	case !strings.Contains(clean, "."):
+		if d := len(clean) - i - 1; d == 1 || d == 2 {
+			clean = clean[:i] + "." + clean[i+1:]
+		}
+	case i > strings.LastIndexByte(clean, '.'):
+		clean = strings.ReplaceAll(clean[:i], ".", "") + "." + clean[i+1:]
+	}
+	return clean
+}
+
 // Varietals splits a comma-separated grape list.
 func Varietals(s string) []cellar.Varietal {
 	var out []cellar.Varietal

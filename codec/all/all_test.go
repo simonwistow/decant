@@ -35,6 +35,10 @@ var fixtures = map[string][2]string{
 	"../sommo/testdata/inventory.csv":                {"sommo", "inventory"},
 	"../oeno/testdata/bare.csv":                      {"oeno", "export"},
 	"../oeno/testdata/quoted.csv":                    {"oeno", "export"},
+	"../cellarion/testdata/export.json":              {"cellarion", "export"},
+	"../cellarion/testdata/array.json":               {"cellarion", "export"},
+	"../cellarion/testdata/bottles.csv":              {"cellarion", "csv"},
+	"../cellarion/testdata/encoded.golden.json":      {"cellarion", "export"},
 	"../cave/testdata/import.csv":                    {"cave", "import"},
 	"../cave/testdata/wine.csv":                      {"cave", "import"},
 	"../cave/testdata/encoded.golden.csv":            {"cave", "import"},
@@ -122,6 +126,7 @@ func TestConvertBetweenApps(t *testing.T) {
 		"vinocell":      codectest.Files(t, "../vinocell/testdata", "export-wines.csv", "export-bottles-stored.csv", "export-bottles-gone.csv", "export-ratings.csv"),
 		"vivino":        codectest.Files(t, "../vivino/testdata", "full_wine_list.csv", "cellar.csv", "Vivino cellar export.csv", "user_prices.csv"),
 		"oeno":          codectest.Files(t, "../oeno/testdata", "bare.csv", "quoted.csv"),
+		"cellarion":     codectest.Files(t, "../cellarion/testdata", "export.json", "bottles.csv", "array.json"),
 	}
 	for from, files := range sources {
 		src, _, err := codec.Resolve(files)

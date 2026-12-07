@@ -1,0 +1,212 @@
+[
+  {
+    "wineName": "Clos Exemple",
+    "producer": "Domaine Exemple",
+    "vintage": "2018",
+    "country": "France",
+    "region": "Burgundy",
+    "appellation": "Gevrey-Chambertin",
+    "type": "red",
+    "category": "wine",
+    "grapes": [
+      "Pinot Noir"
+    ],
+    "bottleSize": "750ml",
+    "dateAdded": "2025-01-05",
+    "price": 48.50,
+    "currency": "EUR",
+    "purchaseDate": "2024-12-20",
+    "purchaseLocation": "Wine shop",
+    "drinkFrom": 2026,
+    "drinkTo": 2035,
+    "rating": 4.5,
+    "ratingScale": "5",
+    "rackName": "Home / Rack A",
+    "row": 2,
+    "col": 2,
+    "images": [
+      {
+        "processed": "images/processed/abc.webp"
+      }
+    ]
+  },
+  {
+    "wineName": "Brut Exemple",
+    "producer": "Maison Fictive",
+    "vintage": "NV",
+    "country": "France",
+    "region": "Champagne",
+    "type": "sparkling",
+    "colour": "rosé",
+    "category": "wine",
+    "bottleSize": "1500ml",
+    "barcode": "3000000000017",
+    "notes": "For a birthday",
+    "rackName": "Home / Shelf",
+    "rackPosition": 4,
+    "location": "Fridge",
+    "openedAt": "2026-11-30T19:00:00.000Z"
+  },
+  {
+    "wineName": "Sauternes",
+    "producer": "Château Imaginaire",
+    "vintage": "2009",
+    "country": "France",
+    "region": "Bordeaux",
+    "type": "dessert",
+    "colour": "white",
+    "category": "wine",
+    "bottleSize": "375ml",
+    "location": "Home",
+    "addToHistory": true,
+    "consumedReason": "drank",
+    "consumedAt": "2025-12-24",
+    "consumedNote": "Christmas",
+    "consumedRating": 18,
+    "consumedRatingScale": "20"
+  },
+  {
+    "wineName": "Rioja Reserva",
+    "producer": "Bodega Ficticia",
+    "vintage": "2016",
+    "country": "Spain",
+    "type": "red",
+    "category": "wine",
+    "bottleSize": "750ml",
+    "location": "Cottage",
+    "addToHistory": true,
+    "consumedReason": "gifted",
+    "consumedAt": "2026-02-01"
+  },
+  {
+    "wineName": "Cider",
+    "producer": "Orchard Demo",
+    "vintage": "NV",
+    "category": "other",
+    "bottleSize": "500ml",
+    "location": "Cottage"
+  },
+  {
+    "wineName": "Odd",
+    "producer": "Demo",
+    "category": "wine",
+    "bottleSize": "750ml",
+    "location": "Cottage"
+  },
+  {
+    "wineName": "Clos Exemple",
+    "producer": "Domaine Exemple",
+    "vintage": "2018",
+    "country": "France",
+    "region": "Burgundy",
+    "appellation": "Gevrey-Chambertin",
+    "type": "red",
+    "category": "wine",
+    "grapes": [
+      "Pinot Noir"
+    ],
+    "bottleSize": "750ml",
+    "price": 48.50,
+    "currency": "EUR",
+    "drinkFrom": 2026,
+    "drinkTo": 2035,
+    "rating": 4.5,
+    "ratingScale": "5",
+    "rackName": "Rack A",
+    "row": 1,
+    "col": 1,
+    "mood": "happy"
+  },
+  {
+    "wineName": "Clos Exemple",
+    "producer": "Domaine Exemple",
+    "vintage": "2018",
+    "country": "France",
+    "region": "Burgundy",
+    "appellation": "Gevrey-Chambertin",
+    "type": "red",
+    "category": "wine",
+    "grapes": [
+      "Pinot Noir"
+    ],
+    "bottleSize": "750ml",
+    "price": 48.50,
+    "currency": "EUR",
+    "drinkFrom": 2026,
+    "drinkTo": 2035,
+    "rating": 4.5,
+    "ratingScale": "5",
+    "rackName": "Rack A",
+    "row": 1,
+    "col": 1,
+    "mood": "happy"
+  },
+  {
+    "wineName": "Clos Exemple",
+    "producer": "Domaine Exemple",
+    "vintage": "2018",
+    "country": "France",
+    "region": "Burgundy",
+    "appellation": "Gevrey-Chambertin",
+    "type": "red",
+    "category": "wine",
+    "grapes": [
+      "Pinot Noir"
+    ],
+    "bottleSize": "750ml",
+    "price": 48.50,
+    "currency": "EUR",
+    "drinkFrom": 2026,
+    "drinkTo": 2035,
+    "rating": 4.5,
+    "ratingScale": "5",
+    "rackName": "Rack A",
+    "row": 1,
+    "col": 1,
+    "mood": "happy"
+  },
+  {
+    "wineName": "Riesling Kabinett",
+    "producer": "Weingut Beispiel",
+    "vintage": "2023",
+    "type": "white",
+    "category": "wine",
+    "bottleSize": "750ml",
+    "location": "Cellar door",
+    "notes": "A gift",
+    "rating": 90,
+    "ratingScale": "100"
+  },
+  {
+    "wineName": "Riesling Kabinett",
+    "producer": "Weingut Beispiel",
+    "vintage": "2023",
+    "type": "white",
+    "category": "wine",
+    "bottleSize": "750ml",
+    "location": "Cellar door",
+    "notes": "A gift",
+    "rating": 90,
+    "ratingScale": "100"
+  },
+  {
+    "wineName": "Riesling Kabinett",
+    "producer": "Weingut Beispiel",
+    "vintage": "2023",
+    "type": "white",
+    "category": "wine",
+    "bottleSize": "750ml",
+    "rating": 90,
+    "ratingScale": "100"
+  },
+  {
+    "wineName": "Riesling Kabinett",
+    "producer": "Weingut Beispiel",
+    "vintage": "2023",
+    "type": "white",
+    "category": "wine",
+    "bottleSize": "750ml",
+    "rating": 90,
+    "ratingScale": "100"
+  }
+]

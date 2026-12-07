@@ -1,0 +1,50 @@
+{
+  "schema": "cellarion-export@1",
+  "exportedAt": "2026-12-01T10:00:00.000Z",
+  "scope": "all",
+  "cellarCount": 2,
+  "bottleCount": 5,
+  "cellars": [
+    {
+      "cellarName": "Home",
+      "description": "",
+      "racks": [{ "name": "Rack A", "type": "grid", "rows": 6, "cols": 8 }],
+      "bottles": [
+        {
+          "wineName": "Clos Exemple", "producer": "Domaine Exemple", "vintage": "2018",
+          "country": "France", "region": "Burgundy", "appellation": "Gevrey-Chambertin",
+          "type": "red", "category": "wine", "grapes": ["Pinot Noir"], "bottleSize": "750ml",
+          "dateAdded": "2025-01-05", "price": 48.5, "currency": "EUR", "purchaseDate": "2024-12-20",
+          "purchaseLocation": "Wine shop", "drinkFrom": 2026, "drinkTo": 2035,
+          "rating": 4.5, "ratingScale": "5", "rackName": "Rack A", "rackPosition": 10, "rackRow": 2, "rackCol": 2,
+          "maturity": { "peakFrom": 2028, "peakUntil": 2032, "lateUntil": 2038 },
+          "images": [{ "processed": "images/processed/abc.webp" }]
+        },
+        {
+          "wineName": "Brut Exemple", "producer": "Maison Fictive", "vintage": "NV",
+          "country": "France", "region": "Champagne", "type": "sparkling", "colour": "rosé",
+          "category": "wine", "grapes": [], "bottleSize": "1500ml", "location": "Fridge",
+          "barcode": "3000000000017", "notes": "For a birthday", "openedAt": "2026-11-30T19:00:00.000Z",
+          "rackName": "Shelf", "rackPosition": 4
+        },
+        {
+          "wineName": "Sauternes", "producer": "Château Imaginaire", "vintage": 2009,
+          "country": "France", "region": "Bordeaux", "type": "dessert", "colour": "white",
+          "bottleSize": "375ml", "addToHistory": true, "consumedReason": "drank",
+          "consumedAt": "2025-12-24", "consumedNote": "Christmas", "consumedRating": 18, "consumedRatingScale": "20",
+          "reviews": [{ "rating": 92, "ratingScale": "100", "tasting": "Honeyed.", "visibility": "public", "createdAt": "2025-12-25T09:00:00.000Z" }]
+        }
+      ]
+    },
+    {
+      "cellarName": "Cottage",
+      "bottles": [
+        { "wineName": "Rioja Reserva", "producer": "Bodega Ficticia", "vintage": "2016", "country": "Spain",
+          "type": "red", "bottleSize": "750ml", "addToHistory": true, "consumedReason": "gifted", "consumedAt": "2026-02-01" },
+        { "wineName": "Cider", "producer": "Orchard Demo", "vintage": "NV", "type": "", "category": "other", "bottleSize": "500ml" },
+        { "wineName": "", "producer": "" },
+        { "wineName": "Odd", "producer": "Demo", "vintage": "19x8", "type": "purple", "bottleSize": "huge" }
+      ]
+    }
+  ]
+}

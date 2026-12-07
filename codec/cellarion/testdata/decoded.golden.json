@@ -1,0 +1,352 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Domaine Exemple"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive"
+    },
+    {
+      "id": "p0003",
+      "name": "Château Imaginaire"
+    },
+    {
+      "id": "p0004",
+      "name": "Bodega Ficticia"
+    },
+    {
+      "id": "p0005",
+      "name": "Orchard Demo"
+    },
+    {
+      "id": "p0006",
+      "name": "Demo"
+    },
+    {
+      "id": "p0007",
+      "name": "Weingut Beispiel"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Clos Exemple",
+      "vintage": 2018,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Burgundy",
+        "appellation": "Gevrey-Chambertin"
+      },
+      "drinkWindow": {
+        "from": 2026,
+        "until": 2035
+      },
+      "peakWindow": {
+        "from": 2028,
+        "until": 2032
+      },
+      "ratings": [
+        {
+          "source": "me",
+          "score": 4.5,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Exemple",
+      "vintage": "NV",
+      "colour": "rose",
+      "style": "sparkling",
+      "origin": {
+        "country": "France",
+        "region": "Champagne"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Sauternes",
+      "vintage": 2009,
+      "colour": "white",
+      "style": "dessert",
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux"
+      }
+    },
+    {
+      "id": "w0004",
+      "producerId": "p0004",
+      "name": "Rioja Reserva",
+      "vintage": 2016,
+      "colour": "red",
+      "style": "still",
+      "origin": {
+        "country": "Spain"
+      }
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0005",
+      "name": "Cider",
+      "vintage": "NV",
+      "style": "other"
+    },
+    {
+      "id": "w0006",
+      "producerId": "p0006",
+      "name": "Odd",
+      "vintage": null
+    },
+    {
+      "id": "w0007",
+      "producerId": "p0007",
+      "name": "Riesling Kabinett",
+      "vintage": 2023,
+      "colour": "white",
+      "style": "still",
+      "ratings": [
+        {
+          "source": "me",
+          "score": 90,
+          "max": 100
+        }
+      ]
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Home",
+          "Rack A"
+        ],
+        "grid": {
+          "row": 2,
+          "column": 2
+        }
+      },
+      "purchase": {
+        "date": "2024-12-20",
+        "price": {
+          "amount": "48.50",
+          "currency": "EUR"
+        },
+        "source": "Wine shop"
+      },
+      "addedOn": "2025-01-05",
+      "extras": {
+        "cellarion:images": "[{\"processed\":\"images/processed/abc.webp\"}]",
+        "cellarion:maturity": "{\"lateUntil\":2038}"
+      }
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Home",
+          "Shelf"
+        ]
+      },
+      "notes": "For a birthday",
+      "externalIds": {
+        "barcode": "3000000000017"
+      },
+      "extras": {
+        "cellarion:location": "Fridge",
+        "cellarion:openedAt": "2026-11-30T19:00:00.000Z",
+        "cellarion:rackPosition": "4"
+      }
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0003",
+      "sizeMl": 375,
+      "location": {
+        "path": [
+          "Home"
+        ]
+      },
+      "removal": {
+        "date": "2025-12-24",
+        "reason": "drunk",
+        "note": "Christmas"
+      },
+      "tastings": [
+        {
+          "date": "2025-12-24",
+          "rating": {
+            "source": "me",
+            "score": 18,
+            "max": 20
+          }
+        },
+        {
+          "date": "2025-12-25",
+          "note": "Honeyed.",
+          "rating": {
+            "source": "me",
+            "score": 92,
+            "max": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0004",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cottage"
+        ]
+      },
+      "removal": {
+        "date": "2026-02-01",
+        "reason": "gifted"
+      }
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0005",
+      "sizeMl": 500,
+      "location": {
+        "path": [
+          "Cottage"
+        ]
+      }
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0006",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cottage"
+        ]
+      },
+      "extras": {
+        "cellarion:type": "purple"
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack A"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 1
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50",
+          "currency": "EUR"
+        }
+      },
+      "extras": {
+        "cellarion:mood": "happy"
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack A"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 1
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50",
+          "currency": "EUR"
+        }
+      },
+      "extras": {
+        "cellarion:mood": "happy"
+      }
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Rack A"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 1
+        }
+      },
+      "purchase": {
+        "price": {
+          "amount": "48.50",
+          "currency": "EUR"
+        }
+      },
+      "extras": {
+        "cellarion:mood": "happy"
+      }
+    },
+    {
+      "id": "b0010",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar door"
+        ]
+      },
+      "notes": "A gift"
+    },
+    {
+      "id": "b0011",
+      "wineId": "w0007",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Cellar door"
+        ]
+      },
+      "notes": "A gift"
+    },
+    {
+      "id": "b0012",
+      "wineId": "w0007",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0013",
+      "wineId": "w0007",
+      "sizeMl": 750
+    }
+  ]
+}

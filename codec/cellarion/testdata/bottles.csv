@@ -1,0 +1,3 @@
+wineName,producer,vintage,type,bottleSize,quantity,price,currency,rackName,row,col,location,notes,rating,ratingScale,mood
+Clos Exemple,Domaine Exemple,2018,red,750ml,3,"48,50",EUR,Rack A,1,1,,,,,happy
+Riesling Kabinett,Weingut Beispiel,2023,white,0.75L,2,,,,,,Cellar door,A gift,90,100,
