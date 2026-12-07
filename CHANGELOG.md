@@ -7,6 +7,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - cellarport's footer, on every page, says "For questions please contact
@@ -48,7 +50,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   writes the fuller one (wine name, producer, vintage, region, varietal,
   quantity, location, purchase price, drinking window) plus the Type and
   Notes columns Saignée's import guide describes, for the bottles still in
-  the cellar. Saignée's export isn't documented, so it can't be read yet.
+  the cellar. Saignée's export isn't documented; decant reads it if it
+  uses the templates' columns.
 - Oeni: decant reads and writes Oeni's Excel (.xlsx) import template, with
   its bottle sizes ("Magnum (1.5 L)") and types ("White Sparkling"), for the
   bottles still in the cellar; each bottle's cellar is the first part of
@@ -289,5 +292,6 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   `secrets/` or `.git` to the builder: a `.dockerignore` keeps them out of
   the build context, and a test guards it.
 
-[Unreleased]: https://github.com/simonwistow/decant/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/simonwistow/decant/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/simonwistow/decant/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/simonwistow/decant/releases/tag/v0.1.0
