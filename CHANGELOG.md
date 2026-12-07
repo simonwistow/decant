@@ -58,6 +58,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
   no place for, such as photos and opened bottles, are kept and written
   back. The formats come from Cellarion's source; nothing has been tried
   against Cellarion itself.
+- Ploc: decant reads Ploc's export, the wines file with its stock, the
+  cellar slots file and the purchases and consumption file, joined on each
+  wine's ID: bottles still held go into their slots, and the history gives
+  purchases, drunk and sold bottles. It writes the same three files,
+  assuming Ploc imports what it exports. The layout comes from another
+  open-source importer's tests, taken from a real export; nothing has been
+  tried against Ploc. Cave no longer claims Ploc's wines file.
 - Oeno by Vintec: decant reads its CSV export, the cabinets and then one
   row per bottle, in both the bare and the fully quoted forms Oeno wrote,
   with each bottle's cabinet, shelf, slot and layer, its purchase, and

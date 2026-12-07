@@ -351,12 +351,16 @@ type Writer struct {
 
 // NewWriter starts a file with the given header. bom adds a UTF-8
 // byte-order mark, which Excel needs to detect UTF-8.
-func NewWriter(header []string, bom bool) *Writer {
+func NewWriter(header []string, bom bool) *Writer { return NewWriterSep(header, bom, ',') }
+
+// NewWriterSep is [NewWriter] with another separator, such as ';'.
+func NewWriterSep(header []string, bom bool, sep rune) *Writer {
 	wr := &Writer{}
 	if bom {
 		wr.buf.Write([]byte{0xEF, 0xBB, 0xBF})
 	}
 	wr.w = csv.NewWriter(&wr.buf)
+	wr.w.Comma = sep
 	wr.Write(header)
 	return wr
 }

@@ -68,7 +68,8 @@ are in git-ignored `data/`.
 | Cave | New; iPhone/iPad; free | CSV, documented, with aliases; CellarTracker CSV | CSV, one row per bottle (columns unknown) | 2 |
 | OENARI | New; iOS/web | CSV/XLS/XLSX, documented; maps other apps' columns | CSV backup; Excel full backup | 2 |
 | Vinotag | Alive; tiny | None | Excel | 4 |
-| Ma Cave à Vins, Ploc | EU niche | — | Documented by an AGPL importer | 4 |
+| Ma Cave à Vins | EU niche | — | Documented by an AGPL importer | 4 |
+| Ploc | FR | Unknown (assumed the same files as the export) | Vins.csv, Caves.csv, Achats-Consos.csv, Producteurs.csv, joined on IdVin | 3 (done from Cellarion's facts) |
 | Oeno (Vintec) | Free; Vivino label scanning; Cellarion says it has shut down | None found | Two-section CSV (cabinets, then bottles), read by Cellarion | 3 (import only; done from Cellarion's facts) |
 | Cellarion | Open source (AGPL), self-hostable, active | JSON (its export, or an array of bottles) and CSV with the same camelCase fields | data.json, alone or zipped with photos | 2 (done) |
 | Vinify | Restaurant and shop software, NO | AI reads any sheet, PDF or photo, CellarTracker exports included | Wine list as Excel; accountant XLSX | skip |
@@ -491,6 +492,34 @@ models, read 2026-12-07.
   Prices may use a decimal comma.
 - decant reads data.json and the CSV, and writes a JSON array for the bottle
   import. Never tried against a Cellarion instance.
+
+## Ploc
+
+Facts from Cellarion (frontend/src/utils/importPloc.js and its test, read
+2026-12-07; AGPL, facts only). The test's rows are "trimmed from a real
+export sent by a migrating user", in English.
+
+- A set of `;`-separated files joined on `IdVin`, a GUID written in mixed
+  case. The names are French (`Vins.csv`, `Caves.csv`, `Achats-Consos.csv`,
+  `Producteurs.csv`) whatever the app's language, and users rename them, so
+  each is known by its columns.
+- Vins.csv, a row per wine: `Wine name;Vintage;Color;Stock;Stock (en
+  cave);Producer;Country;Region;Appellation;Grapes;Bottle
+  format;Classification;Cuvee;Degree of alcohol;Reference;Tags;Apogee;Service
+  temperature;Estimate;Note;Comments;IdVin;IdContact;IdDocument;IdDocumentCouverture`.
+  Grapes like `80% Cabernet Sauvignon,18% Merlot`; Apogee `2025/2029`;
+  formats seen `Bottle`, `Magnum` and blank; colours `Red`, `White`,
+  `Sparkling`, `Sweet`; a blank vintage on a Champagne; wine names with a
+  leading space; Estimate a value; Note a score on an unstated scale.
+- Caves.csv, a row per slot, empty ones included: `Name;Row;Column;Wine
+  name;Vintage;IdVin`. Name is the storage unit's own label.
+- Achats-Consos.csv: `Date;Wine name;Vintage;Purchase;Consumption;Unit
+  price;Selling price;Currency;Opportunity;Vendor;Comments;IdContact;IdVin`,
+  dates `12/03/2024` (day first in the sample), currency a symbol (`£`).
+- French headers (`Nom du vin`, `Millésime`, `Ligne`, `Colonne`, `Achat`,
+  `Conso`) are Cellarion's guesses, unconfirmed.
+- Ploc's import is unknown; decant assumes it takes the same files.
+  Never tried against Ploc.
 
 ## Oeno by Vintec (import source only)
 

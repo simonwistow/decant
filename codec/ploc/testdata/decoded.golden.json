@@ -1,0 +1,342 @@
+{
+  "producers": [
+    {
+      "id": "p0001",
+      "name": "Château Exemple"
+    },
+    {
+      "id": "p0002",
+      "name": "Maison Fictive"
+    },
+    {
+      "id": "p0003",
+      "name": "Domaine Doux"
+    },
+    {
+      "id": "p0004",
+      "name": "Domaine Sans"
+    }
+  ],
+  "wines": [
+    {
+      "id": "w0001",
+      "producerId": "p0001",
+      "name": "Château Exemple",
+      "vintage": 2015,
+      "colour": "red",
+      "style": "still",
+      "varietals": [
+        {
+          "grape": "Cabernet Sauvignon",
+          "percent": 80
+        },
+        {
+          "grape": "Merlot",
+          "percent": 20
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "appellation": "Pauillac",
+        "classification": "5ème Cru Classé"
+      },
+      "abv": 13.5,
+      "drinkWindow": {
+        "from": 2025,
+        "until": 2035
+      },
+      "marketValue": {
+        "amount": "90.00"
+      },
+      "ratings": [
+        {
+          "source": "me",
+          "score": 17,
+          "max": 20
+        }
+      ],
+      "notes": "Lovely",
+      "externalIds": {
+        "ploc": "AAAAAAAA-1111-4111-8111-000000000001"
+      },
+      "extras": {
+        "ploc:Reference": "REF-1",
+        "ploc:Service temperature": "16"
+      }
+    },
+    {
+      "id": "w0002",
+      "producerId": "p0002",
+      "name": "Brut Exemple",
+      "vintage": null,
+      "style": "sparkling",
+      "varietals": [
+        {
+          "grape": "Chardonnay"
+        },
+        {
+          "grape": "Pinot Noir"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Champagne",
+        "appellation": "Champagne",
+        "designation": "Réserve"
+      },
+      "abv": 12,
+      "marketValue": {
+        "amount": "70.00"
+      },
+      "externalIds": {
+        "ploc": "bbbbbbbb-2222-4222-8222-000000000003"
+      },
+      "extras": {
+        "ploc:Service temperature": "8"
+      }
+    },
+    {
+      "id": "w0003",
+      "producerId": "p0003",
+      "name": "Clos Doux",
+      "vintage": 1989,
+      "style": "dessert",
+      "varietals": [
+        {
+          "grape": "Sémillon"
+        }
+      ],
+      "origin": {
+        "country": "France",
+        "region": "Bordeaux",
+        "appellation": "Sauternes"
+      },
+      "drinkWindow": {
+        "from": 2030
+      },
+      "ratings": [
+        {
+          "source": "me",
+          "score": 14.5,
+          "max": 20
+        }
+      ],
+      "externalIds": {
+        "ploc": "cccccccc-3333-4333-8333-000000000004"
+      },
+      "extras": {
+        "ploc:Service temperature": "8"
+      }
+    },
+    {
+      "id": "w0004",
+      "name": "Purple Thing",
+      "vintage": 2020,
+      "origin": {
+        "country": "Spain"
+      },
+      "externalIds": {
+        "ploc": "dddddddd-4444-4444-8444-000000000005"
+      },
+      "extras": {
+        "ploc:Color": "Purple"
+      }
+    },
+    {
+      "id": "w0005",
+      "producerId": "p0004",
+      "name": "No Id Wine",
+      "vintage": 2018,
+      "colour": "white",
+      "style": "still",
+      "origin": {
+        "country": "France"
+      }
+    }
+  ],
+  "bottles": [
+    {
+      "id": "b0001",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2024-03-12",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        },
+        "source": "Wine Merchant"
+      },
+      "removal": {
+        "date": "2025-06-28",
+        "reason": "drunk",
+        "note": "Anniversary dinner"
+      },
+      "tastings": [
+        {
+          "date": "2025-06-28",
+          "note": "Still fresh"
+        }
+      ],
+      "tags": [
+        "Dinner",
+        "Keep"
+      ]
+    },
+    {
+      "id": "b0002",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Column A - Bordeaux"
+        ],
+        "grid": {
+          "row": 2,
+          "column": 1
+        }
+      },
+      "purchase": {
+        "date": "2024-03-12",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        },
+        "source": "Wine Merchant"
+      },
+      "tags": [
+        "Dinner",
+        "Keep"
+      ]
+    },
+    {
+      "id": "b0003",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "location": {
+        "path": [
+          "Column A - Bordeaux"
+        ],
+        "grid": {
+          "row": 4,
+          "column": 6
+        }
+      },
+      "purchase": {
+        "date": "2024-03-12",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        },
+        "source": "Wine Merchant"
+      },
+      "tags": [
+        "Dinner",
+        "Keep"
+      ]
+    },
+    {
+      "id": "b0004",
+      "wineId": "w0001",
+      "sizeMl": 750,
+      "purchase": {
+        "date": "2024-03-12",
+        "price": {
+          "amount": "45.00",
+          "currency": "GBP"
+        },
+        "source": "Wine Merchant"
+      },
+      "tags": [
+        "Dinner",
+        "Keep"
+      ]
+    },
+    {
+      "id": "b0005",
+      "wineId": "w0001",
+      "sizeMl": 375
+    },
+    {
+      "id": "b0006",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Fridge"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 2
+        }
+      },
+      "purchase": {
+        "date": "2020-01-01",
+        "price": {
+          "amount": "50.00",
+          "currency": "EUR"
+        },
+        "source": "Early shop"
+      }
+    },
+    {
+      "id": "b0007",
+      "wineId": "w0002",
+      "sizeMl": 1500,
+      "location": {
+        "path": [
+          "Fridge"
+        ],
+        "grid": {
+          "row": 1,
+          "column": 3
+        }
+      },
+      "purchase": {
+        "date": "2026-01-01",
+        "price": {
+          "amount": "80.00",
+          "currency": "EUR"
+        },
+        "source": "Late shop"
+      }
+    },
+    {
+      "id": "b0008",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "removal": {
+        "date": "2026-02-01",
+        "reason": "sold",
+        "revenue": {
+          "amount": "120.00",
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "id": "b0009",
+      "wineId": "w0003",
+      "sizeMl": 750,
+      "removal": {
+        "date": "2026-02-01",
+        "reason": "sold",
+        "revenue": {
+          "amount": "120.00",
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "id": "b0010",
+      "wineId": "w0004",
+      "sizeMl": 750
+    },
+    {
+      "id": "b0011",
+      "wineId": "w0005",
+      "sizeMl": 750
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Wine name;Vintage;Color;Stock;Stock (en cave);Producer;Country;Region;Appellation;Grapes;Bottle format;Classification;Cuvee;Degree of alcohol;Reference;Tags;Apogee;Service temperature;Estimate;Note;Comments;IdVin;IdContact;IdDocument;IdDocumentCouverture
+Château Exemple;2015;Red;3;3;Château Exemple;France;Bordeaux;Pauillac;80% Cabernet Sauvignon,20% Merlot;Bottle;5ème Cru Classé;;13.5;REF-1;Dinner, Keep;2025/2035;16;90;17;Lovely;AAAAAAAA-1111-4111-8111-000000000001;;D1;
+Château Exemple;2015;Red;1;1;Château Exemple;France;Bordeaux;Pauillac;80% Cabernet Sauvignon,20% Merlot;Half;5ème Cru Classé;;13.5;;;2025/2035;16;;;;AAAAAAAA-1111-4111-8111-000000000002;;;
+ Brut Exemple;;Sparkling;2;2;Maison Fictive;France;Champagne;Champagne;Chardonnay, Pinot Noir;Magnum;;Réserve;12;;;;8;70;;;bbbbbbbb-2222-4222-8222-000000000003;;;
+Clos Doux;1989;Sweet;0;0;Domaine Doux;France;Bordeaux;Sauternes;Sémillon;Bottle;;;;;;2030;8;;14,5;;cccccccc-3333-4333-8333-000000000004;;;
+Purple Thing;2020;Purple;1;1;;Spain;;;;Jumbo;;;;;;;;;;;dddddddd-4444-4444-8444-000000000005;;;
+No Id Wine;2018;White;1;1;Domaine Sans;France;;;;Bottle;;;;;;;;;;;;;;

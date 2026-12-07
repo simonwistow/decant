@@ -105,11 +105,14 @@ func columns(header []string) map[string]string {
 	return out
 }
 
-// kind claims a header with Vintage, Producer (or Wine) and Cuvee, which no
-// other format decant knows has together. CellarTracker's export, which
-// Cave also imports, has no Cuvee column.
+// kind claims a header with Vintage, Producer (or Wine) and Cuvee.
+// CellarTracker's export, which Cave also imports, has no Cuvee column;
+// Ploc's wines file has all three, and is told apart by its IdVin.
 func kind(header []string) codec.Confidence {
 	c := columns(header)
+	if tabular.HasAll(header, "IdVin") {
+		return codec.No
+	}
 	if c["vintage"] != "" && (c["producer"] != "" || c["wine"] != "") && c["cuvee"] != "" {
 		return codec.Certain
 	}

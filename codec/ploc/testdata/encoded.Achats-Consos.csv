@@ -1,0 +1,6 @@
+Date;Wine name;Vintage;Purchase;Consumption;Unit price;Selling price;Currency;Opportunity;Vendor;Comments;IdContact;IdVin
+12/03/2024;Château Exemple;2015;4;0;45.00;;£;;Wine Merchant;;;AAAAAAAA-1111-4111-8111-000000000001
+28/06/2025;Château Exemple;2015;0;1;;;;Anniversary dinner;;Still fresh;;AAAAAAAA-1111-4111-8111-000000000001
+01/01/2020;Brut Exemple;;1;0;50.00;;€;;Early shop;;;bbbbbbbb-2222-4222-8222-000000000003
+01/01/2026;Brut Exemple;;1;0;80.00;;€;;Late shop;;;bbbbbbbb-2222-4222-8222-000000000003
+01/02/2026;Clos Doux;1989;0;2;;120.00;€;;;;;cccccccc-3333-4333-8333-000000000004

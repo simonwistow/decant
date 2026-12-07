@@ -13,6 +13,7 @@ import (
 	_ "github.com/simonwistow/decant/codec/oenari"        // OENARI's CSV backup and import
 	_ "github.com/simonwistow/decant/codec/oeni"          // Oeni's Excel import template
 	_ "github.com/simonwistow/decant/codec/oeno"          // Oeno by Vintec's CSV export (read only)
+	_ "github.com/simonwistow/decant/codec/ploc"          // Ploc's export files (and import, assumed the same)
 	_ "github.com/simonwistow/decant/codec/saignee"       // Saignée's CSV import templates
 	_ "github.com/simonwistow/decant/codec/sommo"         // Sommo's cellar inventory template
 	_ "github.com/simonwistow/decant/codec/vaultsomm"     // VaultSomm's CSV import template

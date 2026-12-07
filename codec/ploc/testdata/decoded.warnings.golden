@@ -1,0 +1,4 @@
+Vins.csv:4: Stock: 3 slots for 2 bottles; the extra slots are ignored
+Vins.csv:6: Color: unrecognised colour "Purple" kept as an extra
+Vins.csv:6: Bottle format: unrecognised format "Jumbo"; using 750ml
+IdVin: 1 wines in the history aren't in the wines file; their history is ignored

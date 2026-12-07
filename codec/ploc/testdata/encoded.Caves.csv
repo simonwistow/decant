@@ -1,0 +1,5 @@
+Name;Row;Column;Wine name;Vintage;IdVin
+Column A - Bordeaux;2;1;Château Exemple;2015;AAAAAAAA-1111-4111-8111-000000000001
+Column A - Bordeaux;4;6;Château Exemple;2015;AAAAAAAA-1111-4111-8111-000000000001
+Fridge;1;2;Brut Exemple;;bbbbbbbb-2222-4222-8222-000000000003
+Fridge;1;3;Brut Exemple;;bbbbbbbb-2222-4222-8222-000000000003

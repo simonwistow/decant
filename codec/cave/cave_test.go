@@ -110,6 +110,10 @@ func TestDetect(t *testing.T) {
 	if m := (Codec{}).Detect([]codec.File{ct}); len(m) != 0 {
 		t.Errorf("CellarTracker header claimed: %+v", m)
 	}
+	ploc := codec.File{Name: "Vins.csv", Data: []byte("Wine name;Vintage;Color;Stock;Producer;Cuvee;IdVin\n")}
+	if m := (Codec{}).Detect([]codec.File{ploc}); len(m) != 0 {
+		t.Errorf("Ploc's wines file claimed: %+v", m)
+	}
 }
 
 func TestEncodeGolden(t *testing.T) {
