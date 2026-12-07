@@ -34,7 +34,8 @@ that releases run newest first.
 
 ## Cutting a release
 
-1. Make sure `main` is green in CI, then turn `[Unreleased]` into the new
+1. Make sure `main` is green in CI (if GitHub never started a run for the
+   last push, start one with `gh workflow run CI --ref main`), then turn `[Unreleased]` into the new
    version:
 
    ```sh
