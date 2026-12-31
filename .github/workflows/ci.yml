@@ -33,12 +33,12 @@ jobs:
             go.sum
             cellarport/go.sum
       - name: golangci-lint (decant)
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15
           args: --config .github/golangci.yml
       - name: golangci-lint (cellarport)
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15
           working-directory: cellarport
